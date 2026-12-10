@@ -1,1 +1,23 @@
-<p>bottom-nav works!</p>
+<nav class="bottom-nav" aria-label="Navegación principal">
+
+  <a routerLink="/home" routerLinkActive="active"   [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" class="nav-item">
+    <mat-icon aria-hidden="true">home</mat-icon>
+    <span>Home</span>
+  </a>
+
+  <a routerLink="/tasks" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-item">
+    <mat-icon aria-hidden="true">task_alt</mat-icon>
+    <span>Tareas</span>
+  </a>
+
+  <a routerLink="/challenges" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-item">
+    <mat-icon aria-hidden="true">auto_awesome</mat-icon>
+    <span>Retos</span>
+  </a>
+
+  <a routerLink="/calendar" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-item">
+    <mat-icon aria-hidden="true">calendar_today</mat-icon>
+    <span>Calendario</span>
+  </a>
+
+</nav>
