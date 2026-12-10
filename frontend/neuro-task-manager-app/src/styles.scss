@@ -40,7 +40,7 @@
 
     --surface: #ffffff;
 
-    --background: radial-gradient(circle at 20% 15%, #EAE4FB 0%, #D9D5E8 50%, #CFC9E2 100%); //#f8f7fc; //F3F1FD
+    --background: #f8f7fc; //F3F1FD // radial-gradient(circle at 20% 15%, #EAE4FB 0%, #D9D5E8 50%, #CFC9E2 100%); 
 
     --border: #ebe7f5;
 
@@ -50,7 +50,7 @@
     --danger: #ff5ba7;
 
     /* Typography  */
-    --font-body: "Iner", system-ui, sans-serif;
+    --font-body: "Inter", system-ui, sans-serif;
     --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
 
     --text-xs: 0.875rem;
@@ -134,7 +134,7 @@ h3,
     padding: var(--spacing-m);
 }
 
-.fab {
+.fab {//= Floating Action Button
     position: fixed;
     right: 20px;
     bottom: 90px;
