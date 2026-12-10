@@ -8,6 +8,5 @@ import { MatIconModule } from '@angular/material/icon';
   templateUrl: './header.html',
 })
 export class Header {
-  // guardar
 
 }

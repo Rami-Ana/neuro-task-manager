@@ -17,10 +17,10 @@
     // --violet-soft: #F3EFFE;
     // --hobby-primary: #DB4A8C;
 
-    // --botton-dark: #32374A;
-    // --botton-gray: #A398C9;
-    // --botton-purple: #7657FE;
-    // --botton-pink: #EC4899;
+    // --button-dark: #32374A;
+    // --button-gray: #A398C9;
+    // --button-purple: #7657FE;
+    // --button-pink: #EC4899;
 
     /* brand */
     --primary: #7c5cff; //7657FE
@@ -33,10 +33,10 @@
 
     /* text*/
     --text: #3f3652; //7D7598
-    --text-secondary: #9a8fb2; //AC9AF7
+    // --text-secondary: #9a8fb2; //AC9AF7 MUY SUAVE,(WCAG)
     --text-dark: #251F3D;
     --text-light: #c0b7d8; //BCC1CA
-    --text-muted: #7B7396;
+    --text-muted: #6b6388; //7B7396 MUY SUAVE,(WCAG)
 
     --surface: #ffffff;
 
@@ -53,11 +53,11 @@
     --font-body: "Inter", system-ui, sans-serif;
     --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
 
-    --text-xs: 0.875rem;
-    --text-s: 1rem;
-    --text-m: 1.125rem;
-    --text-l: 1.25rem;
-    --text-xl: 1.5rem;
+    --font-size-xs: 0.875rem;
+    --font-size-s: 1rem;
+    --font-size-m: 1.125rem;
+    --font-size-l: 1.25rem;
+    --font-size-xl: 1.5rem;
 
     /* Spacing  */
     --spacing-xs: 0.25rem;
@@ -72,7 +72,10 @@
     --radius-l: 1.5rem;
 
     /* Layout */
-    --container-width: clamp(18.75rem, 95%, 75rem);
+    --app-max-width: 30rem;
+    --bottom-nav-height: 4.5rem;
+    /* 480 px: columna móvil */
+    // --container-width: clamp(18.75rem, 95%, 75rem);
 
     /* Shadows */
     --shadow-soft:
@@ -87,12 +90,12 @@
 }
 
 html {
-    font-size: 16px;
+    font-size: 100%;
 }
 
 body {
+    min-height: 100dvh; //min-height: 100vh;
     // margin: 0;
-    min-height: 100vh;
     // display: flex;
     // align-items: center;
     // justify-content: center;
@@ -113,13 +116,15 @@ h3,
 
 /* Reusables */
 .page-container {
-    width: var(--container-width);
-    margin: 0 auto;
+    width: 100%;
     padding: var(--spacing-m);
-    padding-bottom: 90px;
+    padding-bottom: 5rem; // espacio para el FAB (56 px + márgenes)
 }
 
-
+:focus-visible {
+    outline: 2px solid var(--primary-dark);
+    outline-offset: 2px;
+}
 
 .card,
 .card-soft {
@@ -134,10 +139,13 @@ h3,
     padding: var(--spacing-m);
 }
 
-.fab {//= Floating Action Button
+.fab {
+    //= Floating Action Button
     position: fixed;
-    right: 20px;
-    bottom: 90px;
+
+    right: max(var(--spacing-m), calc((100vw - var(--app-max-width)) / 2 + var(--spacing-m)));
+    bottom: calc(var(--bottom-nav-height) + var(--spacing-m));
+
     width: 56px;
     height: 56px;
     border: none;
@@ -145,6 +153,7 @@ h3,
     background: var(--brand-gradient);
     color: white;
     box-shadow: var(--shadow-floating);
+    bottom: calc(var(--bottom-nav-height) + var(--spacing-m));
 
     cursor: pointer;
 }
