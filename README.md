@@ -15,11 +15,15 @@ Frontend
 Backend
 - Node.js
 - Express
+- Typescript
 
 Database
 - PostgreSQL
 - Prisma
 - Neon
+
+Comunication 
+- API REST by HTTP/JSON
 
 Authentication
 - Firebase Authentication
@@ -121,7 +125,21 @@ frontend/neuro-task-manager-app/
                 ├── services/
                 └── models/
             
-
-            ├── app/
-            │    ├── core/
-            │    └── features/
+Bakend/
+├── src/
+│   ├── config/
+│   ├── controllers/
+│   ├── middlewares/
+│   ├── models/
+│   ├── routes/
+│   │   ├── health-routes.ts
+│   │   ├── auth-routes.ts
+│   │   ├── tasks-routes.ts
+│   │   └── challenges-routes.ts
+│   ├── app.ts
+│   └── server.ts
+├── .env
+├── .env.example
+├── .gitignore
+├── package.json
+└── tsconfig.json
