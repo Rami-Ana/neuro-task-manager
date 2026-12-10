@@ -2,6 +2,8 @@
 *,
 *::before,
 *::after {
+    //   outline: 1px solid red;//test de ajustes area
+
     box-sizing: border-box;
     margin: 0;
     padding: 0;
@@ -72,8 +74,8 @@
     --radius-l: 1.5rem;
 
     /* Layout */
-    --app-max-width: 30rem;
-    --bottom-nav-height: 4.5rem;
+    --app-max-width: 32rem;
+    --bottom-nav-height: 3.8rem;
     /* 480 px: columna móvil */
     // --container-width: clamp(18.75rem, 95%, 75rem);
 
@@ -153,7 +155,6 @@ h3,
     background: var(--brand-gradient);
     color: white;
     box-shadow: var(--shadow-floating);
-    bottom: calc(var(--bottom-nav-height) + var(--spacing-m));
 
     cursor: pointer;
 }

@@ -8,22 +8,22 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'home', pathMatch: 'full' },
       {
-        path: 'home',
+        path: 'home', title: 'Home', data: {icon: 'home'},
         loadComponent: () =>
           import('./features/home/pages/home-page/home-page').then(m => m.HomePage),
       },
       {
-        path: 'tasks',
+        path: 'tasks', title: 'Tareas', data: {icon: 'task_alt'},
         loadComponent: () =>
           import('./features/tasks/pages/task-list-page/task-list-page').then(m => m.TaskListPage),
       },
       {
-        path: 'challenges',
+        path: 'challenges', title: 'Retos', data: {icon: 'auto_awesome'},
         loadComponent: () =>
           import('./features/challenges/pages/challenge-list-page/challenge-list-page').then(m => m.ChallengeListPage),
       },
       {
-        path: 'calendar',
+        path: 'calendar', title: 'Calendario', data: {icon: 'calendar_today'},
         loadComponent: () =>
           import('./features/calendar/pages/calendar-page/calendar-page').then(m => m.CalendarPage),
       },
