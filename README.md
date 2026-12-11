@@ -30,7 +30,12 @@ Authentication
 
 ## Architecture
 frontend/neuro-task-manager-app/
- └── src/app/
+ └── src/
+    ├── index.html
+    ├── main.ts
+    ├── styles.scss
+    ├── environments/
+    └── app/
         ├── core/ (Elementos globales de la aplicación)
         │   ├── guards/ (Controlar el acceso a determinadas rutas)
         │   ├── interceptors/ (	Intervenir en las peticiones HTTP)
@@ -126,6 +131,9 @@ frontend/neuro-task-manager-app/
                 └── models/
             
 Bakend/
+├── prisma/
+│   └── schema.prisma
+├── prisma7.config.ts
 ├── src/
 │   ├── config/
 │   ├── controllers/

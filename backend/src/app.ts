@@ -1,12 +1,14 @@
 import express from 'express';
 import cors from 'cors';
-import healthRoutes from './routes/health-routes';
+import healthRoutes from './routes/health-routes.js';
 
 
 const app = express();
 
 // Middlewares
-app.use(cors());
+app.use(cors({
+    origin: 'http://localhost:4200'
+}));
 app.use(express.json());
 
 
