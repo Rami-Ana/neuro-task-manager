@@ -1,3 +1,3 @@
 export const environment = {
-    apiUrl: '',
+    apiUrl: 'https://neuro-task-manager-backend.onrender.com/api',
 };
