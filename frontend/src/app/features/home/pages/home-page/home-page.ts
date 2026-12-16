@@ -1,5 +1,4 @@
-import { Component, inject, OnInit, signal} from '@angular/core';
-import { Api } from '../../../../core/services/api';
+import { Component } from '@angular/core';
 
 @Component({
   imports: [],
@@ -7,4 +6,4 @@ import { Api } from '../../../../core/services/api';
   styleUrl: './home-page.scss',
   templateUrl: './home-page.html',
 })
-export class HomePage {}
+export class HomePage { }
