@@ -7,23 +7,4 @@ import { Api } from '../../../../core/services/api';
   styleUrl: './home-page.scss',
   templateUrl: './home-page.html',
 })
-// export class HomePage {}
-
-export class HomePage implements OnInit {
-  private readonly api: Api = inject(Api);
-
-  protected readonly backendStatus = signal(
-    'Comprobando conexión con el backend...'
-  );
-
-  ngOnInit(): void {
-    this.api.getHealth().subscribe({
-      next: (response) => {
-        this.backendStatus.set(response.message);
-      },
-      error: () => {
-        this.backendStatus.set('Error de conexión con el backend');
-      },
-    });
-  }
-}
+export class HomePage {}
