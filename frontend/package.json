@@ -1,5 +1,5 @@
 {
-  "name": "neuro-task-manager-app",
+  "name": "neuro-task-manager-frontend",
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",

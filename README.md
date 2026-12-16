@@ -29,7 +29,7 @@ Authentication
 - Firebase Authentication
 
 ## Architecture
-frontend/neuro-task-manager-app/
+frontend/
  └── src/
     ├── index.html
     ├── main.ts

@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "neuro-task-manager-app": {
+    "neuro-task-manager-frontend": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -65,10 +65,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "neuro-task-manager-app:build:production"
+              "buildTarget": "neuro-task-manager-frontend:build:production"
             },
             "development": {
-              "buildTarget": "neuro-task-manager-app:build:development"
+              "buildTarget": "neuro-task-manager-frontend:build:development"
             }
           },
           "defaultConfiguration": "development"
