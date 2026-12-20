@@ -1,120 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="955" viewBox="0 0 1600 955" role="img" aria-labelledby="title description"><title id="title">Neuro Task Manager — DER conceptual</title><desc id="description">Nueve entidades del MVP relacionadas por cardinalidades. Evento es una ampliación prevista. El calendario es una vista, no una entidad.</desc><rect width="100%" height="100%" fill="#f5f7fb"/>
-<text x="44" y="55" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="34" fill="#203249" font-weight="700">Neuro Task Manager</text>
-<text x="44" y="89" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" fill="#52677c" font-weight="400">Diagrama entidad-relación conceptual</text>
-<text x="1555" y="53" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#52677c" font-weight="400">HU 0.13  ·  18/12/2026</text>
-<text x="1555" y="82" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#52677c" font-weight="400">9 entidades del MVP + 1 ampliación</text>
-<polyline points="610,172 990,172" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
-<polyline points="610,172 990,172" fill="none" stroke="#52677c" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="633" y="162" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#52677c" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">1</text>
-<text x="959" y="162" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#52677c" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">0..N</text>
-<text x="800" y="158" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" fill="#52677c" font-weight="400">posee</text>
-<polyline points="277,223 277,255 125,371 125,405" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
-<polyline points="277,223 277,255 125,371 125,405" fill="none" stroke="#52677c" stroke-width="2.2" stroke-linejoin="round"/>
-<polyline points="1034,223 1034,255 295,371 295,405" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
-<polyline points="1034,223 1034,255 295,371 295,405" fill="none" stroke="#247d73" stroke-width="2.2" stroke-linejoin="round"/>
-<polyline points="367,223 367,255 515,371 515,405" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
-<polyline points="367,223 367,255 515,371 515,405" fill="none" stroke="#52677c" stroke-width="2.2" stroke-linejoin="round"/>
-<polyline points="1120,223 1120,255 685,371 685,405" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
-<polyline points="1120,223 1120,255 685,371 685,405" fill="none" stroke="#247d73" stroke-width="2.2" stroke-linejoin="round"/>
-<polyline points="457,223 457,255 905,371 905,405" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
-<polyline points="457,223 457,255 905,371 905,405" fill="none" stroke="#52677c" stroke-width="2.2" stroke-linejoin="round"/>
-<polyline points="1206,223 1206,255 1075,371 1075,405" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
-<polyline points="1206,223 1206,255 1075,371 1075,405" fill="none" stroke="#247d73" stroke-width="2.2" stroke-linejoin="round"/>
-<polyline points="547,223 547,255 1295,371 1295,405" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
-<polyline points="547,223 547,255 1295,371 1295,405" fill="none" stroke="#a36820" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
-<polyline points="1292,223 1292,255 1475,371 1475,405" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
-<polyline points="1292,223 1292,255 1475,371 1475,405" fill="none" stroke="#a36820" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
-<text x="291" y="245" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#52677c" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">1</text>
-<text x="1046" y="245" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#247d73" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">0..1</text>
-<text x="155" y="391" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#52677c" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">0..N</text>
-<text x="324" y="391" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#247d73" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">0..N</text>
-<text x="381" y="245" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#52677c" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">1</text>
-<text x="1132" y="245" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#247d73" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">0..1</text>
-<text x="545" y="391" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#52677c" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">0..N</text>
-<text x="714" y="391" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#247d73" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">0..N</text>
-<text x="471" y="245" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#52677c" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">1</text>
-<text x="1218" y="245" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#247d73" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">0..1</text>
-<text x="935" y="391" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#52677c" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">0..N</text>
-<text x="1104" y="391" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#247d73" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">0..N</text>
-<text x="561" y="245" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#a36820" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">1</text>
-<text x="1304" y="245" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#a36820" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">0..1</text>
-<text x="1325" y="391" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#a36820" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">0..N</text>
-<text x="1504" y="391" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#a36820" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">0..N</text>
-<polyline points="210,519 210,675" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
-<polyline points="210,519 210,675" fill="none" stroke="#52677c" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="225" y="548" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#52677c" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">1</text>
-<text x="244" y="658" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#52677c" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">0..N</text>
-<polyline points="480,519 480,556 600,636 600,675" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
-<polyline points="480,519 480,556 600,636 600,675" fill="none" stroke="#52677c" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="492" y="545" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#52677c" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">1</text>
-<text x="632" y="663" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#52677c" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">1..N</text>
-<polyline points="600,519 600,556 990,636 990,675" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
-<polyline points="600,519 600,556 990,636 990,675" fill="none" stroke="#52677c" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="612" y="545" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#52677c" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">1</text>
-<text x="1022" y="663" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#52677c" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">0..N</text>
-<polyline points="720,519 720,556 1385,636 1385,675" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
-<polyline points="720,519 720,556 1385,636 1385,675" fill="none" stroke="#52677c" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="732" y="545" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#52677c" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">1</text>
-<text x="1417" y="663" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#52677c" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">0..N</text>
-<polyline points="740,733 820,733" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
-<polyline points="740,733 820,733" fill="none" stroke="#52677c" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="752" y="722" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#52677c" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">1</text>
-<text x="794" y="756" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#52677c" font-weight="700" stroke="#f5f7fb" stroke-width="5" paint-order="stroke">0..N</text>
-<rect x="240" y="120" width="370" height="103" rx="12" fill="#ffffff" stroke="#34465b" stroke-width="1.8"/>
-<rect x="252" y="135" width="6" height="73" rx="3" fill="#34465b"/>
-<text x="270" y="159" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" fill="#34465b" font-weight="700">Usuario</text>
-<text x="270" y="190" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#52677c" font-weight="400">Cuenta y preferencias personales.</text>
-<rect x="990" y="120" width="370" height="103" rx="12" fill="#ffffff" stroke="#247d73" stroke-width="1.8"/>
-<rect x="1002" y="135" width="6" height="73" rx="3" fill="#247d73"/>
-<text x="1020" y="159" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" fill="#247d73" font-weight="700">Etiqueta</text>
-<text x="1020" y="190" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#52677c" font-weight="400">Categoría personal para organizar.</text>
-<rect x="40" y="405" width="340" height="114" rx="12" fill="#ffffff" stroke="#235c96" stroke-width="1.8"/>
-<rect x="52" y="420" width="6" height="84" rx="3" fill="#235c96"/>
-<text x="70" y="444" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" fill="#235c96" font-weight="700">Tarea</text>
-<text x="70" y="475" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#52677c" font-weight="400">Actividad puntual, simple</text>
-<text x="70" y="499" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#52677c" font-weight="400">o con lista de pasos.</text>
-<rect x="430" y="405" width="340" height="114" rx="12" fill="#ffffff" stroke="#176a62" stroke-width="1.8"/>
-<rect x="442" y="420" width="6" height="84" rx="3" fill="#176a62"/>
-<text x="460" y="444" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" fill="#176a62" font-weight="700">Rutina</text>
-<text x="460" y="475" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#52677c" font-weight="400">Actividad recurrente</text>
-<text x="460" y="499" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#52677c" font-weight="400">o meta acumulativa.</text>
-<rect x="820" y="405" width="340" height="114" rx="12" fill="#ffffff" stroke="#7145a0" stroke-width="1.8"/>
-<rect x="832" y="420" width="6" height="84" rx="3" fill="#7145a0"/>
-<text x="850" y="444" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" fill="#7145a0" font-weight="700">Reto</text>
-<text x="850" y="475" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#52677c" font-weight="400">Actividad elegida, manual</text>
-<text x="850" y="499" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#52677c" font-weight="400">o sugerida por IA.</text>
-<rect x="1210" y="405" width="350" height="114" rx="12" fill="#ffffff" stroke="#a36820" stroke-width="1.8" stroke-dasharray="8 5"/>
-<rect x="1222" y="420" width="6" height="84" rx="3" fill="#a36820"/>
-<text x="1240" y="444" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" fill="#a36820" font-weight="700">Evento</text>
-<text x="1240" y="475" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#52677c" font-weight="400">Compromiso de agenda.</text>
-<text x="1240" y="499" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#52677c" font-weight="400">Bonus, fuera del MVP.</text>
-<rect x="40" y="675" width="340" height="114" rx="12" fill="#ffffff" stroke="#235c96" stroke-width="1.8"/>
-<rect x="52" y="690" width="6" height="84" rx="3" fill="#235c96"/>
-<text x="70" y="714" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" fill="#235c96" font-weight="700">Elemento de checklist</text>
-<text x="70" y="745" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#52677c" font-weight="400">Paso de una tarea con lista.</text>
-<rect x="430" y="675" width="310" height="114" rx="12" fill="#ffffff" stroke="#176a62" stroke-width="1.8"/>
-<rect x="442" y="690" width="6" height="84" rx="3" fill="#176a62"/>
-<text x="460" y="714" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" fill="#176a62" font-weight="700">Regla de rutina</text>
-<text x="460" y="745" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#52677c" font-weight="400">Días de repetición o meta.</text>
-<text x="460" y="769" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#52677c" font-weight="400">Conserva cambios anteriores.</text>
-<rect x="820" y="675" width="340" height="114" rx="12" fill="#ffffff" stroke="#176a62" stroke-width="1.8"/>
-<rect x="832" y="690" width="6" height="84" rx="3" fill="#176a62"/>
-<text x="850" y="714" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" fill="#176a62" font-weight="700">Ocurrencia de rutina</text>
-<text x="850" y="745" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#52677c" font-weight="400">Sesión recurrente realizada,</text>
-<text x="850" y="769" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#52677c" font-weight="400">omitida o replanificada.</text>
-<rect x="1210" y="675" width="350" height="114" rx="12" fill="#ffffff" stroke="#176a62" stroke-width="1.8"/>
-<rect x="1222" y="690" width="6" height="84" rx="3" fill="#176a62"/>
-<text x="1240" y="714" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" fill="#176a62" font-weight="700">Registro acumulativo</text>
-<text x="1240" y="745" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#52677c" font-weight="400">Cantidad aportada a una meta.</text>
-<text x="1240" y="769" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#52677c" font-weight="400">Ejemplo: 10 páginas.</text>
-<polyline points="45,832 104,832" fill="none" stroke="#52677c" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="116" y="838" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#52677c" font-weight="400">Propiedad o pertenencia</text>
-<polyline points="425,832 484,832" fill="none" stroke="#247d73" stroke-width="2.2" stroke-linejoin="round"/>
-<text x="496" y="838" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#52677c" font-weight="400">Etiqueta opcional</text>
-<polyline points="775,832 834,832" fill="none" stroke="#a36820" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
-<text x="846" y="838" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#52677c" font-weight="400">Ampliación prevista</text>
-<text x="1550" y="838" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#52677c" font-weight="400">1 = uno · 0..1 = opcional · 0..N = cero o varios · 1..N = uno o varios</text>
-<rect x="40" y="865" width="1520" height="61" rx="9" fill="#e7edf5"/>
-<text x="60" y="890" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" fill="#203249" font-weight="700">Calendario, Inicio y Progreso no son entidades.</text>
-<text x="60" y="913" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#52677c" font-weight="400">Muestran o calculan información de tareas, rutinas y retos; no necesitan duplicarla en tablas propias.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="845" viewBox="0 0 1440 845" role="img" aria-labelledby="title description"><title id="title">Neuro Task Manager — DER conceptual</title><desc id="description">Diagrama jerárquico de propiedad y registros, con relaciones transversales de etiquetas y reglas indicadas debajo. Nueve entidades del MVP y evento como ampliación.</desc><rect width="100%" height="100%" fill="#eeedf4"/>
+<text x="45" y="50" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="33" fill="#4c397b" font-weight="700">DER conceptual</text>
+<text x="45" y="83" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" fill="#625b75" font-weight="400">Neuro Task Manager · Modelo de datos</text>
+<text x="1395" y="51" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#625b75" font-weight="600">HU 0.13</text>
+<path d="M720 197 V232 H167 V270 M720 232 H1269" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M442 232 V270" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M720 232 V270" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M995 232 V270" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1269 232 V270" fill="none" stroke="#956a43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="744" y="218" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">1</text>
+<text x="197" y="259" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">0..N</text>
+<text x="472" y="259" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">0..N</text>
+<text x="750" y="259" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">0..N</text>
+<text x="1025" y="259" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">0..N</text>
+<text x="1299" y="259" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#956a43" font-weight="600">0..N</text>
+<rect x="585" y="125" width="270" height="72" rx="12" fill="#4c397b"/>
+<text x="720.0" y="168.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" fill="#ffffff" font-weight="700">Usuario</text>
+<rect x="42" y="270" width="250" height="80" rx="12" fill="#e2ddf0"/>
+<text x="167.0" y="305" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" fill="#392c5b" font-weight="600">Etiqueta</text>
+<text x="167.0" y="329" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">Organización personal</text>
+<rect x="317" y="270" width="250" height="80" rx="12" fill="#e2ddf0"/>
+<text x="442.0" y="305" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" fill="#392c5b" font-weight="600">Tarea</text>
+<text x="442.0" y="329" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">Simple o checklist</text>
+<rect x="595" y="270" width="250" height="80" rx="12" fill="#e2ddf0"/>
+<text x="720.0" y="305" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" fill="#392c5b" font-weight="600">Rutina</text>
+<text x="720.0" y="329" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">Recurrente o acumulativa</text>
+<rect x="870" y="270" width="250" height="80" rx="12" fill="#e2ddf0"/>
+<text x="995.0" y="305" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" fill="#392c5b" font-weight="600">Reto</text>
+<text x="995.0" y="329" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">Manual o con IA</text>
+<rect x="1144" y="270" width="250" height="80" rx="12" fill="#f8f3ee" stroke="#956a43" stroke-width="1.7" stroke-dasharray="7 5"/>
+<text x="1269.0" y="305" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" fill="#956a43" font-weight="600">Evento</text>
+<text x="1269.0" y="329" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">Bonus · fuera del MVP</text>
+<path d="M333 350 V438 H366" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="346" y="374" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">1</text>
+<text x="349" y="429" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">0..N</text>
+<rect x="366" y="407" width="220" height="62" rx="12" fill="#f9f8fc"/>
+<text x="476.0" y="445.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="700">Elemento de checklist</text>
+<path d="M611 350 V604 M611 438 H649 M611 521 H649 M611 604 H649" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="625" y="374" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">1</text>
+<text x="630" y="427" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">1..N</text>
+<text x="630" y="510" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">0..N</text>
+<text x="630" y="593" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">0..N</text>
+<rect x="649" y="407" width="222" height="62" rx="12" fill="#f9f8fc"/>
+<text x="760.0" y="445.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="700">Regla de rutina</text>
+<rect x="649" y="490" width="222" height="62" rx="12" fill="#f9f8fc"/>
+<text x="760.0" y="528.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="700">Ocurrencia de rutina</text>
+<rect x="649" y="573" width="222" height="62" rx="12" fill="#f9f8fc"/>
+<text x="760.0" y="611.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="700">Registro acumulativo</text>
+<rect x="45" y="674" width="1350" height="112" rx="12" fill="#e1ddec"/>
+<text x="64" y="701" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" fill="#4c397b" font-weight="700">Relaciones transversales</text>
+<text x="64" y="730" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#392c5b" font-weight="600">Etiqueta → Tarea, Rutina, Reto y Evento</text>
+<text x="64" y="753" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="400">Cada actividad admite 0 o 1 etiqueta. Una etiqueta puede organizar varias actividades.</text>
+<text x="870" y="730" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#392c5b" font-weight="600">Regla → Ocurrencia</text>
+<text x="870" y="753" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="400">Una regla puede originar 0..N ocurrencias;</text>
+<text x="870" y="774" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="400">cada ocurrencia se origina en una sola regla.</text>
+<text x="45" y="815" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="400">1 = uno  ·  0..N = cero o varios  ·  1..N = uno o varios</text>
+<text x="1395" y="815" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">Calendario, Inicio y Progreso son vistas, no entidades.</text>
 </svg>
