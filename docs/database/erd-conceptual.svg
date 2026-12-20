@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="845" viewBox="0 0 1440 845" role="img" aria-labelledby="title description"><title id="title">Neuro Task Manager — DER conceptual</title><desc id="description">Diagrama jerárquico de propiedad y registros, con relaciones transversales de etiquetas y reglas indicadas debajo. Nueve entidades del MVP y evento como ampliación.</desc><rect width="100%" height="100%" fill="#eeedf4"/>
+<text x="45" y="50" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="33" fill="#4c397b" font-weight="700">DER conceptual</text>
+<text x="45" y="83" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" fill="#625b75" font-weight="400">Neuro Task Manager · Modelo de datos</text>
+<text x="1395" y="51" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#625b75" font-weight="600">HU 0.13</text>
+<path d="M720 197 V232 H167 V270 M720 232 H1269" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M442 232 V270" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M720 232 V270" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M995 232 V270" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1269 232 V270" fill="none" stroke="#956a43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<text x="744" y="218" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">1</text>
+<text x="197" y="259" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">0..N</text>
+<text x="472" y="259" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">0..N</text>
+<text x="750" y="259" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">0..N</text>
+<text x="1025" y="259" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">0..N</text>
+<text x="1299" y="259" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#956a43" font-weight="600">0..N</text>
+<rect x="585" y="125" width="270" height="72" rx="12" fill="#4c397b"/>
+<text x="720.0" y="168.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" fill="#ffffff" font-weight="700">Usuario</text>
+<rect x="42" y="270" width="250" height="80" rx="12" fill="#e2ddf0"/>
+<text x="167.0" y="305" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" fill="#392c5b" font-weight="600">Etiqueta</text>
+<text x="167.0" y="329" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">Organización personal</text>
+<rect x="317" y="270" width="250" height="80" rx="12" fill="#e2ddf0"/>
+<text x="442.0" y="305" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" fill="#392c5b" font-weight="600">Tarea</text>
+<text x="442.0" y="329" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">Simple o checklist</text>
+<rect x="595" y="270" width="250" height="80" rx="12" fill="#e2ddf0"/>
+<text x="720.0" y="305" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" fill="#392c5b" font-weight="600">Rutina</text>
+<text x="720.0" y="329" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">Recurrente o acumulativa</text>
+<rect x="870" y="270" width="250" height="80" rx="12" fill="#e2ddf0"/>
+<text x="995.0" y="305" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" fill="#392c5b" font-weight="600">Reto</text>
+<text x="995.0" y="329" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">Manual o con IA</text>
+<rect x="1144" y="270" width="250" height="80" rx="12" fill="#f8f3ee" stroke="#956a43" stroke-width="1.7" stroke-dasharray="7 5"/>
+<text x="1269.0" y="305" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" fill="#956a43" font-weight="600">Evento</text>
+<text x="1269.0" y="329" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">Bonus · fuera del MVP</text>
+<path d="M333 350 V438 H366" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="346" y="374" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">1</text>
+<text x="349" y="429" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">0..N</text>
+<rect x="366" y="407" width="220" height="62" rx="12" fill="#f9f8fc"/>
+<text x="476.0" y="445.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="700">Elemento de checklist</text>
+<path d="M611 350 V604 M611 438 H649 M611 521 H649 M611 604 H649" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="625" y="374" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">1</text>
+<text x="630" y="427" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">1..N</text>
+<text x="630" y="510" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">0..N</text>
+<text x="630" y="593" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">0..N</text>
+<rect x="649" y="407" width="222" height="62" rx="12" fill="#f9f8fc"/>
+<text x="760.0" y="445.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="700">Regla de rutina</text>
+<rect x="649" y="490" width="222" height="62" rx="12" fill="#f9f8fc"/>
+<text x="760.0" y="528.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="700">Ocurrencia de rutina</text>
+<rect x="649" y="573" width="222" height="62" rx="12" fill="#f9f8fc"/>
+<text x="760.0" y="611.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="700">Registro acumulativo</text>
+<rect x="45" y="674" width="1350" height="112" rx="12" fill="#e1ddec"/>
+<text x="64" y="701" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" fill="#4c397b" font-weight="700">Relaciones transversales</text>
+<text x="64" y="730" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#392c5b" font-weight="600">Etiqueta → Tarea, Rutina, Reto y Evento</text>
+<text x="64" y="753" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="400">Cada actividad admite 0 o 1 etiqueta. Una etiqueta puede organizar varias actividades.</text>
+<text x="870" y="730" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" fill="#392c5b" font-weight="600">Regla → Ocurrencia</text>
+<text x="870" y="753" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="400">Una regla puede originar 0..N ocurrencias;</text>
+<text x="870" y="774" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="400">cada ocurrencia se origina en una sola regla.</text>
+<text x="45" y="815" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="400">1 = uno  ·  0..N = cero o varios  ·  1..N = uno o varios</text>
+<text x="1395" y="815" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#625b75" font-weight="600">Calendario, Inicio y Progreso son vistas, no entidades.</text>
+</svg>

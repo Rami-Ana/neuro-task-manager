@@ -3,8 +3,13 @@ dist/
 .angular/
 
 .env
+.env.*
+!.env.example
 .env.local
 
 coverage/
 
 .DS_Store
+
+# Firebase private credentials
+firebase-admin.json

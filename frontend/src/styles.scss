@@ -1,0 +1,155 @@
+/* Reset */
+*,
+*::before,
+*::after {
+    //   outline: 1px solid red;//test de ajustes area
+
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+
+/* Design tokens */
+:root {
+
+    /* brand */
+    --primary: #7c5cff; //7657FE
+    --primary-dark: #62449b;
+    --primary-light: #ede5f8;
+    --primary-hover: #f5f0ff;
+    --brand-gradient: linear-gradient(to right, #5C3AE8, #A348FF);
+
+    /* Accent challenges*/
+    --hobby-primary: #db4a8c;
+
+    /* text*/
+    --text: #3f3652; //7D7598
+    // --text-secondary: #9a8fb2; //AC9AF7 MUY SUAVE,(WCAG)
+    --text-dark: #251F3D;
+    --text-light: #c0b7d8; //BCC1CA
+    --text-muted: #6b6388; //7B7396 MUY SUAVE,(WCAG)
+
+    --surface: #ffffff;
+
+    --background: #f8f7fc; //F3F1FD // radial-gradient(circle at 20% 15%, #EAE4FB 0%, #D9D5E8 50%, #CFC9E2 100%); 
+
+    --border: #F3F1FD; //#ebe7f5; //rgba(255, 255, 255, 0.95);
+
+    /* States */
+    --success: #4caf50;
+    --warning: #ffb74d;
+    --danger: #ff5ba7;
+
+    /* Typography  */
+    --font-body: "Inter", system-ui, sans-serif;
+    --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+
+    --font-size-xs: 0.875rem;
+    --font-size-s: 1rem;
+    --font-size-m: 1.125rem;
+    --font-size-l: 1.25rem;
+    --font-size-xl: 1.5rem;
+
+    /* Spacing  */
+    --spacing-xs: 0.25rem;
+    --spacing-s: 0.5rem;
+    --spacing-m: 1rem;
+    --spacing-l: 1.5rem;
+    --spacing-xl: 2rem;
+
+    /* Radius  */
+    --radius-s: 0.75rem;
+    --radius-m: 1rem;
+    --radius-l: 1.5rem;
+
+    /* Layout */
+    --app-max-width: 32rem;
+    --bottom-nav-height: 3.8rem;
+
+    /* Shadows */
+    --shadow-soft:
+        0 8px 22px -6px rgba(68, 49, 138, .08),
+        0 2px 6px rgba(68, 49, 138, .03);
+
+    --shadow-floating:
+        0 8px 15px rgba(124, 92, 255, .30);
+
+    /* Cards */
+    --card-background: rgba(255, 255, 255, 0.92);
+}
+
+html {
+    font-size: 100%;
+}
+
+body {
+    min-height: 100dvh; //min-height: 100vh;
+    // margin: 0;
+    // display: flex;
+    // align-items: center;
+    // justify-content: center;
+
+    font-family: var(--font-body);
+    color: var(--text-dark); //color: var(--text);
+    background-color: var(--background);
+    overflow-x: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+    font-family: var(--font-display);
+}
+
+/* Reusables */
+.page-container {
+    width: 100%;
+    padding: var(--spacing-m);
+    padding-bottom: 5rem; // espacio para el FAB (56 px + márgenes)
+}
+
+:focus-visible {
+    outline: 2px solid var(--primary-dark);
+    outline-offset: 2px;
+}
+
+.card,
+.card-soft {
+    background: var(--card-background);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(10px);
+}
+
+.card {
+    padding: var(--spacing-m);
+}
+
+.fab {
+    //= Floating Action Button
+    position: fixed;
+
+    right: max(var(--spacing-m), calc((100vw - var(--app-max-width)) / 2 + var(--spacing-m)));
+    bottom: calc(var(--bottom-nav-height) + var(--spacing-m));
+
+    width: 3.5rem;
+    height: 3.5rem;
+    border: none;
+    border-radius: 50%;
+    background: var(--brand-gradient);
+    color: white;
+    box-shadow: var(--shadow-floating);
+
+    cursor: pointer;
+}
