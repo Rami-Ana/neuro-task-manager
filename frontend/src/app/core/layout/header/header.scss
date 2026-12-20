@@ -8,10 +8,10 @@
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start; //space-between;
+
   padding: var(--spacing-m);
-  background: var(--surface);//rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(12px);
+  background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
 
@@ -19,92 +19,46 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-m);
-
   min-width: 0;
 }
 
-.header__icon {
+.header__avatar {
   display: flex;
   align-items: center;
   justify-content: center;
 
-  width: 2.75rem;
-  height: 2.75rem;
-
-  border-radius: 50%;
-
-  background: var(--primary-dark);
-  color: var(--surface);
-
+  width: 4rem;
+  height: 4rem;
   flex-shrink: 0;
 
-  mat-icon {
-    font-size: 1.35rem;
-    width: 1.35rem;
-    height: 1.35rem;
-  }
+  border-radius: var(--radius-m);
+  background: var(--primary-light);
+  color: var(--primary);
+
+  font-size: 1.75rem;
+  font-weight: 600;
 }
 
 .header__content {
   display: flex;
   flex-direction: column;
+  gap: var(--spacing-xs);
 }
 
 .header__title {
-  font-size: var(--font-size-l);
+  font-size: var(--font-size-xl);
   color: var(--text-dark);
   font-weight: 700;
   line-height: 1.1;
 }
 
-.header__subtitle {
-  margin-top: 0.15rem;
-
+.header__date {
   font-size: var(--font-size-s);
   font-weight: 600;
-
-  color: var(--primary);
-}
-
-
-.header__badge {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: center;
-
-  min-width: 5.5rem;
-
-  padding: 0.75rem;
-
-  border-radius: var(--radius-m);
-
-  background: var(--primary-light);
-
-  flex-shrink: 0;
-}
-
-.header__badge-top {
-  font-size: var(--font-size-s);
-  font-weight: 700;
-
   color: var(--primary-dark);
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+
 }
-
-.header__badge-bottom {
-  font-size: var(--font-size-s);
-  font-weight: 700;
-
-  color: var(--primary-dark);
-}
-
-
-// .header__points {
-//   padding: var(--spacing-xs) var(--spacing-s);
-//   border-radius: var(--radius-m);
-//   background: var(--primary-light);
-//   color: var(--primary-dark);
-//   font-size: var(--font-size-xs);
-//   font-weight: 700;
-// }
-

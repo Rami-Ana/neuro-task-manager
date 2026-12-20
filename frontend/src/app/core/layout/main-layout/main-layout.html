@@ -1,8 +1,9 @@
 <div class="app-shell">
-  <app-header [title]="title()" [icon]="currentIcon()" [points]="points()"/>
+  <app-header [title]="title()" initials="R" />
+
   <main>
-    <!-- <div style="height: 2000px; background: pink;">Test scroll</div> -->
     <router-outlet />
   </main>
+
   <app-bottom-nav />
 </div>

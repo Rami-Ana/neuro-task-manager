@@ -21,24 +21,17 @@ export class MainLayout {
       map(() => this.currentTitle()),
     ),
     { initialValue: '' },
-  );
+    // { initialValue: this.currentTitle() },
 
-  readonly points = signal(120); // provisional: más adelante vendrá del perfil (rewards)
+  );
 
   private currentTitle(): string {
     let leaf = this.route;
+
     while (leaf.firstChild) {
       leaf = leaf.firstChild;
     }
+
     return leaf.snapshot.title ?? '';
   }
-
-  private currentIcon(): string {
-    let leaf = this.route;
-    while (leaf.firstChild) {
-      leaf = leaf.firstChild;
-    }
-    return leaf.snapshot.data['icon'] ?? 'home';
-  }
-
 }

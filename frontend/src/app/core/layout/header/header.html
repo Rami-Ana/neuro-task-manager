@@ -2,28 +2,20 @@
 
   <div class="header__left">
 
-    <div class="header__icon">
-      <mat-icon>{{ icon() }}</mat-icon>
+    <div class="header__avatar">
+      @if (initials()) {
+      {{ initials() }}
+      } @else {
+      <mat-icon aria-hidden="true">person</mat-icon>
+      }
     </div>
+
 
     <div class="header__content">
-      <h1 class="header__title"> {{ title() }}</h1>
-
-      @if (subtitle()) {
-        <p class="header__subtitle">
-          {{ subtitle() }}
-        </p>
-      }
-
+      <h1 class="header__title">{{ title() }}</h1>
+      <p class="header__date">{{ today }}</p>
     </div>
 
-  </div>
-
-  <div class="header__badge">
-    <div class="header__badge-top">Hoy</div>
-    <div class="header__badge-bottom">{{ points() }} pts</div>
   </div>
 
 </header>
-
-  <!-- <span class="header__points">{{ points() }} pts</span> -->

@@ -9,12 +9,14 @@ import { MatIconModule } from '@angular/material/icon';
 })
 export class Header {
   readonly title = input.required<string>();
-  readonly icon = input.required<string>();
+  readonly initials = input('');
+  // readonly icon = input.required<string>();
 
-  readonly points = input<number>(0);
-  readonly subtitle = input('');
-
-  readonly badgeTitle = input('');
-  readonly badgeValue = input('');
+  readonly today = new Intl.DateTimeFormat('es-ES', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'Europe/Madrid',
+  }).format(new Date());
 }
 
