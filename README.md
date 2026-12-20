@@ -269,6 +269,23 @@ npm test
 
 - Ejecutar las pruebas unitarias
 
+```
+src/app/
+├── app.spec.ts
+├── core/
+│   ├── interceptors/
+│   │   └── auth-interceptor.spec.ts
+│   └── services/
+│       ├── api.spec.ts
+│       └── auth.spec.ts
+└── features/
+    └── routines/
+        └── pages/
+            └── routine-list-page/
+                └── routine-list-page.spec.ts
+```
+Para más información sobre la estrategia de pruebas,
+consultar [Testing](docs/testing.md).
 
 ### Backend
 - 
