@@ -95,10 +95,23 @@ neuro-task-manager/
 │   ├── src/
 │   │   ├── app/
 │   │   │   ├── core/
+│   │   │   │   ├── config/
+│   │   │   │   │   └── firebase.ts
+│   │   │   │   ├── guards/
+│   │   │   │   ├── interceptors/
+│   │   │   │   ├── layout/
+│   │   │   │   ├── models/
+│   │   │   │   └── services/
+│   │   │   │        ├── api.ts
+│   │   │   │        └── auth.ts
+│   │   │   │ 
 │   │   │   ├── shared/
 │   │   │   └── features/
 │   │   │
 │   │   ├── environments/
+│   │   │  ├── environment.ts
+│   │   │  └── environment.development.ts
+│   │   │
 │   │   ├── index.html
 │   │   ├── main.ts
 │   │   └── styles.scss
