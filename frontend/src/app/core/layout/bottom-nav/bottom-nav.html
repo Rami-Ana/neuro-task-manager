@@ -1,13 +1,19 @@
 <nav class="bottom-nav" aria-label="Navegación principal">
 
-  <a routerLink="/home" routerLinkActive="active"   [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" class="nav-item">
+  <a routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+    ariaCurrentWhenActive="page" class="nav-item">
     <mat-icon aria-hidden="true">home</mat-icon>
-    <span>Home</span>
+    <span>Inicio</span>
   </a>
 
   <a routerLink="/tasks" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-item">
     <mat-icon aria-hidden="true">task_alt</mat-icon>
     <span>Tareas</span>
+  </a>
+
+  <a routerLink="/routines" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-item">
+    <mat-icon aria-hidden="true">repeat</mat-icon>
+    <span>Rutinas</span>
   </a>
 
   <a routerLink="/challenges" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-item">

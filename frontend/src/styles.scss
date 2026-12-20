@@ -13,21 +13,11 @@
 /* Design tokens */
 :root {
 
-    // --violet-primary: #7C5DFA;
-    // --violet-deep: #6C4CE0;
-    // --violet-dark: #472C78;
-    // --violet-soft: #F3EFFE;
-    // --hobby-primary: #DB4A8C;
-
-    // --button-dark: #32374A;
-    // --button-gray: #A398C9;
-    // --button-purple: #7657FE;
-    // --button-pink: #EC4899;
-
     /* brand */
     --primary: #7c5cff; //7657FE
     --primary-dark: #62449b;
     --primary-light: #ede5f8;
+    --primary-hover: #f5f0ff;
     --brand-gradient: linear-gradient(to right, #5C3AE8, #A348FF);
 
     /* Accent challenges*/
@@ -76,8 +66,6 @@
     /* Layout */
     --app-max-width: 32rem;
     --bottom-nav-height: 3.8rem;
-    /* 480 px: columna móvil */
-    // --container-width: clamp(18.75rem, 95%, 75rem);
 
     /* Shadows */
     --shadow-soft:
@@ -108,13 +96,20 @@ body {
     overflow-x: hidden;
 }
 
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
 h1,
 h2,
 h3,
 .font-display {
     font-family: var(--font-display);
 }
-
 
 /* Reusables */
 .page-container {
@@ -148,8 +143,8 @@ h3,
     right: max(var(--spacing-m), calc((100vw - var(--app-max-width)) / 2 + var(--spacing-m)));
     bottom: calc(var(--bottom-nav-height) + var(--spacing-m));
 
-    width: 56px;
-    height: 56px;
+    width: 3.5rem;
+    height: 3.5rem;
     border: none;
     border-radius: 50%;
     background: var(--brand-gradient);

@@ -2,19 +2,19 @@
   display: block;
   position: sticky;
   bottom: 0;
-    z-index: 100; // el z-index va aquí, donde está el posicionamiento
+  z-index: 100; // el z-index va aquí, donde está el posicionamiento
 
 }
 
 .bottom-nav {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   height: var(--bottom-nav-height);
   padding: 4px;
 
   // background: var(--surface);
-    background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
 
   border-top: 1px solid var(--border);
   box-shadow: 0 -2px 10px rgb(0 0 0 / 6%);
@@ -48,9 +48,24 @@
     line-height: 1;
   }
 
+  @media (hover: hover) {
+    &:hover:not(.active) {
+      background-color: var(--primary-hover);
+      color: var(--primary-dark);
+    }
+  }
+
   &.active {
     background-color: var(--primary-light);
     color: var(--primary-dark);
   }
-}
 
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+}
