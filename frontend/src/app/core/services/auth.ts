@@ -29,4 +29,12 @@ export class Auth {
     logout() {
         return signOut(auth);
     }
+
+    async getIdToken(): Promise<string | null> {
+        await auth.authStateReady();
+
+        return auth.currentUser
+            ? auth.currentUser.getIdToken()
+            : null;
+    }
 }

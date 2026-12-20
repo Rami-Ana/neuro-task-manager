@@ -12,5 +12,11 @@ export class Api {
             `${environment.apiUrl}/health`
         );
     }
-    
+
+    getMe() {
+        return this.http.get<{ userId: string }>(
+            `${environment.apiUrl}/auth/me`
+        );
+    }
+
 }
