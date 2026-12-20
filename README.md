@@ -97,10 +97,12 @@ neuro-task-manager/
 │   │   │   ├── core/
 │   │   │   ├── shared/
 │   │   │   └── features/
+│   │   │
 │   │   ├── environments/
 │   │   ├── index.html
 │   │   ├── main.ts
 │   │   └── styles.scss
+│   │
 │   ├── angular.json
 │   └── package.json
 │
@@ -108,15 +110,29 @@ neuro-task-manager/
 │   ├── prisma/
 │   │   ├── migrations/
 │   │   └── schema.prisma
+│   │
 │   ├── src/
+│   │   ├── config/
+│   │   │   ├── prisma.ts
+│   │   │   └── firebase.ts
+│   │   │
+│   │   ├── generated/
+│   │   │   └── prisma/
+│   │   │
 │   │   ├── routes/
+│   │   │   └── health-routes.ts
+│   │   │
 │   │   ├── app.ts
-│   │   ├── server.ts
-│   │   └── prisma.ts
-│   ├── prisma7.config.ts
+│   │   └── server.ts
+│   │   
+│   ├── .env
 │   ├── .env.example
+│   ├── .gitignore
 │   ├── tsconfig.json
-│   └── package.json
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── prisma7.config.ts
+│   └── tsconfig.json
 │
 ├── .gitignore
 ├── .nvmrc
