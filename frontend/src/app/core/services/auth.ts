@@ -1,40 +1,55 @@
-import { Service, signal } from '@angular/core';
-import { createUserWithEmailAndPassword, GoogleAuthProvider, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut, User } from 'firebase/auth';
-import { auth } from '../config/firebase';
+import { Service, inject, signal } from '@angular/core';
+import type { User } from 'firebase/auth';
+import { FIREBASE_AUTH } from '../config/firebase';
 
 @Service()
-
 export class Auth {
-    private readonly currentUser = signal<User | null>(null);
-    readonly user = this.currentUser.asReadonly();
+  private readonly firebase = inject(FIREBASE_AUTH);
 
-    constructor() {
-        onAuthStateChanged(auth, (user) => {
-            this.currentUser.set(user);
-        });
-    }
+  private readonly currentUser = signal<User | null>(null);
+  readonly user = this.currentUser.asReadonly();
 
-    register(email: string, password: string) {
-        return createUserWithEmailAndPassword(auth, email, password);
-    }
+  constructor() {
+    this.firebase.onAuthStateChanged(
+      this.firebase.auth,
+      (user) => {
+        this.currentUser.set(user);
+      }
+    );
+  }
 
-    login(email: string, password: string) {
-        return signInWithEmailAndPassword(auth, email, password);
-    }
+  register(email: string, password: string) {
+    return this.firebase.createUserWithEmailAndPassword(
+      this.firebase.auth,
+      email,
+      password
+    );
+  }
 
-    loginWithGoogle() {
-        return signInWithPopup(auth, new GoogleAuthProvider());
-    }
+  login(email: string, password: string) {
+    return this.firebase.signInWithEmailAndPassword(
+      this.firebase.auth,
+      email,
+      password
+    );
+  }
 
-    logout() {
-        return signOut(auth);
-    }
+  loginWithGoogle() {
+    return this.firebase.signInWithPopup(
+      this.firebase.auth,
+      new this.firebase.GoogleAuthProvider()
+    );
+  }
 
-    async getIdToken(): Promise<string | null> {
-        await auth.authStateReady();
+  logout() {
+    return this.firebase.signOut(this.firebase.auth);
+  }
 
-        return auth.currentUser
-            ? auth.currentUser.getIdToken()
-            : null;
-    }
+  async getIdToken(): Promise<string | null> {
+    await this.firebase.auth.authStateReady();
+
+    return this.firebase.auth.currentUser
+      ? this.firebase.auth.currentUser.getIdToken()
+      : null;
+  }
 }
