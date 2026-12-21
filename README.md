@@ -121,8 +121,13 @@ neuro-task-manager/
 │
 ├── backend/
 │   ├── prisma/
-│   │   ├── migrations/
-│   │   └── schema.prisma
+│   │   ├── schema.prisma
+│   │   └── migrations/
+│   │           ├── 20261211141015_init/
+│   │           │   └── migration.sql
+│   │           ├── 20261221114933_expand_user_model/
+│   │           │   └── migration.sql
+│   │           └── migration_lock.toml
 │   │
 │   ├── src/
 │   │   ├── config/
