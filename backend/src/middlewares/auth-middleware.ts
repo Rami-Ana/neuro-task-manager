@@ -31,9 +31,10 @@ export async function authMiddleware(
     const decodedToken = await firebaseAuth.verifyIdToken(token, true);
 
     res.locals.userId = decodedToken.uid;
+    res.locals.firebaseDisplayName = decodedToken.name;
 
   } catch (error) {
-    
+
     const errorCode =
       typeof error === 'object' &&
         error !== null &&

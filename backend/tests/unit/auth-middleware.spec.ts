@@ -54,7 +54,30 @@ describe('authMiddleware', () => {
     expect(next).not.toHaveBeenCalled();
   });
 
-  it('should continue with the verified user UID', async () => {
+  it('should continue with the verified user UID and Firebase display name', async () => {
+    const { req, res, next } = createContext('Bearer valid-token');
+
+    mocks.verifyIdToken.mockResolvedValue({
+      uid: 'test-user-001',
+      name: 'Test User',
+    });
+
+    await authMiddleware(
+      req,
+      res as unknown as Response,
+      next
+    );
+
+    expect(res.locals).toStrictEqual({
+      userId: 'test-user-001',
+      firebaseDisplayName: 'Test User',
+    });
+
+    expect(next).toHaveBeenCalledOnce();
+    expect(res.status).not.toHaveBeenCalled();
+  });
+
+  it('should continue when the Firebase display name is missing', async () => {
     const { req, res, next } = createContext('Bearer valid-token');
 
     mocks.verifyIdToken.mockResolvedValue({
@@ -67,8 +90,9 @@ describe('authMiddleware', () => {
       next
     );
 
-    expect(res.locals).toEqual({
+    expect(res.locals).toStrictEqual({
       userId: 'test-user-001',
+      firebaseDisplayName: undefined,
     });
 
     expect(next).toHaveBeenCalledOnce();
