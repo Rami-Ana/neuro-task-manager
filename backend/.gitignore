@@ -10,3 +10,7 @@ src/generated/
 skills-lock.json
 
 dist/
+
+# Testing
+coverage/
+.env.test

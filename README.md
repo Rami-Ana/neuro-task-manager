@@ -90,8 +90,19 @@ El proyecto utiliza un único repositorio con frontend y backend independientes.
 
 ```
 neuro-task-manager/
+├── docs/
+│   ├── database
+│   │    ├── data-model.md
+│   │    ├── erd-conceptual.svg
+│   │    ├── erd.svg
+│   │    └── sidemap.svg
+│   ├── scenarios/
+│   │    └── hu-1-0.feature
+│   └── testing.md
+│   
 ├── frontend/
 │   ├── public/
+│   ├── coverage/
 │   ├── src/
 │   │   ├── app/
 │   │   │   ├── core/
@@ -120,6 +131,7 @@ neuro-task-manager/
 │   └── package.json
 │
 ├── backend/
+│   ├── coverage/
 │   ├── prisma/
 │   │   ├── schema.prisma
 │   │   └── migrations/
@@ -275,19 +287,55 @@ npm test
 - Ejecutar las pruebas unitarias
 
 ```
-src/app/
-├── app.spec.ts
-├── core/
-│   ├── interceptors/
-│   │   └── auth-interceptor.spec.ts
-│   └── services/
-│       ├── api.spec.ts
-│       └── auth.spec.ts
-└── features/
-    └── routines/
-        └── pages/
-            └── routine-list-page/
-                └── routine-list-page.spec.ts
+backend/
+├── coverage/
+├── prisma/
+├── src/
+│   ├── config/
+│   ├── generated/
+│   ├── middlewares/
+│   ├── routes/
+│   ├── app.ts
+│   └── server.ts
+├── tests/                       
+│   ├── unit/
+│   │   └── auth-middleware.spec.ts
+│   └── integration/
+│       ├── health-routes.spec.ts
+│       └── auth-routes.spec.ts
+├── vitest.config.ts              
+├── package.json
+├── tsconfig.json
+├── .env
+└── .gitignore
+
+frontend/
+├── coverage/
+├── src/
+│   └── app/
+│       ├── app.spec.ts
+│       ├── core/
+│       ├── app.spec.ts
+│       ├── core/
+│       │   ├── interceptors/
+│       │   │   └── auth-interceptor.spec.ts
+│       │   └── services/
+│       │       ├── api.spec.ts
+│       │       └── auth.spec.ts
+│       └── features/
+│           └── routines/
+│               └── pages/
+│                   └── routine-list-page/
+│                       └── routine-list-page.spec.ts
+├── .prettierrc              
+├── package.json
+├── angular.json
+├── package-lock.json
+├── package.json
+├── tsconfig.app.json
+├── tsconfig.json
+├── .env
+└── .gitignore
 ```
 Para más información sobre la estrategia de pruebas,
 consultar [Testing](docs/testing.md).
