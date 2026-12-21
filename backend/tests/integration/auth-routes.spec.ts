@@ -5,11 +5,15 @@ import type { Application } from 'express';
 const mocks = vi.hoisted(() => ({
   queryRaw: vi.fn(),
   verifyIdToken: vi.fn(),
+  upsert: vi.fn(),
 }));
 
 vi.mock('../../src/config/prisma.js', () => ({
   prisma: {
     $queryRaw: mocks.queryRaw,
+    user: {
+      upsert: mocks.upsert,
+    },
   },
 }));
 
@@ -30,11 +34,14 @@ describe('Authentication endpoints', () => {
 
   beforeEach(() => {
     mocks.verifyIdToken.mockReset();
+    mocks.upsert.mockReset();
   });
 
   afterAll(() => {
     vi.unstubAllEnvs();
   });
+
+  // GET /api/auth/me
 
   it('should return 401 when no token is provided', async () => {
     const response = await request(app).get('/api/auth/me');
@@ -117,5 +124,177 @@ describe('Authentication endpoints', () => {
 
     expect(response.status).toBe(500);
     expect(response.body.code).toBe('AUTH_INTERNAL_ERROR');
+  });
+
+  // POST /api/auth/sync
+
+  describe('POST /api/auth/sync', () => {
+    const mockUser = {
+      id: 'test-user-001',
+      displayName: 'Test User',
+      showRecurringInCalendar: true,
+      createdAt: new Date('2026-12-21T10:00:00Z'),
+      updatedAt: new Date('2026-12-21T10:00:00Z'),
+    };
+
+    beforeEach(() => {
+      mocks.verifyIdToken.mockResolvedValue({
+        uid: 'test-user-001',
+        name: 'Firebase Name',
+      });
+
+      mocks.upsert.mockResolvedValue(mockUser);
+    });
+
+    it('should synchronize an authenticated user', async () => {
+      const response = await request(app)
+        .post('/api/auth/sync')
+        .set('Authorization', 'Bearer valid-test-token')
+        .send({ displayName: '  Test User  ' });
+
+      expect(response.status).toBe(200);
+      expect(response.body.id).toBe(mockUser.id);
+      expect(response.body.displayName).toBe('Test User');
+
+      expect(mocks.upsert).toHaveBeenCalledWith({
+        where: { id: 'test-user-001' },
+        create: {
+          id: 'test-user-001',
+          displayName: 'Test User',
+        },
+        update: {},
+      });
+    });
+
+    it('should use the Firebase display name when no name is provided', async () => {
+      const response = await request(app)
+        .post('/api/auth/sync')
+        .set('Authorization', 'Bearer valid-test-token')
+        .send({});
+
+      expect(response.status).toBe(200);
+
+      expect(mocks.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          create: {
+            id: 'test-user-001',
+            displayName: 'Firebase Name',
+          },
+        })
+      );
+    });
+
+    it('should use a default name when Firebase has no valid name', async () => {
+      mocks.verifyIdToken.mockResolvedValue({
+        uid: 'test-user-001',
+      });
+
+      const response = await request(app)
+        .post('/api/auth/sync')
+        .set('Authorization', 'Bearer valid-test-token');
+
+      expect(response.status).toBe(200);
+
+      expect(mocks.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          create: {
+            id: 'test-user-001',
+            displayName: 'Usuario',
+          },
+        })
+      );
+    });
+
+    it('should return the existing user profile without overwriting it', async () => {
+      const existingUser = {
+        ...mockUser,
+        displayName: 'Custom Name',
+        showRecurringInCalendar: false,
+      };
+
+      mocks.upsert.mockResolvedValue(existingUser);
+
+      const response = await request(app)
+        .post('/api/auth/sync')
+        .set('Authorization', 'Bearer valid-test-token')
+        .send({ displayName: 'New Name' });
+
+      expect(response.status).toBe(200);
+      expect(response.body.displayName).toBe('Custom Name');
+      expect(response.body.showRecurringInCalendar).toBe(false);
+
+      expect(mocks.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({ update: {} })
+      );
+    });
+
+    // Sad paths
+
+    it.each([
+      '',
+      '   ',
+      'a'.repeat(51),
+      123,
+      null,
+    ])('should reject invalid display name %s', async (displayName) => {
+      const response = await request(app)
+        .post('/api/auth/sync')
+        .set('Authorization', 'Bearer valid-test-token')
+        .send({ displayName });
+
+      expect(response.status).toBe(400);
+      expect(response.body.code).toBe('INVALID_INPUT');
+      expect(mocks.upsert).not.toHaveBeenCalled();
+    });
+
+    it('should reject a UID provided by the client', async () => {
+      const response = await request(app)
+        .post('/api/auth/sync')
+        .set('Authorization', 'Bearer valid-test-token')
+        .send({ id: 'another-user-001' });
+
+      expect(response.status).toBe(400);
+      expect(response.body.code).toBe('INVALID_INPUT');
+      expect(mocks.upsert).not.toHaveBeenCalled();
+    });
+
+    it('should reject unauthenticated requests', async () => {
+      const response = await request(app)
+        .post('/api/auth/sync')
+        .send({});
+
+      expect(response.status).toBe(401);
+      expect(response.body.code).toBe('AUTH_REQUIRED');
+      expect(mocks.upsert).not.toHaveBeenCalled();
+    });
+
+    it('should reject invalid tokens', async () => {
+      mocks.verifyIdToken.mockRejectedValue({
+        code: 'auth/invalid-id-token',
+      });
+
+      const response = await request(app)
+        .post('/api/auth/sync')
+        .set('Authorization', 'Bearer invalid-test-token')
+        .send({});
+
+      expect(response.status).toBe(401);
+      expect(response.body.code).toBe('INVALID_TOKEN');
+      expect(mocks.upsert).not.toHaveBeenCalled();
+    });
+
+    it('should return a controlled error when synchronization fails', async () => {
+      mocks.upsert.mockRejectedValue(
+        new Error('Database unavailable')
+      );
+
+      const response = await request(app)
+        .post('/api/auth/sync')
+        .set('Authorization', 'Bearer valid-test-token')
+        .send({});
+
+      expect(response.status).toBe(500);
+      expect(response.body.code).toBe('USER_SYNC_FAILED');
+    });
   });
 });

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { authMiddleware } from '../middlewares/auth-middleware.js';
+import { syncUser } from '../services/user-service.js';
 
 const router = Router();
 
@@ -7,6 +8,67 @@ router.get('/me', authMiddleware, (_req, res) => {
   res.status(200).json({
     userId: res.locals.userId,
   });
+
 });
+
+router.post('/sync', authMiddleware, async (req, res) => {
+  const userId = res.locals.userId;
+  const firebaseDisplayName = res.locals.firebaseDisplayName;
+
+const body: unknown = req.body === undefined ? {} : req.body;
+
+  if (
+    typeof body !== 'object' ||
+    body === null ||
+    Array.isArray(body) ||
+    Object.keys(body).some(key => key !== 'displayName')
+  ) {
+    return res.status(400).json({
+      code: 'INVALID_INPUT',
+      message: 'Invalid request body',
+    });
+  }
+
+  const { displayName } = body as {
+    displayName?: unknown;
+  };
+
+  if (
+    displayName !== undefined &&
+    !isValidDisplayName(displayName)
+  ) {
+    return res.status(400).json({
+      code: 'INVALID_INPUT',
+      message: 'Display name must contain between 1 and 50 characters',
+    });
+  }
+
+  const initialDisplayName = isValidDisplayName(displayName)
+    ? displayName.trim()
+    : isValidDisplayName(firebaseDisplayName)
+      ? firebaseDisplayName.trim()
+      : 'Usuario';
+
+  try {
+    const user = await syncUser(userId, initialDisplayName);
+
+    return res.status(200).json(user);
+  } catch (error) {
+    console.error('User synchronization failed:', error);
+
+    return res.status(500).json({
+      code: 'USER_SYNC_FAILED',
+      message: 'Unable to synchronize user. Please try again.',
+    });
+  }
+});
+
+function isValidDisplayName(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    value.trim().length >= 1 &&
+    value.trim().length <= 50
+  );
+}
 
 export default router;
