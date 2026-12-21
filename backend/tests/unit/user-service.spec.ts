@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { syncUser } from '../../src/services/user-service.js';
+import { Prisma } from '../../src/generated/prisma/client.js';
 
 const mocks = vi.hoisted(() => ({
   upsert: vi.fn(),
@@ -87,5 +88,26 @@ describe('syncUser', () => {
     await expect(
       syncUser('test-user-001', 'Test User')
     ).rejects.toBe(error);
+  });
+  it('should retry synchronization when a unique constraint conflict occurs', async () => {
+    const error = new Prisma.PrismaClientKnownRequestError(
+      'Unique constraint failed',
+      {
+        code: 'P2002',
+        clientVersion: '7.10.1',
+      }
+    );
+
+    mocks.upsert
+      .mockRejectedValueOnce(error)
+      .mockResolvedValueOnce(mockUser);
+
+    const result = await syncUser('test-user-001', 'Test User');
+
+    expect(mocks.upsert).toHaveBeenCalledTimes(2);
+    expect(mocks.upsert.mock.calls[1]).toEqual(
+      mocks.upsert.mock.calls[0]
+    );
+    expect(result).toEqual(mockUser);
   });
 });
