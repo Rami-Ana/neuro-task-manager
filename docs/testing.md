@@ -444,16 +444,16 @@ La cobertura correspondiente a la HU 1.1 está pendiente de una nueva medición.
 
 ### Estado de validación
 
-| Validación | Estado |
-|---|---|
-| Pruebas unitarias | Superadas |
-| Pruebas de integración HTTP | Superadas |
-| Pruebas de persistencia real | Superadas |
-| Compilación del backend | Correcta |
-| Cobertura actualizada | Pendiente |
-| Escenarios Gherkin de la HU 1.1 | Pendientes |
-| Validación del flujo completo desde el frontend | Pendiente |
-| Integración mediante Pull Request | Pendiente |
+| Validación                                | Estado    |
+|-------------------------------------------|-----------|
+| Pruebas unitarias                         | Superadas |
+| Pruebas de integración HTTP               | Superadas |
+| Pruebas de persistencia real              | Superadas |
+| Compilación del backend                   | Correcta  |
+| Cobertura actualizada                     | Pendiente |
+| Escenarios Gherkin de la HU 1.1           | Hecho     |
+| Validación del flujo completo frontend    | Pendiente |
+| Integración mediante Pull Request         | Pendiente |
 
 ## 9. Registro de pruebas y trazabilidad
 
@@ -472,8 +472,8 @@ Los escenarios Gherkin se almacenarán en `docs/scenarios/`.
 Escenarios documentados:
 
 - HU 1.0: `docs/scenarios/hu-1-0.feature`.
+- HU 1.1: `docs/scenarios/hu-1-1.feature`.
 
-Los escenarios correspondientes a la HU 1.1 están pendientes de documentación.
 
 ## 10. Criterios de calidad
 
@@ -499,7 +499,6 @@ Los cambios se integrarán mediante Pull Request desde la rama de la historia de
 ### Testing y documentación
 
 - Actualizar la medición de cobertura tras la HU 1.1.
-- Documentar los escenarios Gherkin de sincronización de usuarios.
 - Registrar las evidencias finales de la HU 1.1 en Trello.
 - Incorporar pruebas de las funcionalidades de negocio de forma incremental.
 - Valorar la incorporación de pruebas E2E.
