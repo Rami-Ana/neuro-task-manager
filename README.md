@@ -161,6 +161,7 @@ neuro-task-manager/
 │   │   ├── app.ts
 │   │   └── server.ts
 │   ├── tests/
+│   │   ├── tsconfig.json
 │   │   ├── integration/
 │   │   │   ├── auth-routes.spec.ts
 │   │   │   └── health-routes.spec.ts
@@ -173,12 +174,13 @@ neuro-task-manager/
 │   │   └── unit/
 │   │       ├── auth-middleware.spec.ts
 │   │       └── user-service.spec.ts
+│   │ 
+│   ├── tsconfig.json
 │   ├── .env.example
 │   ├── .gitignore
 │   ├── package.json
 │   ├── package-lock.json
 │   ├── prisma7.config.ts
-│   ├── tsconfig.json
 │   ├── vitest.config.ts
 │   └── vitest.persistence.config.ts
 │
