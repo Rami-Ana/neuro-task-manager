@@ -5,6 +5,8 @@
   "private": true,
   "main": "dist/server.js",
   "scripts": {
+    "test:persistence": "vitest run --config vitest.persistence.config.ts",
+    "db:migrate:test": "tsx tests/setup/migrate-test-database.ts",
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
