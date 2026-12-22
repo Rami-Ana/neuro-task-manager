@@ -44,9 +44,7 @@ describe('RegisterPage', () => {
 
     expect(component.registerForm.invalid).toBe(true);
 
-    expect(
-      component.registerForm.hasError('passwordMismatch')
-    ).toBe(true);
+    expect(component.registerForm.hasError('passwordMismatch')).toBe(true);
   });
 
   it('should reject a whitespace-only display name', () => {
@@ -106,4 +104,154 @@ describe('RegisterPage', () => {
     expect(confirmPassword.hasError('required')).toBe(true);
   });
 
+  it('should not display validation errors initially', () => {
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+    const errors = element.querySelectorAll('.field-error');
+
+    expect(errors.length).toBe(0);
+  });
+
+  it('should display a validation error when the display name is touched and empty', () => {
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+    const input = element.querySelector<HTMLInputElement>('#displayName')!;
+
+    input.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+
+    const error = element.querySelector('#displayName-error');
+
+    expect(error?.textContent).toContain('Introduce un nombre de entre 1 y 50 caracteres.');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(input.getAttribute('aria-describedby')).toBe('displayName-error');
+  });
+
+  it('should remove the display name error when the user enters a valid name', () => {
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+    const input = element.querySelector<HTMLInputElement>('#displayName')!;
+
+    input.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+
+    expect(element.querySelector('#displayName-error')).not.toBeNull();
+
+    input.value = 'Test User';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(element.querySelector('#displayName-error')).toBeNull();
+    expect(input.getAttribute('aria-invalid')).toBe('false');
+    expect(input.hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  it('should display the required email error', () => {
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+    const input = element.querySelector<HTMLInputElement>('#email')!;
+
+    input.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+
+    expect(element.querySelector('#email-error')?.textContent).toContain(
+      'Introduce tu correo electrónico.',
+    );
+  });
+
+  it('should display the invalid email error', () => {
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+    const input = element.querySelector<HTMLInputElement>('#email')!;
+
+    input.value = 'invalid-email';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+
+    expect(element.querySelector('#email-error')?.textContent).toContain(
+      'Introduce un correo electrónico válido.',
+    );
+  });
+
+  it('should display the required password error', () => {
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+    const input = element.querySelector<HTMLInputElement>('#password')!;
+
+    input.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+
+    expect(element.querySelector('#password-error')?.textContent).toContain(
+      'Introduce una contraseña.',
+    );
+  });
+
+  it('should display the minimum password length error', () => {
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+    const input = element.querySelector<HTMLInputElement>('#password')!;
+
+    input.value = '12345';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+
+    expect(element.querySelector('#password-error')?.textContent).toContain(
+      'La contraseña debe tener al menos 6 caracteres.',
+    );
+  });
+
+  it('should display the required password confirmation error', () => {
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+    const input = element.querySelector<HTMLInputElement>('#confirmPassword')!;
+
+    input.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+
+    expect(element.querySelector('#confirmPassword-error')?.textContent).toContain(
+      'Confirma tu contraseña.',
+    );
+  });
+
+  it('should display and remove the password mismatch error', () => {
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+    const password = element.querySelector<HTMLInputElement>('#password')!;
+    const confirmation = element.querySelector<HTMLInputElement>('#confirmPassword')!;
+
+    password.value = 'TestPassword123';
+    password.dispatchEvent(new Event('input'));
+
+    confirmation.value = 'DifferentPassword123';
+    confirmation.dispatchEvent(new Event('input'));
+    confirmation.dispatchEvent(new Event('blur'));
+
+    fixture.detectChanges();
+
+    expect(element.querySelector('#confirmPassword-error')?.textContent).toContain(
+      'Las contraseñas no coinciden.',
+    );
+    expect(confirmation.getAttribute('aria-invalid')).toBe('true');
+    expect(confirmation.getAttribute('aria-describedby')).toBe('confirmPassword-error');
+
+    confirmation.value = 'TestPassword123';
+    confirmation.dispatchEvent(new Event('input'));
+
+    fixture.detectChanges();
+
+    expect(element.querySelector('#confirmPassword-error')).toBeNull();
+    expect(confirmation.getAttribute('aria-invalid')).toBe('false');
+    expect(confirmation.hasAttribute('aria-describedby')).toBe(false);
+  });
 });
