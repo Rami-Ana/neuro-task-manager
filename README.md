@@ -90,7 +90,8 @@ neuro-task-manager/
 │   ├── database/
 │   │   ├── data-model.md
 │   │   ├── erd-conceptual.svg
-│   │   ├── erd.svg
+│   │   ├── 201226-erd.svg
+│   │   ├── 221226-erd.svg
 │   │   └── sitemap.svg
 │   ├── scenarios/
 │   │   └── hu-1-0.feature
@@ -515,12 +516,12 @@ Se utiliza una regla de redirección SPA para permitir el acceso directo y la re
 
 ## Configuración de entornos
 
-| Entorno | Configuración |
-|---|---|
-| Desarrollo | Backend local y base de datos de desarrollo |
-| Producción | Backend en Render, frontend en Netlify y base de datos de producción |
-| Testing aislado | Dependencias simuladas mediante mocks |
-| Testing de persistencia | Proyecto independiente de PostgreSQL en Neon |
+| Entorno              | Configuración                                        |
+|----------------------|------------------------------------------------------|
+| Desarrollo           | Backend local y base de datos de desarrollo          |
+| Producción           | Backend en Render, frontend en Netlify y base de datos de producción |
+| Testing aislado      | Dependencias simuladas mediante mocks                |
+| Test de persistencia | Proyecto independiente de PostgreSQL en Neon         |
 
 El entorno de persistencia dispone de validaciones específicas para comprobar el host y el nombre de la base de datos antes de ejecutar pruebas o migraciones.
 
