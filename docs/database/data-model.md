@@ -1,7 +1,7 @@
 # Neuro Task Manager — Modelo de datos y reglas de negocio
 
-**HU 0.13 · Épica 0 · 18/12/2026**  
-Rama: `feature/epic-0-setup`  
+**HU 0.13 · Épica 0 · revisión documental V2 · 22/12/2026**  
+Rama documental: por decidir (no se modifica el repositorio).  
 Tecnologías: PostgreSQL (Neon), Prisma, Express, Firebase Auth y Angular.
 
 Documento de diseño lógico consolidado. No representa tablas ya migradas ni funcionalidades ya implementadas. Las decisiones más recientes de alcance de Ana prevalecen sobre las versiones anteriores del briefing y los mockups orientativos.
@@ -18,7 +18,119 @@ El modelo soporta una cuenta personal por usuario, tareas simples y con checklis
 
 ## 2. Diagrama entidad-relación
 
-![DER lógico de Neuro Task Manager](./erd.svg)
+![DER lógico de Neuro Task Manager V2](./DER-Neuro-Task-Manager-V2.svg)
+
+### Fuente editable (Mermaid)
+
+```mermaid
+erDiagram
+  USER {
+    String id PK
+    String displayName
+    Boolean showRecurringInCalendar
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  TAG {
+    String id PK
+    String userId FK
+    String name
+    String normalizedName
+    String color "opcional"
+    DateTime createdAt
+  }
+  TASK {
+    String id PK
+    String userId FK
+    String tagId FK "opcional"
+    String title
+    String notes "opcional"
+    TaskType type
+    Date dueDate "opcional"
+    String dueTime "opcional"
+    DateTime completedAt "opcional"
+    DateTime archivedAt "opcional"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  CHECKLIST_ITEM {
+    String id PK
+    String taskId FK
+    String title
+    Boolean isDone
+    Int position
+  }
+  ROUTINE {
+    String id PK
+    String userId FK
+    String tagId FK "opcional"
+    String title
+    String icon "opcional"
+    RoutineType type
+    RoutineUnit unit "opcional"
+    RoutinePeriod period "opcional"
+    Int quickStep "opcional"
+    Date startedOn
+    DateTime archivedAt "opcional"
+    Date archivedOn "opcional"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  ROUTINE_RULE {
+    String id PK
+    String routineId FK
+    Date validFrom
+    Date validUntil "opcional"
+    Int[] weekdays
+    Int targetAmount "opcional"
+  }
+  ROUTINE_OCCURRENCE {
+    String id PK
+    String routineId FK
+    String ruleId FK
+    Date originalDate
+    Date plannedDate
+    OccurrenceState state
+    DateTime completedAt "opcional"
+  }
+  ROUTINE_LOG {
+    String id PK
+    String routineId FK
+    Date localDate
+    Int amount
+    String requestId
+    DateTime createdAt
+    DateTime undoneAt "opcional"
+  }
+  CHALLENGE {
+    String id PK
+    String userId FK
+    String tagId FK "opcional"
+    String title
+    String description "opcional"
+    ChallengeSource source
+    Int durationMinutes "opcional"
+    Date dueDate "opcional"
+    DateTime completedAt "opcional"
+    DateTime archivedAt "opcional"
+    DateTime createdAt
+    DateTime updatedAt
+  }
+  USER ||--o{ TAG : "posee"
+  USER ||--o{ TASK : "posee"
+  USER ||--o{ ROUTINE : "posee"
+  USER ||--o{ CHALLENGE : "posee"
+  TAG o|--o{ TASK : "clasifica"
+  TAG o|--o{ ROUTINE : "clasifica"
+  TAG o|--o{ CHALLENGE : "clasifica"
+  TASK ||--o{ CHECKLIST_ITEM : "contiene"
+  ROUTINE ||--|{ ROUTINE_RULE : "versiona"
+  ROUTINE ||--o{ ROUTINE_OCCURRENCE : "registra"
+  ROUTINE_RULE ||--o{ ROUTINE_OCCURRENCE : "origina"
+  ROUTINE ||--o{ ROUTINE_LOG : "acumula"
+```
+
+### Lectura y cardinalidades
 
 **PK**: clave primaria (identificador único). **FK**: clave foránea (referencia a otra entidad). **UQ**: restricción única. **?**: valor nullable. Las entidades tienen relaciones obligatorias u opcionales, según el extremo.
 
@@ -36,14 +148,16 @@ Los tipos del diagrama son lógicos, no una copia literal del esquema Prisma. `D
 | Routine — RoutineOccurrence | 1 : 0..N | Las recurrentes tienen cero o más excepciones o realizaciones persistidas. |
 | RoutineRule — RoutineOccurrence | 1 : 0..N | Cada ocurrencia persistida referencia la regla que la originó. |
 | Routine — RoutineLog | 1 : 0..N | Las acumulativas tienen cero o más registros de cantidades. |
-| User — Event (bonus) | 1 : 0..N | Cada evento tiene un propietario. |
-| Tag — Event (bonus) | 0..1 : 0..N | Etiqueta opcional en evento. |
+
+Relaciones futuras, **fuera del DER del MVP**: User posee Event (1 : 0..N); Tag clasifica Event (0..1 : 0..N).
 
 ## 3. Diccionario de datos
 
 Todos los campos son obligatorios salvo los marcados con `?`. Un campo nullable puede resultar obligatorio por regla de negocio (por ejemplo unit para rutinas acumulativas). Los identificadores internos son strings únicos; se propone UUID para las nuevas entidades, excepto User, que utiliza el UID de Firebase. Los valores automáticos e índices se revisarán contra el schema real al implementar.
 
 ### User
+
+Único rol funcional: user, sin admin (confirmado por Ana el 22/12). No se añade campo role ni tabla Role. El acceso público/privado se resuelve por autenticación y propiedad.
 
 | Campo | Tipo | Clave | Finalidad |
 |---|---|---|---|
@@ -321,14 +435,14 @@ Además de PK/UQ: Task(userId, dueDate), Challenge(userId, dueDate), Routine(use
 
 ## 7. Decisiones de diseño y justificación
 
-| Decisión | Justificación |
-|---|---|
-| UID de Firebase como PK de User | Una sola identidad; no duplicar credenciales. |
-| Una etiqueta por actividad | Simplificar relaciones y UX sin impedir ampliar después. |
-| Tareas simples/checklist en la misma tabla | Compartir atributos y diferenciar con enum fijo. |
-| Timestamps de finalización/archivo | Derivar el estado en vez de guardar indicadores inconsistentes. |
-| RoutineRule conserva versiones | Cambios de metas/frecuencia no alteran resultados pasados. |
-| Array weekdays en RoutineRule | Dominio fijo de siete días, menor complejidad que una tabla extra. |
+| Decisión                                   | Justificación                                            |
+|--------------------------------------------|----------------------------------------------------------|
+| UID de Firebase como PK de User            | Una sola identidad; no duplicar credenciales.            |
+| Una etiqueta por actividad                 | Simplificar relaciones y UX sin impedir ampliar después. |
+| Tareas simples/checklist en la misma tabla | Compartir atributos y diferenciar con enum fijo.         |
+| Timestamps de finalización/archivo         | Derivar el estado en vez de guardar indicadores inconsistentes.|
+| RoutineRule conserva versiones             | Cambios de metas/frecuencia no alteran resultados pasados.|
+| Array weekdays en RoutineRule              | Dominio fijo de siete días, menor complejidad que una tabla extra. |
 | Ocurrencias virtuales, excepciones persistidas | Evitar generación infinita, mantener replanificaciones e historial. |
 | RoutineLog y undoneAt | Cantidades independientes, corrección e idempotencia incluso después de deshacer. |
 | Challenge único, source explícito | Evitar tablas duplicadas y persistencia innecesaria de IA. |
@@ -364,9 +478,10 @@ Pruebas mínimas a preparar (no ejecutadas todavía):
 
 ## 9. Estado y validación de la HU 0.13
 
-- Diseño lógico, atributos, cardinalidades y reglas: consolidados en estos dos archivos.
+- V2: el gráfico incorpora atributos, claves, nombres explícitos, mínimos/máximos, relaciones transversales y ámbito MVP. Conserva el diccionario y las reglas de la versión anterior.
+- La revisión toma como referencia el DER y data-model.md del 18/12 y el informe de continuidad del 21/12. Se ha conservado la decisión posterior de usar weekdays como array (9 entidades), undoneAt y fecha opcional de Challenge. No se añade RoutineWeekday.
 - Alcance funcional: confirmado en conversación (incluida fecha opcional de reto, aviso de replanificación y omisiones contabilizadas).
 - Validación técnica real contra schema.prisma y migraciones: pendiente de cada flujo. No se ha modificado Prisma ni ejecutado migraciones en esta HU.
-- Incorporación a Git y cierre de Trello: pendientes de confirmar por Ana. No se afirma que la HU esté cerrada ni que el backend implemente aún todo el modelo.
+- La incorporación del DER V2 al repositorio y su revisión por la mentora quedan pendientes. No se altera el estado de Trello ni se afirma que el backend implemente todo el modelo.
 
 Referencias de proyecto: briefing de 18/12/2026 (§4), informe técnico vivo de 18/12/2026 (B2–B5), Trello HU 0.12 y HU 0.13, decisiones funcionales acordadas posteriormente en la conversación. Los mockups son orientativos.

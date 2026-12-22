@@ -90,7 +90,8 @@ neuro-task-manager/
 │   ├── database/
 │   │   ├── data-model.md
 │   │   ├── erd-conceptual.svg
-│   │   ├── erd.svg
+│   │   ├── 201226-erd.svg
+│   │   ├── 221226-erd.svg
 │   │   └── sitemap.svg
 │   ├── scenarios/
 │   │   └── hu-1-0.feature
@@ -160,6 +161,7 @@ neuro-task-manager/
 │   │   ├── app.ts
 │   │   └── server.ts
 │   ├── tests/
+│   │   ├── tsconfig.json
 │   │   ├── integration/
 │   │   │   ├── auth-routes.spec.ts
 │   │   │   └── health-routes.spec.ts
@@ -172,12 +174,13 @@ neuro-task-manager/
 │   │   └── unit/
 │   │       ├── auth-middleware.spec.ts
 │   │       └── user-service.spec.ts
+│   │ 
+│   ├── tsconfig.json
 │   ├── .env.example
 │   ├── .gitignore
 │   ├── package.json
 │   ├── package-lock.json
 │   ├── prisma7.config.ts
-│   ├── tsconfig.json
 │   ├── vitest.config.ts
 │   └── vitest.persistence.config.ts
 │
@@ -515,12 +518,12 @@ Se utiliza una regla de redirección SPA para permitir el acceso directo y la re
 
 ## Configuración de entornos
 
-| Entorno | Configuración |
-|---|---|
-| Desarrollo | Backend local y base de datos de desarrollo |
-| Producción | Backend en Render, frontend en Netlify y base de datos de producción |
-| Testing aislado | Dependencias simuladas mediante mocks |
-| Testing de persistencia | Proyecto independiente de PostgreSQL en Neon |
+| Entorno              | Configuración                                        |
+|----------------------|------------------------------------------------------|
+| Desarrollo           | Backend local y base de datos de desarrollo          |
+| Producción           | Backend en Render, frontend en Netlify y base de datos de producción |
+| Testing aislado      | Dependencias simuladas mediante mocks                |
+| Test de persistencia | Proyecto independiente de PostgreSQL en Neon         |
 
 El entorno de persistencia dispone de validaciones específicas para comprobar el host y el nombre de la base de datos antes de ejecutar pruebas o migraciones.
 
