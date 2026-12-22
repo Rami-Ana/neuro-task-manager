@@ -125,7 +125,10 @@ neuro-task-manager/
 │   │   │   │   ├── challenges/
 │   │   │   │   ├── home/
 │   │   │   │   ├── routines/
-│   │   │   │   └── tasks/
+│   │   │   │   ├── tasks/
+│   │   │   │   └── auth/
+│   │   │   │       └── pages/
+│   │   │   │           └── register-page/
 │   │   │   ├── app.config.ts
 │   │   │   ├── app.routes.ts
 │   │   │   ├── app.html

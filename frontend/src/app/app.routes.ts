@@ -3,6 +3,13 @@ import { MainLayout } from './core/layout/main-layout/main-layout';
 
 export const routes: Routes = [
   {
+    path: 'register',
+    title: 'Registro',
+    loadComponent: () =>
+      import('./features/auth/pages/register-page/register-page')
+        .then(m => m.RegisterPage),
+  },
+  {
     path: '',
     component: MainLayout,
     children: [
