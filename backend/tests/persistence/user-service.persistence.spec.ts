@@ -54,6 +54,7 @@ describe('User synchronization persistence', () => {
     expect(count).toBe(1);
     expect(secondUser).toEqual(firstUser);
   });
+
   it('should preserve existing user profile and preferences', async () => {
     const userId = createTestUserId();
 
@@ -75,11 +76,21 @@ describe('User synchronization persistence', () => {
   it('should not create duplicate users during concurrent synchronization', async () => {
     const userId = createTestUserId();
 
-    const users = await Promise.all([
+    const results = await Promise.allSettled([
       syncUser(userId, 'Test User'),
       syncUser(userId, 'Test User'),
       syncUser(userId, 'Test User'),
     ]);
+
+    for (const result of results) {
+      expect(result.status).toBe('fulfilled');
+    }
+
+    const users = results
+      .filter((result) => result.status === 'fulfilled')
+      .map((result) => result.value);
+
+    expect(users).toHaveLength(3);
 
     const count = await prisma.user.count({
       where: { id: userId },
@@ -91,4 +102,5 @@ describe('User synchronization persistence', () => {
       expect(user).toEqual(users[0]);
     }
   });
+
 });
