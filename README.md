@@ -106,6 +106,8 @@ neuro-task-manager/
 │   │   │   ├── core/
 │   │   │   │   ├── config/
 │   │   │   │   │   └── firebase.ts
+│   │   │   │   ├── models/
+│   │   │   │   │   └── user-model.ts
 │   │   │   │   ├── interceptors/
 │   │   │   │   │   ├── auth-interceptor.ts
 │   │   │   │   │   └── auth-interceptor.spec.ts
