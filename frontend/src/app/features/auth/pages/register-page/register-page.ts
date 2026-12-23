@@ -49,6 +49,9 @@ export class RegisterPage {
     displayName: string;
   } | null>(null);
 
+  readonly showPassword = signal(false);
+  readonly showConfirmPassword = signal(false);
+
   readonly registerForm = this.fb.group(
     {
       displayName: ['', displayNameValidator],
@@ -60,6 +63,14 @@ export class RegisterPage {
       validators: passwordsMatchValidator,
     },
   );
+
+  togglePassword(): void {
+    this.showPassword.update((value) => !value);
+  }
+
+  toggleConfirmPassword(): void {
+    this.showConfirmPassword.update((value) => !value);
+  }
 
   async onSubmit(): Promise<void> {
     if (this.isLoading() || this.pendingSync()) {
