@@ -1,0 +1,240 @@
+/* Auth layout */
+
+.auth-page {
+  min-height: 100dvh;
+  width: 100%;
+  max-width: var(--app-max-width);
+  margin-inline: auto;
+  padding: var(--spacing-l) var(--spacing-m);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--spacing-m);
+}
+
+/* Brand */
+
+.brand-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--spacing-s);
+}
+
+.brand-icon {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-m);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  box-shadow: var(--shadow-soft);
+
+  display: grid;
+  place-items: center;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--primary-dark);
+}
+
+/* Auth navigation */
+
+.auth-switcher {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs);
+  background: var(--primary-light);
+  border-radius: 999px;
+}
+
+.switcher-btn {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding: var(--spacing-s);
+  border-radius: 999px;
+  color: var(--primary-dark);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+
+  &.active {
+    background: var(--primary-dark);
+    color: var(--surface);
+    box-shadow: var(--shadow-soft);
+  }
+}
+
+/* Auth card */
+
+.auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-m);
+  padding: var(--spacing-l);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-soft);
+}
+
+.auth-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+
+  h1 {
+    font-size: var(--font-size-xl);
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  p {
+    color: var(--text-muted);
+    font-size: var(--font-size-xs);
+  }
+}
+
+/* Form */
+
+.auth-form,
+.auth-form fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-m);
+}
+
+.auth-form fieldset {
+  border: none;
+  min-width: 0;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-s);
+
+  label {
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+  }
+
+  input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: var(--spacing-s) var(--spacing-m);
+    border: 1px solid var(--text-light);
+    border-radius: var(--radius-s);
+    background: var(--surface);
+    color: var(--text-dark);
+
+    &::placeholder {
+      color: var(--text-muted);
+    }
+
+    &:focus {
+      border-color: var(--primary-dark);
+    }
+
+    &[aria-invalid='true'] {
+      border-color: #b91c1c;
+    }
+
+    &:disabled {
+      background: var(--background);
+      cursor: not-allowed;
+    }
+  }
+}
+
+/* Password visibility */
+
+.input-wrap {
+  position: relative;
+
+  input {
+    padding-right: 3rem;
+  }
+}
+
+.toggle-pass-btn {
+  position: absolute;
+  top: 50%;
+  right: var(--spacing-xs);
+  transform: translateY(-50%);
+
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+
+  border: none;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--primary-dark);
+    background: var(--primary-hover);
+  }
+}
+
+/* Feedback */
+
+.field-error,
+.form-error {
+  color: #b91c1c;
+  font-size: var(--font-size-xs);
+}
+
+.form-error {
+  padding: var(--spacing-m);
+  background: #fef2f2;
+  border-radius: var(--radius-s);
+}
+
+/* Primary action */
+
+.btn-primary {
+  width: 100%;
+  min-height: 3rem;
+  padding: var(--spacing-m);
+  border: none;
+  border-radius: var(--radius-m);
+  background: var(--brand-gradient);
+
+  color: var(--surface);
+  font-weight: 700;
+  box-shadow: var(--shadow-floating);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--primary);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+/* Footer */
+
+.footer-switch {
+  text-align: center;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+
+  a {
+    color: var(--primary-dark);
+    font-weight: 600;
+    text-decoration: underline;
+  }
+}

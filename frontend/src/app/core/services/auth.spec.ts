@@ -30,7 +30,7 @@ describe('Auth', () => {
     signInWithEmailAndPassword: vi.fn(),
     signInWithPopup: vi.fn(),
     signOut: vi.fn(),
-    GoogleAuthProvider: class {},
+    GoogleAuthProvider: class { },
   };
 
   beforeEach(() => {
@@ -90,4 +90,46 @@ describe('Auth', () => {
     expect(token).toBe('test-id-token');
     expect(fakeUser.getIdToken).toHaveBeenCalledOnce();
   });
+
+  it('should register a user with email and password', async () => {
+    const mockCredential = {
+      user: firebaseUser,
+    };
+
+    firebaseMock.createUserWithEmailAndPassword
+      .mockResolvedValue(mockCredential);
+
+    const result = await service.register(
+      'test@example.com',
+      'TestPassword123'
+    );
+
+    expect(
+      firebaseMock.createUserWithEmailAndPassword
+    ).toHaveBeenCalledExactlyOnceWith(
+      firebaseMock.auth,
+      'test@example.com',
+      'TestPassword123'
+    );
+
+    expect(result).toEqual(mockCredential);
+  });
+
+  it('should propagate Firebase registration errors', async () => {
+    const mockError = {
+      code: 'auth/email-already-in-use',
+      message: 'Email already in use',
+    };
+
+    firebaseMock.createUserWithEmailAndPassword
+      .mockRejectedValue(mockError);
+
+    await expect(
+      service.register(
+        'test@example.com',
+        'TestPassword123'
+      )
+    ).rejects.toEqual(mockError);
+  });
+
 });
