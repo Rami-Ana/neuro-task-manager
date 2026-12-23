@@ -120,6 +120,9 @@ neuro-task-manager/
 │   │   │   │       ├── api.spec.ts
 │   │   │   │       ├── auth.ts
 │   │   │   │       └── auth.spec.ts
+│   │   │   ├── shared/
+│   │   │   │   └── components/
+│   │   │   │       └── close-button/
 │   │   │   ├── features/
 │   │   │   │   ├── calendar/
 │   │   │   │   ├── challenges/
@@ -128,6 +131,7 @@ neuro-task-manager/
 │   │   │   │   ├── tasks/
 │   │   │   │   └── auth/
 │   │   │   │       ├── pages/
+│   │   │   │       │   ├── welcome-page/
 │   │   │   │       │   └── register-page/
 │   │   │   │       └── styles/
 │   │   │   │           └── _auth.scss
