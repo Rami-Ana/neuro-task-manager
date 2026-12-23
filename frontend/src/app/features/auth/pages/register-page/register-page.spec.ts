@@ -1,11 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { vi } from 'vitest';
+import { vi, type MockInstance } from 'vitest';
 import { of, throwError } from 'rxjs';
 import { RegisterPage } from './register-page';
 import { Auth } from '../../../../core/services/auth';
 import { Api } from '../../../../core/services/api';
-import { Router } from '@angular/router';
-
+import { provideRouter, Router } from '@angular/router';
 describe('RegisterPage', () => {
   let component: RegisterPage;
   let fixture: ComponentFixture<RegisterPage>;
@@ -19,8 +18,8 @@ describe('RegisterPage', () => {
     syncUser: vi.fn(),
   };
 
-  const routerMock = {
-    navigate: vi.fn(),
+  let routerMock: {
+    navigate: MockInstance<Router['navigate']>;
   };
 
   const validForm = {
@@ -50,11 +49,15 @@ describe('RegisterPage', () => {
     await TestBed.configureTestingModule({
       imports: [RegisterPage],
       providers: [
+        provideRouter([]),
         { provide: Auth, useValue: authMock },
         { provide: Api, useValue: apiMock },
-        { provide: Router, useValue: routerMock },
       ],
     }).compileComponents();
+
+    routerMock = {
+      navigate: vi.spyOn(TestBed.inject(Router), 'navigate'),
+    };
 
     fixture = TestBed.createComponent(RegisterPage);
     component = fixture.componentInstance;

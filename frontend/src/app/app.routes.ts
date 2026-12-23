@@ -3,11 +3,15 @@ import { MainLayout } from './core/layout/main-layout/main-layout';
 
 export const routes: Routes = [
   {
+    path: 'welcome',
+    loadComponent: () =>
+      import('./features/auth/pages/welcome-page/welcome-page').then((m) => m.WelcomePage),
+  },
+  {
     path: 'register',
     title: 'Registro',
     loadComponent: () =>
-      import('./features/auth/pages/register-page/register-page')
-        .then(m => m.RegisterPage),
+      import('./features/auth/pages/register-page/register-page').then((m) => m.RegisterPage),
   },
   {
     path: '',
@@ -15,29 +19,47 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'home', pathMatch: 'full' },
       {
-        path: 'home', title: 'Inicio', data: { icon: 'home' },
+        path: 'home',
+        title: 'Inicio',
+        data: { icon: 'home' },
         loadComponent: () =>
-          import('./features/home/pages/home-page/home-page').then(m => m.HomePage),
+          import('./features/home/pages/home-page/home-page').then((m) => m.HomePage),
       },
       {
-        path: 'tasks', title: 'Tareas', data: { icon: 'task_alt' },
+        path: 'tasks',
+        title: 'Tareas',
+        data: { icon: 'task_alt' },
         loadComponent: () =>
-          import('./features/tasks/pages/task-list-page/task-list-page').then(m => m.TaskListPage),
+          import('./features/tasks/pages/task-list-page/task-list-page').then(
+            (m) => m.TaskListPage,
+          ),
       },
       {
-        path: 'routines', title: 'Rutinas', data: { icon: 'repeat' },
+        path: 'routines',
+        title: 'Rutinas',
+        data: { icon: 'repeat' },
         loadComponent: () =>
-          import('./features/routines/pages/routine-list-page/routine-list-page').then(m => m.RoutineListPage),
+          import('./features/routines/pages/routine-list-page/routine-list-page').then(
+            (m) => m.RoutineListPage,
+          ),
       },
       {
-        path: 'challenges', title: 'Retos', data: { icon: 'auto_awesome' },
+        path: 'challenges',
+        title: 'Retos',
+        data: { icon: 'auto_awesome' },
         loadComponent: () =>
-          import('./features/challenges/pages/challenge-list-page/challenge-list-page').then(m => m.ChallengeListPage),
+          import('./features/challenges/pages/challenge-list-page/challenge-list-page').then(
+            (m) => m.ChallengeListPage,
+          ),
       },
       {
-        path: 'calendar', title: 'Calendario', data: { icon: 'calendar_today' },
+        path: 'calendar',
+        title: 'Calendario',
+        data: { icon: 'calendar_today' },
         loadComponent: () =>
-          import('./features/calendar/pages/calendar-page/calendar-page').then(m => m.CalendarPage),
+          import('./features/calendar/pages/calendar-page/calendar-page').then(
+            (m) => m.CalendarPage,
+          ),
       },
     ],
   },

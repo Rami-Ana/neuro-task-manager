@@ -1,0 +1,174 @@
+.welcome {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: var(--app-max-width);
+  margin: 0 auto;
+  padding: var(--spacing-xl) var(--spacing-l) 3rem;
+}
+
+// CONTENIDO PRINCIPAL
+
+.welcome__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-l);
+}
+
+// LOGO
+
+.brand-icon {
+  width: 6rem;
+  height: 6rem;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  border-radius: var(--radius-m);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  box-shadow: var(--shadow-soft);
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.brand-name {
+  width: 100%;
+  padding: 0 var(--spacing-s);
+  font-family: var(--font-display);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--primary-dark);
+  text-align: center;
+}
+
+.welcome__title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1.3;
+}
+
+.welcome__title-highlight {
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+
+.welcome__title-subtitle {
+  color: var(--text);
+  font-weight: 500;
+}
+
+// ACCIONES
+
+.welcome__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-m);
+}
+
+.welcome__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  padding: 0.75rem var(--spacing-l);
+  border: none;
+  border-radius: var(--radius-m);
+  font-family: var(--font-body);
+  font-size: var(--font-size-s);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.welcome__button--primary {
+  background: var(--brand-gradient-primary);
+  color: var(--surface);
+  box-shadow: var(--shadow-floating);
+  transition: filter 0.2s ease;
+
+  &:hover {
+    filter: brightness(0.9);
+  }
+}
+
+.welcome__button--secondary {
+  background: transparent;
+  border: 2px solid var(--primary-dark);
+  color: var(--primary-dark);
+
+  &:hover {
+    background: var(--background);
+  }
+}
+
+// ANIMACIÓN
+
+// FONDO AURORA
+
+:host {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100dvh;
+  background: var(--primary-light);
+}
+
+:host::before,
+:host::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  filter: blur(20px);
+  pointer-events: none;
+}
+
+// Luces de arriba
+:host::before {
+  inset: -15% -40% 25%;
+  background:
+    radial-gradient(ellipse 55% 35% at 35% 40%, var(--sky-blue), transparent),
+    radial-gradient(ellipse 50% 40% at 65% 55%, var(--soft-violet), transparent);
+  opacity: 0.95;
+  animation: aurora-wave 2s ease-in-out 2 alternate forwards;
+}
+
+// Luces de abajo
+:host::after {
+  inset: 25% -40% -15%;
+  background:
+    radial-gradient(ellipse 55% 35% at 60% 45%, var(--periwinkle), transparent),
+    radial-gradient(ellipse 45% 30% at 35% 65%, var(--purple-hover), transparent);
+  opacity: 0.85;
+  animation: aurora-wave 2.5s ease-in-out 2 alternate-reverse forwards;
+}
+
+// ANIMACIÓN
+
+@keyframes aurora-wave {
+  from {
+    transform: translate(-18%, -12%) skewY(-12deg) scale(0.9);
+  }
+  to {
+    transform: translate(18%, 12%) skewY(12deg) scale(1.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host::before,
+  :host::after {
+    animation: none;
+  }
+}
