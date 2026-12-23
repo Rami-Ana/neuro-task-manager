@@ -6,6 +6,7 @@ import { MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { firstValueFrom } from 'rxjs';
 import { Auth } from '../../../../core/services/auth';
 import { Api } from '../../../../core/services/api';
+import { Session } from '../../../../core/services/session';
 
 @Component({
   selector: 'app-login-page',
@@ -15,6 +16,7 @@ import { Api } from '../../../../core/services/api';
 })
 export class LoginPage {
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly session = inject(Session);
 
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
@@ -124,7 +126,9 @@ export class LoginPage {
 
   private async synchronizeUser(): Promise<void> {
     try {
-      await firstValueFrom(this.api.syncUser());
+      const profile = await firstValueFrom(this.api.syncUser());
+
+      this.session.markAsSynchronized(profile.id);
     } catch {
       this.errorMessage.set('No hemos podido sincronizar tu perfil. Inténtalo de nuevo.');
       return;

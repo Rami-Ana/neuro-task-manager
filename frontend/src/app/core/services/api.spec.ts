@@ -1,9 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { firstValueFrom } from 'rxjs';
 
 import { Api } from './api';
@@ -15,10 +12,7 @@ describe('Api', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     });
 
     service = TestBed.inject(Api);
@@ -41,9 +35,7 @@ describe('Api', () => {
 
     const result = firstValueFrom(service.getHealth());
 
-    const req = httpTesting.expectOne(
-      `${environment.apiUrl}/health`
-    );
+    const req = httpTesting.expectOne(`${environment.apiUrl}/health`);
 
     expect(req.request.method).toBe('GET');
 
@@ -59,9 +51,27 @@ describe('Api', () => {
 
     const result = firstValueFrom(service.getMe());
 
-    const req = httpTesting.expectOne(
-      `${environment.apiUrl}/auth/me`
-    );
+    const req = httpTesting.expectOne(`${environment.apiUrl}/auth/me`);
+
+    expect(req.request.method).toBe('GET');
+
+    req.flush(mockResponse);
+
+    expect(await result).toEqual(mockResponse);
+  });
+
+  it('should retrieve the authenticated user profile', async () => {
+    const mockResponse = {
+      id: 'test-user-123',
+      displayName: 'Test User',
+      showRecurringInCalendar: true,
+      createdAt: '2026-12-22T10:00:00.000Z',
+      updatedAt: '2026-12-22T10:00:00.000Z',
+    };
+
+    const result = firstValueFrom(service.getUserProfile());
+
+    const req = httpTesting.expectOne(`${environment.apiUrl}/auth/profile`);
 
     expect(req.request.method).toBe('GET');
 
@@ -79,13 +89,9 @@ describe('Api', () => {
       updatedAt: '2026-12-22T10:00:00.000Z',
     };
 
-    const result = firstValueFrom(
-      service.syncUser('Test User')
-    );
+    const result = firstValueFrom(service.syncUser('Test User'));
 
-    const req = httpTesting.expectOne(
-      `${environment.apiUrl}/auth/sync`
-    );
+    const req = httpTesting.expectOne(`${environment.apiUrl}/auth/sync`);
 
     expect(req.request.method).toBe('POST');
 
@@ -109,9 +115,7 @@ describe('Api', () => {
 
     const result = firstValueFrom(service.syncUser());
 
-    const req = httpTesting.expectOne(
-      `${environment.apiUrl}/auth/sync`
-    );
+    const req = httpTesting.expectOne(`${environment.apiUrl}/auth/sync`);
 
     expect(req.request.method).toBe('POST');
     expect(req.request.serializeBody()).toBe('{}');
@@ -122,9 +126,7 @@ describe('Api', () => {
   });
 
   it('should propagate user synchronization errors', async () => {
-    const result = firstValueFrom(
-      service.syncUser('Test User')
-    );
+    const result = firstValueFrom(service.syncUser('Test User'));
 
     const assertion = expect(result).rejects.toMatchObject({
       status: 500,
@@ -133,9 +135,7 @@ describe('Api', () => {
       },
     });
 
-    const req = httpTesting.expectOne(
-      `${environment.apiUrl}/auth/sync`
-    );
+    const req = httpTesting.expectOne(`${environment.apiUrl}/auth/sync`);
 
     req.flush(
       {
@@ -145,10 +145,9 @@ describe('Api', () => {
       {
         status: 500,
         statusText: 'Internal Server Error',
-      }
+      },
     );
 
     await assertion;
   });
-
 });

@@ -11,6 +11,7 @@ import { Auth } from '../../../../core/services/auth';
 import { Api } from '../../../../core/services/api';
 import { CloseButton } from '../../../../shared/components/close-button/close-button';
 import { MatBottomSheetRef } from '@angular/material/bottom-sheet';
+import { Session } from '../../../../core/services/session';
 
 const displayNameValidator: ValidatorFn = (control) => {
   const value = control.value;
@@ -42,6 +43,7 @@ export class RegisterPage {
   private readonly auth = inject(Auth);
   private readonly api = inject(Api);
   private readonly router = inject(Router);
+  private readonly session = inject(Session);
 
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
@@ -167,7 +169,9 @@ export class RegisterPage {
     }
 
     try {
-      await firstValueFrom(this.api.syncUser(pending.displayName));
+      const profile = await firstValueFrom(this.api.syncUser(pending.displayName));
+
+      this.session.markAsSynchronized(profile.id);
     } catch {
       this.errorMessage.set(
         'Tu cuenta se ha creado, pero no hemos podido sincronizar tu perfil. Inténtalo de nuevo.',

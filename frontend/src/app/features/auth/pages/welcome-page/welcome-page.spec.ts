@@ -1,19 +1,77 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { WelcomePage } from './welcome-page';
+import { signal } from '@angular/core';
+import { Router, provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 import { EMPTY, of } from 'rxjs';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
+
+import { WelcomePage } from './welcome-page';
 import { RegisterPage } from '../register-page/register-page';
 import { LoginPage } from '../login-page/login-page';
+import { Auth } from '../../../../core/services/auth';
+import { Api } from '../../../../core/services/api';
+import { Session } from '../../../../core/services/session';
 
 describe('WelcomePage', () => {
   let component: WelcomePage;
   let fixture: ComponentFixture<WelcomePage>;
 
+  const currentUser = signal<{ uid: string } | null>(null);
+
+  const sessionStatus = signal<
+    'initializing' | 'unauthenticated' | 'pending' | 'synchronized' | 'error'
+  >('unauthenticated');
+
+  const authMock = {
+    user: currentUser.asReadonly(),
+    getAuthenticatedUser: vi.fn(),
+    logout: vi.fn(),
+  };
+
+  const apiMock = {
+    syncUser: vi.fn(),
+  };
+
+  const sessionMock = {
+    status: sessionStatus.asReadonly(),
+    isSynchronized: vi.fn(),
+    initialize: vi.fn(),
+    markAsSynchronized: vi.fn(),
+    clear: vi.fn(),
+  };
+
   beforeEach(async () => {
+    vi.resetAllMocks();
+
+    currentUser.set(null);
+    sessionStatus.set('unauthenticated');
+
+    authMock.getAuthenticatedUser.mockImplementation(async () => currentUser());
+
+    authMock.logout.mockImplementation(async () => {
+      currentUser.set(null);
+    });
+
+    sessionMock.isSynchronized.mockImplementation(
+      (userId: string) => sessionStatus() === 'synchronized' && currentUser()?.uid === userId,
+    );
+
+    sessionMock.markAsSynchronized.mockImplementation(() => {
+      sessionStatus.set('synchronized');
+    });
+
+    sessionMock.clear.mockImplementation(() => {
+      sessionStatus.set('unauthenticated');
+    });
+
     await TestBed.configureTestingModule({
       imports: [WelcomePage],
-      providers: [],
+      providers: [
+        provideRouter([]),
+        { provide: Auth, useValue: authMock },
+        { provide: Api, useValue: apiMock },
+        { provide: Session, useValue: sessionMock },
+      ],
     })
       .overrideProvider(MatBottomSheet, {
         useValue: {
@@ -26,6 +84,7 @@ describe('WelcomePage', () => {
 
     fixture = TestBed.createComponent(WelcomePage);
     component = fixture.componentInstance;
+
     await fixture.whenStable();
   });
 
@@ -67,6 +126,7 @@ describe('WelcomePage', () => {
     component.openRegister();
 
     expect(bottomSheet.open).toHaveBeenCalledTimes(2);
+
     expect(bottomSheet.open).toHaveBeenLastCalledWith(LoginPage, expect.any(Object));
   });
 
@@ -80,6 +140,70 @@ describe('WelcomePage', () => {
     component.openLogin();
 
     expect(bottomSheet.open).toHaveBeenCalledTimes(2);
+
     expect(bottomSheet.open).toHaveBeenLastCalledWith(RegisterPage, expect.any(Object));
+  });
+
+  // PROFILE RECOVERY
+
+  it('should complete a missing user profile', async () => {
+    currentUser.set({ uid: 'user-123' });
+    sessionStatus.set('pending');
+
+    apiMock.syncUser.mockReturnValue(
+      of({
+        id: 'user-123',
+        displayName: 'Test User',
+      }),
+    );
+
+    const router = TestBed.inject(Router);
+
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    component.recoveryForm.setValue({
+      displayName: '  Test User  ',
+    });
+
+    await component.completeProfile();
+
+    expect(apiMock.syncUser).toHaveBeenCalledExactlyOnceWith('Test User');
+
+    expect(sessionMock.markAsSynchronized).toHaveBeenCalledWith('user-123');
+
+    expect(navigate).toHaveBeenCalledWith(['/home']);
+    expect(component.needsRecovery()).toBe(false);
+  });
+
+  it('should retry profile retrieval without creating a user', async () => {
+    currentUser.set({ uid: 'user-123' });
+    sessionStatus.set('error');
+
+    sessionMock.initialize.mockImplementation(async () => {
+      sessionStatus.set('synchronized');
+    });
+
+    const router = TestBed.inject(Router);
+
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    await component.retryProfileCheck();
+
+    expect(sessionMock.initialize).toHaveBeenCalledTimes(1);
+    expect(apiMock.syncUser).not.toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledWith(['/home']);
+  });
+
+  it('should allow the user to logout during profile recovery', async () => {
+    currentUser.set({ uid: 'user-123' });
+    sessionStatus.set('pending');
+
+    expect(component.needsRecovery()).toBe(true);
+
+    await component.logout();
+
+    expect(authMock.logout).toHaveBeenCalledTimes(1);
+    expect(sessionMock.clear).toHaveBeenCalledTimes(1);
+    expect(component.needsRecovery()).toBe(false);
   });
 });

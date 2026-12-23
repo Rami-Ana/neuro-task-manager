@@ -90,6 +90,11 @@
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
 }
 
 .welcome__button--primary {
@@ -112,9 +117,58 @@
   }
 }
 
-// ANIMACIÓN
+// RECUPERACIÓN DEL PERFIL
 
-// FONDO AURORA
+.welcome__description {
+  color: var(--text);
+  font-size: var(--font-size-s);
+  text-align: center;
+  line-height: 1.5;
+}
+
+.recovery-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-s);
+
+  label {
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--text-dark);
+  }
+
+  input {
+    width: 100%;
+    min-height: 3rem;
+    padding: var(--spacing-s) var(--spacing-m);
+    border: 1px solid var(--text-light);
+    border-radius: var(--radius-s);
+    background: var(--surface);
+    color: var(--text-dark);
+
+    &::placeholder {
+      color: var(--text-muted);
+    }
+
+    &:focus {
+      border-color: var(--primary-dark);
+    }
+
+    &[aria-invalid='true'] {
+      border-color: #b91c1c;
+    }
+  }
+}
+
+.recovery-error {
+  color: #b91c1c;
+  font-size: var(--font-size-xs);
+  padding: var(--spacing-s);
+  background: #fef2f2;
+  border-radius: var(--radius-s);
+}
+
+// ANIMACIÓN
 
 :host {
   display: block;
