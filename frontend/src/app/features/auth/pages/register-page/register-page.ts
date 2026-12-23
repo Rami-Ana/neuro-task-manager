@@ -1,14 +1,16 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import {
   NonNullableFormBuilder,
   ReactiveFormsModule,
   ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Auth } from '../../../../core/services/auth';
 import { Api } from '../../../../core/services/api';
+import { CloseButton } from '../../../../shared/components/close-button/close-button';
+import { MatBottomSheetRef } from '@angular/material/bottom-sheet';
 
 const displayNameValidator: ValidatorFn = (control) => {
   const value = control.value;
@@ -30,7 +32,7 @@ const passwordsMatchValidator: ValidatorFn = (control) => {
 };
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [CloseButton, ReactiveFormsModule, RouterLink],
   selector: 'app-register-page',
   styleUrl: './register-page.scss',
   templateUrl: './register-page.html',
@@ -63,6 +65,17 @@ export class RegisterPage {
       validators: passwordsMatchValidator,
     },
   );
+  private readonly bottomSheetRef = inject(MatBottomSheetRef, {
+    optional: true,
+  });
+
+  constructor() {
+    effect(() => {
+      if (this.bottomSheetRef) {
+        this.bottomSheetRef.disableClose = this.isLoading();
+      }
+    });
+  }
 
   togglePassword(): void {
     this.showPassword.update((value) => !value);
@@ -70,6 +83,16 @@ export class RegisterPage {
 
   toggleConfirmPassword(): void {
     this.showConfirmPassword.update((value) => !value);
+  }
+
+  close(): void {
+    if (this.isLoading()) return;
+
+    if (this.bottomSheetRef) {
+      this.bottomSheetRef.dismiss();
+    } else {
+      void this.router.navigate(['/welcome']);
+    }
   }
 
   async onSubmit(): Promise<void> {
@@ -148,7 +171,9 @@ export class RegisterPage {
     try {
       const navigated = await this.router.navigate(['/home']);
 
-      if (!navigated) {
+      if (navigated) {
+        this.bottomSheetRef?.dismiss();
+      } else {
         this.errorMessage.set('Tu cuenta está preparada, pero no hemos podido abrir Inicio.');
       }
     } catch {
