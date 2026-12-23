@@ -1,13 +1,59 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
+import { of, throwError } from 'rxjs';
 import { RegisterPage } from './register-page';
+import { Auth } from '../../../../core/services/auth';
+import { Api } from '../../../../core/services/api';
+import { Router } from '@angular/router';
 
 describe('RegisterPage', () => {
   let component: RegisterPage;
   let fixture: ComponentFixture<RegisterPage>;
 
+  const authMock = {
+    register: vi.fn(),
+    user: vi.fn(),
+  };
+
+  const apiMock = {
+    syncUser: vi.fn(),
+  };
+
+  const routerMock = {
+    navigate: vi.fn(),
+  };
+
+  const validForm = {
+    displayName: '  Test User  ',
+    email: 'test@example.com',
+    password: 'TestPassword123',
+    confirmPassword: 'TestPassword123',
+  };
+
+  const firebaseCredential = {
+    user: {
+      uid: 'test-user-001',
+    },
+  };
+
+  const userProfile = {
+    id: 'test-user-001',
+    displayName: 'Test User',
+    showRecurringInCalendar: true,
+    createdAt: '2026-12-23T10:00:00.000Z',
+    updatedAt: '2026-12-23T10:00:00.000Z',
+  };
+
   beforeEach(async () => {
+    vi.resetAllMocks();
+
     await TestBed.configureTestingModule({
       imports: [RegisterPage],
+      providers: [
+        { provide: Auth, useValue: authMock },
+        { provide: Api, useValue: apiMock },
+        { provide: Router, useValue: routerMock },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RegisterPage);
@@ -253,5 +299,185 @@ describe('RegisterPage', () => {
     expect(element.querySelector('#confirmPassword-error')).toBeNull();
     expect(confirmation.getAttribute('aria-invalid')).toBe('false');
     expect(confirmation.hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  it('should not register a user when the form is invalid', async () => {
+    await component.onSubmit();
+
+    expect(component.registerForm.controls.displayName.touched).toBe(true);
+    expect(component.registerForm.controls.email.touched).toBe(true);
+    expect(component.registerForm.controls.password.touched).toBe(true);
+    expect(component.registerForm.controls.confirmPassword.touched).toBe(true);
+
+    expect(authMock.register).not.toHaveBeenCalled();
+    expect(apiMock.syncUser).not.toHaveBeenCalled();
+    expect(routerMock.navigate).not.toHaveBeenCalled();
+    expect(component.isLoading()).toBe(false);
+  });
+
+  it('should register, synchronize and navigate to home', async () => {
+    component.registerForm.setValue(validForm);
+
+    authMock.register.mockResolvedValue(firebaseCredential);
+    apiMock.syncUser.mockReturnValue(of(userProfile));
+    routerMock.navigate.mockResolvedValue(true);
+
+    await component.onSubmit();
+
+    expect(authMock.register).toHaveBeenCalledExactlyOnceWith(validForm.email, validForm.password);
+
+    expect(apiMock.syncUser).toHaveBeenCalledExactlyOnceWith('Test User');
+
+    expect(routerMock.navigate).toHaveBeenCalledExactlyOnceWith(['/home']);
+
+    expect(component.pendingSync()).toBeNull();
+    expect(component.errorMessage()).toBeNull();
+    expect(component.isLoading()).toBe(false);
+    expect(component.registerForm.controls.password.value).toBe('');
+  });
+
+  it('should display a Firebase registration error without synchronizing', async () => {
+    component.registerForm.setValue(validForm);
+
+    authMock.register.mockRejectedValue({
+      code: 'auth/email-already-in-use',
+    });
+
+    await component.onSubmit();
+
+    expect(component.errorMessage()).toBe('Ya existe una cuenta con este correo electrónico.');
+
+    expect(apiMock.syncUser).not.toHaveBeenCalled();
+    expect(routerMock.navigate).not.toHaveBeenCalled();
+    expect(component.pendingSync()).toBeNull();
+    expect(component.isLoading()).toBe(false);
+  });
+
+  it('should preserve pending synchronization when the backend fails', async () => {
+    component.registerForm.setValue(validForm);
+
+    authMock.register.mockResolvedValue(firebaseCredential);
+
+    apiMock.syncUser.mockReturnValue(
+      throwError(() => ({
+        status: 500,
+        error: { code: 'USER_SYNC_FAILED' },
+      })),
+    );
+
+    await component.onSubmit();
+
+    expect(component.pendingSync()).toEqual({
+      userId: 'test-user-001',
+      displayName: 'Test User',
+    });
+
+    expect(component.errorMessage()).toBe(
+      'Tu cuenta se ha creado, pero no hemos podido sincronizar tu perfil. Inténtalo de nuevo.',
+    );
+
+    expect(authMock.register).toHaveBeenCalledTimes(1);
+    expect(apiMock.syncUser).toHaveBeenCalledTimes(1);
+    expect(routerMock.navigate).not.toHaveBeenCalled();
+    expect(component.isLoading()).toBe(false);
+  });
+
+  it('should retry synchronization without registering the user again', async () => {
+    component.registerForm.setValue(validForm);
+
+    authMock.register.mockResolvedValue(firebaseCredential);
+    authMock.user.mockReturnValue(firebaseCredential.user);
+
+    apiMock.syncUser
+      .mockReturnValueOnce(
+        throwError(() => ({
+          status: 500,
+          error: { code: 'USER_SYNC_FAILED' },
+        })),
+      )
+      .mockReturnValueOnce(of(userProfile));
+
+    routerMock.navigate.mockResolvedValue(true);
+
+    await component.onSubmit();
+
+    expect(component.pendingSync()).not.toBeNull();
+
+    await component.retrySync();
+
+    expect(authMock.register).toHaveBeenCalledTimes(1);
+    expect(apiMock.syncUser).toHaveBeenCalledTimes(2);
+
+    expect(apiMock.syncUser).toHaveBeenNthCalledWith(1, 'Test User');
+    expect(apiMock.syncUser).toHaveBeenNthCalledWith(2, 'Test User');
+
+    expect(routerMock.navigate).toHaveBeenCalledExactlyOnceWith(['/home']);
+
+    expect(component.pendingSync()).toBeNull();
+    expect(component.errorMessage()).toBeNull();
+    expect(component.isLoading()).toBe(false);
+  });
+
+  it('should prevent synchronization when the authenticated user has changed', async () => {
+    component.registerForm.setValue(validForm);
+
+    authMock.register.mockResolvedValue(firebaseCredential);
+
+    apiMock.syncUser.mockReturnValue(throwError(() => ({ status: 500 })));
+
+    await component.onSubmit();
+
+    authMock.user.mockReturnValue({
+      uid: 'another-user-002',
+    });
+
+    await component.retrySync();
+
+    expect(authMock.register).toHaveBeenCalledTimes(1);
+    expect(apiMock.syncUser).toHaveBeenCalledTimes(1);
+    expect(routerMock.navigate).not.toHaveBeenCalled();
+
+    expect(component.errorMessage()).toBe(
+      'No hemos podido verificar tu sesión. Vuelve a iniciar sesión.',
+    );
+
+    expect(component.pendingSync()).not.toBeNull();
+    expect(component.isLoading()).toBe(false);
+  });
+
+  it('should prevent duplicate registration submissions', async () => {
+    component.registerForm.setValue(validForm);
+
+    authMock.register.mockResolvedValue(firebaseCredential);
+    apiMock.syncUser.mockReturnValue(of(userProfile));
+    routerMock.navigate.mockResolvedValue(true);
+
+    const firstSubmission = component.onSubmit();
+
+    expect(component.isLoading()).toBe(true);
+
+    await component.onSubmit();
+    await firstSubmission;
+
+    expect(authMock.register).toHaveBeenCalledTimes(1);
+    expect(apiMock.syncUser).toHaveBeenCalledTimes(1);
+    expect(routerMock.navigate).toHaveBeenCalledTimes(1);
+    expect(component.isLoading()).toBe(false);
+  });
+
+  it('should display validation errors when submitting an empty form', async () => {
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+    const button = element.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
+    button.click();
+
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(element.querySelectorAll('.field-error').length).toBe(4);
+    expect(authMock.register).not.toHaveBeenCalled();
+    expect(apiMock.syncUser).not.toHaveBeenCalled();
   });
 });
