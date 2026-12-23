@@ -1,0 +1,19 @@
+.logout-button {
+  min-height: 2.75rem;
+  padding: var(--spacing-s) var(--spacing-m);
+  border: 1px solid var(--primary-dark);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--primary-dark);
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--primary-hover);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}

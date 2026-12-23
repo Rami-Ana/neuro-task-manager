@@ -5,7 +5,7 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Auth } from '../../../../core/services/auth';
 import { Api } from '../../../../core/services/api';
@@ -32,7 +32,7 @@ const passwordsMatchValidator: ValidatorFn = (control) => {
 };
 
 @Component({
-  imports: [CloseButton, ReactiveFormsModule, RouterLink],
+  imports: [CloseButton, ReactiveFormsModule],
   selector: 'app-register-page',
   styleUrl: './register-page.scss',
   templateUrl: './register-page.html',
@@ -92,6 +92,16 @@ export class RegisterPage {
       this.bottomSheetRef.dismiss();
     } else {
       void this.router.navigate(['/welcome']);
+    }
+  }
+
+  openLogin(): void {
+    if (this.isLoading()) return;
+
+    if (this.bottomSheetRef) {
+      this.bottomSheetRef.dismiss('login');
+    } else {
+      void this.router.navigate(['/login']);
     }
   }
 
