@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Auth } from '../../../../core/services/auth';
+import { Session } from '../../../../core/services/session';
 
 @Component({
   imports: [],
@@ -11,6 +12,7 @@ import { Auth } from '../../../../core/services/auth';
 export class HomePage {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
+  private readonly session = inject(Session);
 
   readonly isLoggingOut = signal(false);
   readonly errorMessage = signal<string | null>(null);
@@ -23,6 +25,7 @@ export class HomePage {
 
     try {
       await this.auth.logout();
+      this.session.clear();
     } catch {
       this.errorMessage.set('No hemos podido cerrar tu sesión. Inténtalo de nuevo.');
       this.isLoggingOut.set(false);

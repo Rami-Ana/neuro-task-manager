@@ -1,20 +1,25 @@
 import { Routes } from '@angular/router';
 import { MainLayout } from './core/layout/main-layout/main-layout';
+import { authGuard } from './core/guards/auth-guard';
+import { guestGuard } from './core/guards/guest-guard';
 
 export const routes: Routes = [
   {
     path: 'welcome',
+    canActivate: [guestGuard],
     loadComponent: () =>
       import('./features/auth/pages/welcome-page/welcome-page').then((m) => m.WelcomePage),
   },
   {
     path: 'register',
+    canActivate: [guestGuard],
     title: 'Registro',
     loadComponent: () =>
       import('./features/auth/pages/register-page/register-page').then((m) => m.RegisterPage),
   },
   {
     path: 'login',
+    canActivate: [guestGuard],
     title: 'Iniciar sesión',
     loadComponent: () =>
       import('./features/auth/pages/login-page/login-page').then((m) => m.LoginPage),
@@ -22,6 +27,8 @@ export const routes: Routes = [
   {
     path: '',
     component: MainLayout,
+    canActivate: [authGuard],
+    canActivateChild: [authGuard],
     children: [
       { path: '', redirectTo: 'home', pathMatch: 'full' },
       {

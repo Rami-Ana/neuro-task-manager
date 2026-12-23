@@ -24,19 +24,117 @@
     <!-- Mensaje principal -->
     <p class="brand-name">Neuro Task Manager</p>
 
-    <h1 class="welcome__title">
-      <span class="welcome__title-highlight"> Organiza tu día </span>
-      <span class="welcome__title-subtitle"> a tu ritmo </span>
-    </h1>
+    @if (needsRecovery()) {
+      <h1 class="welcome__title">
+        <span class="welcome__title-highlight">
+          @if (sessionStatus() === 'pending') {
+            Completa tu perfil
+          } @else {
+            Recupera tu sesión
+          }
+        </span>
+      </h1>
+
+      <p class="welcome__description">
+        @if (sessionStatus() === 'pending') {
+          Tu cuenta está creada, pero falta preparar tu perfil.
+        } @else {
+          Necesitamos comprobar tu perfil para continuar.
+        }
+      </p>
+    } @else {
+      <h1 class="welcome__title">
+        <span class="welcome__title-highlight">Organiza tu día</span>
+        <span class="welcome__title-subtitle">a tu ritmo</span>
+      </h1>
+    }
   </div>
 
   <nav class="welcome__actions" aria-label="Acceso a la aplicación">
-    <button type="button" class="welcome__button welcome__button--primary" (click)="openRegister()">
-      Registrarme
-    </button>
+    @if (needsRecovery()) {
+      <section
+        class="welcome__actions"
+        aria-label="Recuperación del perfil"
+        [attr.aria-busy]="isLoading()"
+      >
+        @if (sessionStatus() === 'pending') {
+          <form class="recovery-form" [formGroup]="recoveryForm" (ngSubmit)="completeProfile()">
+            <label for="recovery-name">Nombre</label>
 
-    <button type="button" class="welcome__button welcome__button--secondary" (click)="openLogin()">
-      Iniciar sesión
-    </button>
+            <input
+              id="recovery-name"
+              type="text"
+              formControlName="displayName"
+              placeholder="Tu nombre"
+              autocomplete="given-name"
+              maxlength="50"
+              [readOnly]="isLoading()"
+              [attr.aria-invalid]="
+                recoveryForm.controls.displayName.touched &&
+                recoveryForm.controls.displayName.invalid
+              "
+              aria-describedby="recovery-name-error"
+            />
+
+            <div id="recovery-name-error">
+              @if (
+                recoveryForm.controls.displayName.touched &&
+                recoveryForm.controls.displayName.invalid
+              ) {
+                <p class="recovery-error">Introduce un nombre válido de entre 1 y 50 caracteres.</p>
+              }
+            </div>
+
+            <button
+              type="submit"
+              class="welcome__button welcome__button--primary"
+              [disabled]="isLoading()"
+            >
+              {{ isLoading() ? 'Completando perfil...' : 'Completar perfil' }}
+            </button>
+          </form>
+        } @else {
+          <button
+            type="button"
+            class="welcome__button welcome__button--primary"
+            [disabled]="isLoading()"
+            (click)="retryProfileCheck()"
+          >
+            {{ isLoading() ? 'Comprobando...' : 'Comprobar perfil' }}
+          </button>
+        }
+
+        <button
+          type="button"
+          class="welcome__button welcome__button--secondary"
+          [disabled]="isLoading()"
+          (click)="logout()"
+        >
+          Cerrar sesión
+        </button>
+      </section>
+    } @else {
+      <nav class="welcome__actions" aria-label="Acceso a la aplicación">
+        <button
+          type="button"
+          class="welcome__button welcome__button--primary"
+          (click)="openRegister()"
+        >
+          Registrarme
+        </button>
+
+        <button
+          type="button"
+          class="welcome__button welcome__button--secondary"
+          (click)="openLogin()"
+        >
+          Iniciar sesión
+        </button>
+      </nav>
+    }
+
+    @if (errorMessage(); as message) {
+      <p class="recovery-error" role="alert">{{ message }}</p>
+    }
   </nav>
 </main>

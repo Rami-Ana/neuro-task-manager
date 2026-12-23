@@ -4,26 +4,22 @@ import { environment } from '../../../environments/environment';
 import { UserProfile } from '../models/user-model';
 
 @Service()
-
 export class Api {
-    private readonly http = inject(HttpClient);
+  private readonly http = inject(HttpClient);
 
-    getHealth() {
-        return this.http.get<{ status: string; message: string }>(
-            `${environment.apiUrl}/health`
-        );
-    }
+  getHealth() {
+    return this.http.get<{ status: string; message: string }>(`${environment.apiUrl}/health`);
+  }
 
-    getMe() {
-        return this.http.get<{ userId: string }>(
-            `${environment.apiUrl}/auth/me`
-        );
-    }
-    syncUser(displayName?: string) {
-        return this.http.post<UserProfile>(
-            `${environment.apiUrl}/auth/sync`,
-            { displayName }
-        );
-    }
+  getMe() {
+    return this.http.get<{ userId: string }>(`${environment.apiUrl}/auth/me`);
+  }
 
+  getUserProfile() {
+    return this.http.get<UserProfile>(`${environment.apiUrl}/auth/profile`);
+  }
+
+  syncUser(displayName?: string) {
+    return this.http.post<UserProfile>(`${environment.apiUrl}/auth/sync`, { displayName });
+  }
 }
