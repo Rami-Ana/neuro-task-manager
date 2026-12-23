@@ -104,6 +104,9 @@ neuro-task-manager/
 │   ├── src/
 │   │   ├── app/
 │   │   │   ├── core/
+│   │   │   │   ├── guards/
+│   │   │   │   │   ├── auth-guard.ts
+│   │   │   │   │   └── guest-guard.spec.ts
 │   │   │   │   ├── config/
 │   │   │   │   │   └── firebase.ts
 │   │   │   │   ├── models/
@@ -116,6 +119,8 @@ neuro-task-manager/
 │   │   │   │   │   ├── header/
 │   │   │   │   │   └── main-layout/
 │   │   │   │   └── services/
+│   │   │   │       ├── session.ts
+│   │   │   │       ├── session.spec.ts
 │   │   │   │       ├── api.ts
 │   │   │   │       ├── api.spec.ts
 │   │   │   │       ├── auth.ts
