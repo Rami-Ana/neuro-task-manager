@@ -131,6 +131,7 @@ neuro-task-manager/
 │   │   │   │   ├── tasks/
 │   │   │   │   └── auth/
 │   │   │   │       ├── pages/
+│   │   │   │       │   ├── login-page/
 │   │   │   │       │   ├── welcome-page/
 │   │   │   │       │   └── register-page/
 │   │   │   │       └── styles/

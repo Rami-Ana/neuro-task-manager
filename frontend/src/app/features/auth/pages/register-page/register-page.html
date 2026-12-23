@@ -228,7 +228,9 @@
       }
       <p class="footer-switch">
         ¿Ya tienes una cuenta?
-        <a routerLink="/login">Inicia sesión</a>.
+        <button type="button" class="auth-link" [disabled]="isLoading()" (click)="openLogin()">
+          Inicia sesión
+        </button>
       </p>
     </form>
   </section>

@@ -14,6 +14,12 @@ export const routes: Routes = [
       import('./features/auth/pages/register-page/register-page').then((m) => m.RegisterPage),
   },
   {
+    path: 'login',
+    title: 'Iniciar sesión',
+    loadComponent: () =>
+      import('./features/auth/pages/login-page/login-page').then((m) => m.LoginPage),
+  },
+  {
     path: '',
     component: MainLayout,
     children: [
