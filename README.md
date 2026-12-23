@@ -63,20 +63,20 @@ Las funcionalidades en desarrollo pueden no estar disponibles todavía en produc
 
 ## Stack tecnológico
 
-| Área                  | Tecnologías                                    |
-|-----------------------|------------------------------------------------|
-| Frontend              | Angular 22, TypeScript, Angular Material, SCSS |
-| Reactividad           | Angular Signals, RxJS                          |
-| Backend               | Node.js 24, Express 5, TypeScript              |
-| Base de datos         | PostgreSQL, Neon                               |
-| ORM                   | Prisma 7                                       |
-| Autenticación         | Firebase Authentication, Firebase Admin SDK    |
-| Comunicación          | API REST mediante HTTP/JSON                    |
-| Testing               | Vitest, Angular TestBed, Supertest, jsdom      |
-| Cobertura             | Coverage V8                                    |
-| Calidad de código     | Prettier                                       |
-| Control de versiones  | Git, GitHub                                    |
-| Despliegue            | Netlify, Render                                |
+| Área                 | Tecnologías                                    |
+| -------------------- | ---------------------------------------------- |
+| Frontend             | Angular 22, TypeScript, Angular Material, SCSS |
+| Reactividad          | Angular Signals, RxJS                          |
+| Backend              | Node.js 24, Express 5, TypeScript              |
+| Base de datos        | PostgreSQL, Neon                               |
+| ORM                  | Prisma 7                                       |
+| Autenticación        | Firebase Authentication, Firebase Admin SDK    |
+| Comunicación         | API REST mediante HTTP/JSON                    |
+| Testing              | Vitest, Angular TestBed, Supertest, jsdom      |
+| Cobertura            | Coverage V8                                    |
+| Calidad de código    | Prettier                                       |
+| Control de versiones | Git, GitHub                                    |
+| Despliegue           | Netlify, Render                                |
 
 ## Arquitectura
 
@@ -127,8 +127,10 @@ neuro-task-manager/
 │   │   │   │   ├── routines/
 │   │   │   │   ├── tasks/
 │   │   │   │   └── auth/
-│   │   │   │       └── pages/
-│   │   │   │           └── register-page/
+│   │   │   │       ├── pages/
+│   │   │   │       │   └── register-page/
+│   │   │   │       └── styles/
+│   │   │   │           └── _auth.scss
 │   │   │   ├── app.config.ts
 │   │   │   ├── app.routes.ts
 │   │   │   ├── app.html
@@ -179,7 +181,7 @@ neuro-task-manager/
 │   │   └── unit/
 │   │       ├── auth-middleware.spec.ts
 │   │       └── user-service.spec.ts
-│   │ 
+│   │
 │   ├── tsconfig.json
 │   ├── .env.example
 │   ├── .gitignore
@@ -189,6 +191,7 @@ neuro-task-manager/
 │   ├── vitest.config.ts
 │   └── vitest.persistence.config.ts
 │
+├── firebase.json
 ├── .gitignore
 ├── .nvmrc
 └── README.md
@@ -358,44 +361,44 @@ Frontend disponible en: http://localhost:4200
 
 ### Frontend
 
-| Comando | Descripción |
-|---|---|
-| `npm start` | Arrancar el servidor de desarrollo |
-| `npm run build` | Compilar la aplicación |
-| `npm test` | Ejecutar las pruebas en modo interactivo |
-| `npm test -- --watch=false` | Ejecutar las pruebas una sola vez |
-| `npm run test:coverage` | Generar el informe de cobertura |
+| Comando                     | Descripción                              |
+| --------------------------- | ---------------------------------------- |
+| `npm start`                 | Arrancar el servidor de desarrollo       |
+| `npm run build`             | Compilar la aplicación                   |
+| `npm test`                  | Ejecutar las pruebas en modo interactivo |
+| `npm test -- --watch=false` | Ejecutar las pruebas una sola vez        |
+| `npm run test:coverage`     | Generar el informe de cobertura          |
 
 ### Backend
 
-| Comando | Descripción |
-|---|---|
-| `npm run dev` | Arrancar el servidor en desarrollo |
-| `npm run build` | Compilar TypeScript |
-| `npm start` | Ejecutar el backend compilado |
-| `npm test` | Ejecutar pruebas unitarias e integración HTTP |
-| `npm run test:watch` | Ejecutar las pruebas en modo interactivo |
-| `npm run test:coverage` | Generar el informe de cobertura |
-| `npm run test:persistence` | Ejecutar pruebas de persistencia real |
-| `npm run db:migrate:test` | Aplicar migraciones a la base de datos de testing |
-| `npx prisma generate` | Generar Prisma Client |
-| `npx prisma validate` | Validar el esquema de Prisma |
+| Comando                    | Descripción                                       |
+| -------------------------- | ------------------------------------------------- |
+| `npm run dev`              | Arrancar el servidor en desarrollo                |
+| `npm run build`            | Compilar TypeScript                               |
+| `npm start`                | Ejecutar el backend compilado                     |
+| `npm test`                 | Ejecutar pruebas unitarias e integración HTTP     |
+| `npm run test:watch`       | Ejecutar las pruebas en modo interactivo          |
+| `npm run test:coverage`    | Generar el informe de cobertura                   |
+| `npm run test:persistence` | Ejecutar pruebas de persistencia real             |
+| `npm run db:migrate:test`  | Aplicar migraciones a la base de datos de testing |
+| `npx prisma generate`      | Generar Prisma Client                             |
+| `npx prisma validate`      | Validar el esquema de Prisma                      |
 
 ## API REST
 
 ### Endpoints de diagnóstico
 
-| Método | Endpoint | Descripción |
-|---|---|---|
-| GET | `/api/health` | Comprobar la disponibilidad del backend |
-| GET | `/api/health/db` | Comprobar la conexión con PostgreSQL |
+| Método | Endpoint         | Descripción                             |
+| ------ | ---------------- | --------------------------------------- |
+| GET    | `/api/health`    | Comprobar la disponibilidad del backend |
+| GET    | `/api/health/db` | Comprobar la conexión con PostgreSQL    |
 
 ### Endpoints de autenticación
 
-| Método | Endpoint | Descripción |
-|---|---|---|
-| GET | `/api/auth/me` | Obtener el UID del usuario autenticado |
-| POST | `/api/auth/sync` | Crear o recuperar el perfil del usuario autenticado en PostgreSQL |
+| Método | Endpoint         | Descripción                                                       |
+| ------ | ---------------- | ----------------------------------------------------------------- |
+| GET    | `/api/auth/me`   | Obtener el UID del usuario autenticado                            |
+| POST   | `/api/auth/sync` | Crear o recuperar el perfil del usuario autenticado en PostgreSQL |
 
 Los endpoints de autenticación requieren un token válido de Firebase mediante la cabecera:
 
@@ -444,7 +447,7 @@ Respuesta satisfactoria: `200 OK`.
 Principales respuestas de error:
 
 | Estado | Código                |
-|--------|-----------------------|
+| ------ | --------------------- |
 | 400    | `INVALID_INPUT`       |
 | 401    | `AUTH_REQUIRED`       |
 | 401    | `INVALID_TOKEN`       |
@@ -479,12 +482,12 @@ Se ejecutan mediante una configuración específica de Vitest y requieren un arc
 Fecha: 21/12/2026.
 
 | Tipo de prueba                 | Resultado |
-|--------------------------------|----------:|
-| Frontend — baseline de testing | 14/14     |
-| Backend — unitarias            | 8/8       |
-| Backend — integración HTTP     | 26/26     |
-| Backend — persistencia real    | 4/4       |
-| Total backend                  | 38/38     |
+| ------------------------------ | --------: |
+| Frontend — baseline de testing |     14/14 |
+| Backend — unitarias            |       8/8 |
+| Backend — integración HTTP     |     26/26 |
+| Backend — persistencia real    |       4/4 |
+| Total backend                  |     38/38 |
 
 La compilación del backend tras la implementación de la HU 1.1 se ha completado correctamente.
 
@@ -523,12 +526,12 @@ Se utiliza una regla de redirección SPA para permitir el acceso directo y la re
 
 ## Configuración de entornos
 
-| Entorno              | Configuración                                        |
-|----------------------|------------------------------------------------------|
-| Desarrollo           | Backend local y base de datos de desarrollo          |
+| Entorno              | Configuración                                                        |
+| -------------------- | -------------------------------------------------------------------- |
+| Desarrollo           | Backend local y base de datos de desarrollo                          |
 | Producción           | Backend en Render, frontend en Netlify y base de datos de producción |
-| Testing aislado      | Dependencias simuladas mediante mocks                |
-| Test de persistencia | Proyecto independiente de PostgreSQL en Neon         |
+| Testing aislado      | Dependencias simuladas mediante mocks                                |
+| Test de persistencia | Proyecto independiente de PostgreSQL en Neon                         |
 
 El entorno de persistencia dispone de validaciones específicas para comprobar el host y el nombre de la base de datos antes de ejecutar pruebas o migraciones.
 
