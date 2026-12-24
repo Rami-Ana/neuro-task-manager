@@ -21,9 +21,9 @@
       </svg>
     </div>
 
-    <!-- Mensaje principal -->
     <p class="brand-name">Neuro Task Manager</p>
 
+    <!-- Main message -->
     @if (needsRecovery()) {
       <h1 class="welcome__title">
         <span class="welcome__title-highlight">
@@ -50,10 +50,11 @@
     }
   </div>
 
-  <nav class="welcome__actions" aria-label="Acceso a la aplicación">
+  <!-- Actions -->
+  <div class="welcome__actions">
     @if (needsRecovery()) {
       <section
-        class="welcome__actions"
+        class="welcome__recovery"
         aria-label="Recuperación del perfil"
         [attr.aria-busy]="isLoading()"
       >
@@ -68,22 +69,27 @@
               placeholder="Tu nombre"
               autocomplete="given-name"
               maxlength="50"
+              required
               [readOnly]="isLoading()"
               [attr.aria-invalid]="
                 recoveryForm.controls.displayName.touched &&
                 recoveryForm.controls.displayName.invalid
               "
-              aria-describedby="recovery-name-error"
-            />
-
-            <div id="recovery-name-error">
-              @if (
+              [attr.aria-describedby]="
                 recoveryForm.controls.displayName.touched &&
                 recoveryForm.controls.displayName.invalid
-              ) {
-                <p class="recovery-error">Introduce un nombre válido de entre 1 y 50 caracteres.</p>
-              }
-            </div>
+                  ? 'recovery-name-error'
+                  : null
+              "
+            />
+
+            @if (
+              recoveryForm.controls.displayName.touched && recoveryForm.controls.displayName.invalid
+            ) {
+              <p id="recovery-name-error" class="recovery-error">
+                Introduce un nombre válido de entre 1 y 50 caracteres.
+              </p>
+            }
 
             <button
               type="submit"
@@ -114,27 +120,25 @@
         </button>
       </section>
     } @else {
-      <nav class="welcome__actions" aria-label="Acceso a la aplicación">
-        <button
-          type="button"
-          class="welcome__button welcome__button--primary"
-          (click)="openRegister()"
-        >
-          Registrarme
-        </button>
+      <button
+        type="button"
+        class="welcome__button welcome__button--primary"
+        (click)="openRegister()"
+      >
+        Registrarme
+      </button>
 
-        <button
-          type="button"
-          class="welcome__button welcome__button--secondary"
-          (click)="openLogin()"
-        >
-          Iniciar sesión
-        </button>
-      </nav>
+      <button
+        type="button"
+        class="welcome__button welcome__button--secondary"
+        (click)="openLogin()"
+      >
+        Iniciar sesión
+      </button>
     }
 
     @if (errorMessage(); as message) {
       <p class="recovery-error" role="alert">{{ message }}</p>
     }
-  </nav>
+  </div>
 </main>

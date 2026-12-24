@@ -43,7 +43,7 @@ export class WelcomePage {
     if (this.needsRecovery() || this.isLoading()) return;
     const sheetRef = this.bottomSheet.open(RegisterPage, {
       ariaLabel: 'Crear cuenta',
-      panelClass: 'auth-bottom-sheet',
+      panelClass: 'app-bottom-sheet',
       autoFocus: 'dialog',
     });
 
@@ -58,7 +58,7 @@ export class WelcomePage {
     if (this.needsRecovery() || this.isLoading()) return;
     const sheetRef = this.bottomSheet.open(LoginPage, {
       ariaLabel: 'Iniciar sesión',
-      panelClass: 'auth-bottom-sheet',
+      panelClass: 'app-bottom-sheet',
       autoFocus: 'dialog',
     });
 

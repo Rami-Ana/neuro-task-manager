@@ -1,0 +1,23 @@
+/* Primary button */
+
+.btn-primary {
+  width: 100%;
+  min-height: 3rem;
+  padding: var(--spacing-m);
+  border: none;
+  border-radius: var(--radius-m);
+  background: var(--brand-gradient-primary);
+  color: var(--surface);
+  font-weight: 700;
+  box-shadow: var(--shadow-floating);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--primary);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}

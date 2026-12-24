@@ -1,0 +1,53 @@
+/* Form fields */
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+
+  label {
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+  }
+
+  input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: var(--spacing-s) var(--spacing-m);
+    border: 1px solid var(--text-light);
+    border-radius: var(--radius-s);
+    background: var(--surface);
+    color: var(--text-dark);
+
+    &::placeholder {
+      color: var(--text-muted);
+    }
+
+    &:focus {
+      border-color: var(--primary-dark);
+    }
+
+    &[aria-invalid='true'] {
+      border-color: var(--error-ink);
+    }
+
+    &:disabled {
+      background: var(--background);
+      cursor: not-allowed;
+    }
+  }
+}
+
+/* Form feedback */
+
+.field-error,
+.form-error {
+  color: var(--error-ink);
+  font-size: var(--font-size-xs);
+}
+
+.form-error {
+  padding: var(--spacing-m);
+  background: var(--error-bg);
+  border-radius: var(--radius-s);
+}
