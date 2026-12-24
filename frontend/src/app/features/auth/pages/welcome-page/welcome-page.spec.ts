@@ -99,7 +99,7 @@ describe('WelcomePage', () => {
 
     expect(bottomSheet.open).toHaveBeenCalledExactlyOnceWith(RegisterPage, {
       ariaLabel: 'Crear cuenta',
-      panelClass: 'auth-bottom-sheet',
+      panelClass: 'app-bottom-sheet',
       autoFocus: 'dialog',
     });
   });
@@ -111,7 +111,7 @@ describe('WelcomePage', () => {
 
     expect(bottomSheet.open).toHaveBeenCalledExactlyOnceWith(LoginPage, {
       ariaLabel: 'Iniciar sesión',
-      panelClass: 'auth-bottom-sheet',
+      panelClass: 'app-bottom-sheet',
       autoFocus: 'dialog',
     });
   });

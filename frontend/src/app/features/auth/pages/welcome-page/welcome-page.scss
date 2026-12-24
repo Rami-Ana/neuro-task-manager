@@ -1,13 +1,24 @@
+/* Host */
+
+:host {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100dvh;
+  background: var(--primary-light);
+}
+
+/* Layout */
+
 .welcome {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
   max-width: var(--app-max-width);
-  margin: 0 auto;
+  margin-inline: auto;
   padding: var(--spacing-xl) var(--spacing-l) 3rem;
 }
-
-// CONTENIDO PRINCIPAL
 
 .welcome__content {
   flex: 1;
@@ -18,14 +29,14 @@
   gap: var(--spacing-l);
 }
 
-// LOGO
+/* Brand */
 
 .brand-icon {
   width: 6rem;
   height: 6rem;
   display: grid;
   place-items: center;
-  padding: 1rem;
+  padding: var(--spacing-m);
   border-radius: var(--radius-m);
   background: var(--primary-light);
   color: var(--primary-dark);
@@ -40,7 +51,7 @@
 
 .brand-name {
   width: 100%;
-  padding: 0 var(--spacing-s);
+  padding-inline: var(--spacing-s);
   font-family: var(--font-display);
   font-size: var(--font-size-xs);
   font-weight: 700;
@@ -48,6 +59,8 @@
   color: var(--primary-dark);
   text-align: center;
 }
+
+/* Main message */
 
 .welcome__title {
   display: flex;
@@ -69,9 +82,17 @@
   font-weight: 500;
 }
 
-// ACCIONES
+.welcome__description {
+  color: var(--text);
+  font-size: var(--font-size-s);
+  text-align: center;
+  line-height: 1.5;
+}
 
-.welcome__actions {
+/* Actions */
+
+.welcome__actions,
+.welcome__recovery {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-m);
@@ -88,7 +109,6 @@
   font-family: var(--font-body);
   font-size: var(--font-size-s);
   font-weight: 600;
-  text-decoration: none;
   cursor: pointer;
 
   &:disabled {
@@ -103,28 +123,21 @@
   box-shadow: var(--shadow-floating);
   transition: filter 0.2s ease;
 
-  &:hover {
+  &:hover:not(:disabled) {
     filter: brightness(0.9);
   }
 }
 
 .welcome__button--secondary {
   color: var(--primary-dark);
-  background-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.6);
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: var(--background);
   }
 }
 
-// RECUPERACIÓN DEL PERFIL
-
-.welcome__description {
-  color: var(--text);
-  font-size: var(--font-size-s);
-  text-align: center;
-  line-height: 1.5;
-}
+/* Profile recovery */
 
 .recovery-form {
   display: flex;
@@ -155,29 +168,20 @@
     }
 
     &[aria-invalid='true'] {
-      border-color: #b91c1c;
+      border-color: var(--error-ink);
     }
   }
 }
 
 .recovery-error {
-  color: #b91c1c;
+  color: var(--error-ink);
   font-size: var(--font-size-xs);
   padding: var(--spacing-s);
-  background: #fef2f2;
+  background: var(--error-bg);
   border-radius: var(--radius-s);
 }
 
-// ANIMACIÓN
-
-:host {
-  display: block;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: 100dvh;
-  background: var(--primary-light);
-}
+/* Aurora background */
 
 :host::before,
 :host::after {
@@ -188,7 +192,6 @@
   pointer-events: none;
 }
 
-// Luces de arriba
 :host::before {
   inset: -15% -40% 25%;
   background:
@@ -198,7 +201,6 @@
   animation: aurora-wave 2s ease-in-out 2 alternate forwards;
 }
 
-// Luces de abajo
 :host::after {
   inset: 25% -40% -15%;
   background:
@@ -208,12 +210,13 @@
   animation: aurora-wave 2.5s ease-in-out 2 alternate-reverse forwards;
 }
 
-// ANIMACIÓN
+/* Animation */
 
 @keyframes aurora-wave {
   from {
     transform: translate(-18%, -12%) skewY(-12deg) scale(0.9);
   }
+
   to {
     transform: translate(18%, 12%) skewY(12deg) scale(1.3);
   }

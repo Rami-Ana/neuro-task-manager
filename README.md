@@ -152,7 +152,10 @@ neuro-task-manager/
 │   │   │   └── environment.development.ts
 │   │   ├── index.html
 │   │   ├── main.ts
-│   │   └── styles.scss
+│   │   ├── styles.scss
+│   │   └── styles/
+│   │       ├── _forms.scss
+│   │       └── _buttons.scss
 │   ├── angular.json
 │   ├── package.json
 │   ├── package-lock.json
