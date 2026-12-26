@@ -129,7 +129,7 @@ export class WelcomePage {
         return;
       }
 
-      this.session.markAsSynchronized(profile.id);
+      this.session.markAsSynchronized(profile);
       this.recoveryForm.reset();
 
       const navigated = await this.router.navigate(['/home']);

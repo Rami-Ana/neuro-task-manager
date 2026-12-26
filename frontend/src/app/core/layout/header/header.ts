@@ -1,8 +1,9 @@
 import { Component, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
 
 @Component({
-  imports: [MatIconModule],
+  imports: [MatIconModule, RouterLink],
   selector: 'app-header',
   styleUrl: './header.scss',
   templateUrl: './header.html',
@@ -19,4 +20,3 @@ export class Header {
     timeZone: 'Europe/Madrid',
   }).format(new Date());
 }
-

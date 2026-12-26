@@ -74,6 +74,13 @@ export const routes: Routes = [
             (m) => m.CalendarPage,
           ),
       },
+      {
+        path: 'profile',
+        title: 'Mi perfil',
+        data: { icon: 'person' },
+        loadComponent: () =>
+          import('./features/profile/pages/profile-page/profile-page').then((m) => m.ProfilePage),
+      },
     ],
   },
   // { path: '**', component: NotFoundPage },

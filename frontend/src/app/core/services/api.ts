@@ -19,6 +19,10 @@ export class Api {
     return this.http.get<UserProfile>(`${environment.apiUrl}/auth/profile`);
   }
 
+  updateUserProfile(displayName: string) {
+    return this.http.patch<UserProfile>(`${environment.apiUrl}/auth/profile`, { displayName });
+  }
+
   syncUser(displayName?: string) {
     return this.http.post<UserProfile>(`${environment.apiUrl}/auth/sync`, { displayName });
   }

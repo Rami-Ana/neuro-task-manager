@@ -9,12 +9,14 @@ import {
 } from "vitest";
 import request from "supertest";
 import type { Application } from "express";
+import { Prisma } from "../../src/generated/prisma/client.js";
 
 const mocks = vi.hoisted(() => ({
   queryRaw: vi.fn(),
   verifyIdToken: vi.fn(),
   upsert: vi.fn(),
   findUnique: vi.fn(),
+  update: vi.fn(),
 }));
 
 vi.mock("../../src/config/prisma.js", () => ({
@@ -23,6 +25,7 @@ vi.mock("../../src/config/prisma.js", () => ({
     user: {
       upsert: mocks.upsert,
       findUnique: mocks.findUnique,
+      update: mocks.update,
     },
   },
 }));
@@ -46,6 +49,7 @@ describe("Authentication endpoints", () => {
     mocks.verifyIdToken.mockReset();
     mocks.upsert.mockReset();
     mocks.findUnique.mockReset();
+    mocks.update.mockReset();
   });
 
   afterAll(() => {
@@ -200,6 +204,107 @@ describe("Authentication endpoints", () => {
     });
   });
 
+  describe("PATCH /api/auth/profile", () => {
+    const mockUser = {
+      id: "test-user-001",
+      displayName: "New Name",
+      showRecurringInCalendar: false,
+      createdAt: new Date("2026-12-21T10:00:00Z"),
+      updatedAt: new Date("2026-12-26T10:00:00Z"),
+    };
+
+    beforeEach(() => {
+      mocks.verifyIdToken.mockResolvedValue({
+        uid: "test-user-001",
+      });
+
+      mocks.update.mockResolvedValue(mockUser);
+    });
+
+    it("should update the authenticated user profile", async () => {
+      const response = await request(app)
+        .patch("/api/auth/profile")
+        .query({ userId: "another-user" })
+        .set("Authorization", "Bearer valid-test-token")
+        .send({ displayName: "  New Name  " });
+
+      expect(response.status).toBe(200);
+      expect(response.body.id).toBe(mockUser.id);
+      expect(response.body.displayName).toBe("New Name");
+      expect(response.body.showRecurringInCalendar).toBe(false);
+
+      expect(mocks.update).toHaveBeenCalledExactlyOnceWith({
+        where: { id: "test-user-001" },
+        data: { displayName: "New Name" },
+      });
+    });
+
+    it("should reject unauthenticated requests", async () => {
+      const response = await request(app)
+        .patch("/api/auth/profile")
+        .send({ displayName: "New Name" });
+
+      expect(response.status).toBe(401);
+      expect(response.body.code).toBe("AUTH_REQUIRED");
+      expect(mocks.update).not.toHaveBeenCalled();
+    });
+
+    it("should reject an invalid display name", async () => {
+      const response = await request(app)
+        .patch("/api/auth/profile")
+        .set("Authorization", "Bearer valid-test-token")
+        .send({ displayName: "   " });
+
+      expect(response.status).toBe(400);
+      expect(response.body.code).toBe("INVALID_INPUT");
+      expect(mocks.update).not.toHaveBeenCalled();
+    });
+
+    it("should reject a UID provided by the client", async () => {
+      const response = await request(app)
+        .patch("/api/auth/profile")
+        .set("Authorization", "Bearer valid-test-token")
+        .send({
+          id: "another-user-001",
+          displayName: "New Name",
+        });
+
+      expect(response.status).toBe(400);
+      expect(response.body.code).toBe("INVALID_INPUT");
+      expect(mocks.update).not.toHaveBeenCalled();
+    });
+
+    it("should return 404 when the profile does not exist", async () => {
+      mocks.update.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError("Record not found", {
+          code: "P2025",
+          clientVersion: "7.10.1",
+        }),
+      );
+
+      const response = await request(app)
+        .patch("/api/auth/profile")
+        .set("Authorization", "Bearer valid-test-token")
+        .send({ displayName: "New Name" });
+
+      expect(response.status).toBe(404);
+      expect(response.body.code).toBe("USER_NOT_FOUND");
+      expect(mocks.upsert).not.toHaveBeenCalled();
+    });
+
+    it("should return a controlled error when profile update fails", async () => {
+      mocks.update.mockRejectedValue(new Error("Database unavailable"));
+
+      const response = await request(app)
+        .patch("/api/auth/profile")
+        .set("Authorization", "Bearer valid-test-token")
+        .send({ displayName: "New Name" });
+
+      expect(response.status).toBe(500);
+      expect(response.body.code).toBe("USER_PROFILE_UPDATE_FAILED");
+    });
+  });
+
   // POST /api/auth/sync
 
   describe("POST /api/auth/sync", () => {
@@ -215,6 +320,7 @@ describe("Authentication endpoints", () => {
       mocks.verifyIdToken.mockResolvedValue({
         uid: "test-user-001",
         name: "Firebase Name",
+        email: "ana.ramirez@example.com",
       });
 
       mocks.upsert.mockResolvedValue(mockUser);
@@ -256,6 +362,35 @@ describe("Authentication endpoints", () => {
           },
         }),
       );
+    });
+
+    it("should use the email prefix when no display name is available", async () => {
+      mocks.verifyIdToken.mockResolvedValue({
+        uid: "test-user-001",
+        email: "ana.ramirez@example.com",
+      });
+
+      mocks.upsert.mockResolvedValue({
+        ...mockUser,
+        displayName: "ana.ramirez",
+      });
+
+      const response = await request(app)
+        .post("/api/auth/sync")
+        .set("Authorization", "Bearer valid-test-token")
+        .send({});
+
+      expect(response.status).toBe(200);
+      expect(response.body.displayName).toBe("ana.ramirez");
+
+      expect(mocks.upsert).toHaveBeenCalledWith({
+        where: { id: "test-user-001" },
+        create: {
+          id: "test-user-001",
+          displayName: "ana.ramirez",
+        },
+        update: {},
+      });
     });
 
     it("should use a default name when Firebase has no valid name", async () => {

@@ -1,0 +1,91 @@
+<div class="page-container profile-page">
+  @if (profile(); as user) {
+    <section class="card profile-summary" aria-label="Mi perfil">
+      <div class="profile-avatar" aria-hidden="true">
+        {{ initials() }}
+      </div>
+
+      <h2 class="profile-name">{{ user.displayName }}</h2>
+      <p class="profile-subtitle">Tu espacio personal</p>
+    </section>
+
+    <section class="card profile-section" aria-labelledby="personal-data-title">
+      <h2 id="personal-data-title">Datos personales</h2>
+
+      <form
+        class="profile-form"
+        [formGroup]="profileForm"
+        (ngSubmit)="onSubmit()"
+        [attr.aria-busy]="isSaving()"
+      >
+        <fieldset [disabled]="isSaving() || isLoggingOut()">
+          <div class="form-field">
+            <label for="displayName">Nombre</label>
+
+            <input
+              id="displayName"
+              type="text"
+              formControlName="displayName"
+              autocomplete="name"
+              maxlength="50"
+              required
+              [attr.aria-invalid]="displayName.touched && displayName.invalid"
+              [attr.aria-describedby]="
+                displayName.touched && displayName.invalid
+                  ? 'profile-name-hint profile-name-error'
+                  : 'profile-name-hint'
+              "
+            />
+
+            <p id="profile-name-hint" class="field-hint">Máximo 50 caracteres</p>
+
+            @if (displayName.touched && displayName.invalid) {
+              <p id="profile-name-error" class="field-error">
+                Introduce un nombre válido de entre 1 y 50 caracteres.
+              </p>
+            }
+          </div>
+
+          @if (errorMessage()) {
+            <p class="form-error" role="alert">
+              {{ errorMessage() }}
+            </p>
+          }
+
+          @if (successMessage()) {
+            <p class="form-success" role="status">
+              {{ successMessage() }}
+            </p>
+          }
+
+          <button
+            class="btn-primary"
+            type="submit"
+            [disabled]="profileForm.invalid || !hasChanges || isSaving()"
+          >
+            {{ isSaving() ? 'Guardando...' : 'Guardar cambios' }}
+          </button>
+        </fieldset>
+      </form>
+    </section>
+    <section class="card profile-section" aria-labelledby="account-title">
+      <h2 id="account-title">Cuenta</h2>
+
+      <button
+        type="button"
+        class="logout-button"
+        [disabled]="isLoggingOut() || isSaving()"
+        (click)="logout()"
+      >
+        {{ isLoggingOut() ? 'Cerrando sesión...' : 'Cerrar sesión' }}
+      </button>
+    </section>
+  } @else {
+    <p class="form-error" role="alert">No hemos podido recuperar tu perfil.</p>
+  }
+  @if (logoutErrorMessage()) {
+    <p class="form-error" role="alert">
+      {{ logoutErrorMessage() }}
+    </p>
+  }
+</div>

@@ -171,7 +171,7 @@ export class RegisterPage {
     try {
       const profile = await firstValueFrom(this.api.syncUser(pending.displayName));
 
-      this.session.markAsSynchronized(profile.id);
+      this.session.markAsSynchronized(profile);
     } catch {
       this.errorMessage.set(
         'Tu cuenta se ha creado, pero no hemos podido sincronizar tu perfil. Inténtalo de nuevo.',

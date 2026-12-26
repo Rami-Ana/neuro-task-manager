@@ -4,9 +4,18 @@ import { of, throwError } from 'rxjs';
 import { Session } from './session';
 import { Auth } from './auth';
 import { Api } from './api';
+import { UserProfile } from '../models/user-model';
 
 describe('Session', () => {
   let service: Session;
+
+  const mockProfile: UserProfile = {
+    id: 'user-123',
+    displayName: 'Test User',
+    showRecurringInCalendar: true,
+    createdAt: '2026-12-21T10:00:00Z',
+    updatedAt: '2026-12-21T10:00:00Z',
+  };
 
   const authMock = {
     getAuthenticatedUser: vi.fn(),
@@ -43,11 +52,12 @@ describe('Session', () => {
       uid: 'user-123',
     });
 
-    apiMock.getUserProfile.mockReturnValue(of({ id: 'user-123' }));
+    apiMock.getUserProfile.mockReturnValue(of(mockProfile));
 
     await service.initialize();
 
     expect(service.status()).toBe('synchronized');
+    expect(service.profile()).toEqual(mockProfile);
     expect(service.isSynchronized('user-123')).toBe(true);
     expect(service.isSynchronized('another-user')).toBe(false);
   });
@@ -86,20 +96,24 @@ describe('Session', () => {
       uid: 'user-123',
     });
 
-    apiMock.getUserProfile.mockReturnValue(of({ id: 'another-user' }));
+    apiMock.getUserProfile.mockReturnValue(of({ ...mockProfile, id: 'another-user' }));
 
     await service.initialize();
 
     expect(service.status()).toBe('error');
+    expect(service.profile()).toBeNull();
     expect(service.isSynchronized('another-user')).toBe(false);
   });
 
   it('should clear the synchronized session on logout', () => {
-    service.markAsSynchronized('user-123');
+    service.markAsSynchronized(mockProfile);
+
+    expect(service.profile()).toEqual(mockProfile);
 
     service.clear();
 
     expect(service.status()).toBe('unauthenticated');
+    expect(service.profile()).toBeNull();
     expect(service.isSynchronized('user-123')).toBe(false);
   });
 });

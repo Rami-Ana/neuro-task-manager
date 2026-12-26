@@ -11,6 +11,7 @@ import { LoginPage } from '../login-page/login-page';
 import { Auth } from '../../../../core/services/auth';
 import { Api } from '../../../../core/services/api';
 import { Session } from '../../../../core/services/session';
+import { UserProfile } from '../../../../core/models/user-model';
 
 describe('WelcomePage', () => {
   let component: WelcomePage;
@@ -150,12 +151,15 @@ describe('WelcomePage', () => {
     currentUser.set({ uid: 'user-123' });
     sessionStatus.set('pending');
 
-    apiMock.syncUser.mockReturnValue(
-      of({
-        id: 'user-123',
-        displayName: 'Test User',
-      }),
-    );
+    const mockProfile: UserProfile = {
+      id: 'user-123',
+      displayName: 'Test User',
+      showRecurringInCalendar: true,
+      createdAt: '2026-12-21T10:00:00Z',
+      updatedAt: '2026-12-21T10:00:00Z',
+    };
+
+    apiMock.syncUser.mockReturnValue(of(mockProfile));
 
     const router = TestBed.inject(Router);
 
@@ -169,7 +173,7 @@ describe('WelcomePage', () => {
 
     expect(apiMock.syncUser).toHaveBeenCalledExactlyOnceWith('Test User');
 
-    expect(sessionMock.markAsSynchronized).toHaveBeenCalledWith('user-123');
+    expect(sessionMock.markAsSynchronized).toHaveBeenCalledWith(mockProfile);
 
     expect(navigate).toHaveBeenCalledWith(['/home']);
     expect(component.needsRecovery()).toBe(false);

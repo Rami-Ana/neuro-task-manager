@@ -126,21 +126,30 @@ neuro-task-manager/
 │   │   │   │       ├── auth.ts
 │   │   │   │       └── auth.spec.ts
 │   │   │   ├── shared/
-│   │   │   │   └── components/
-│   │   │   │       └── close-button/
+│   │   │   │   ├── components/
+│   │   │   │   │   └── close-button/
+│   │   │   │   └── utils/
+│   │   │   │       └── user-initials.ts
 │   │   │   ├── features/
 │   │   │   │   ├── calendar/
 │   │   │   │   ├── challenges/
 │   │   │   │   ├── home/
 │   │   │   │   ├── routines/
 │   │   │   │   ├── tasks/
-│   │   │   │   └── auth/
-│   │   │   │       ├── pages/
-│   │   │   │       │   ├── login-page/
-│   │   │   │       │   ├── welcome-page/
-│   │   │   │       │   └── register-page/
-│   │   │   │       └── styles/
-│   │   │   │           └── _auth.scss
+│   │   │   │   ├── auth/
+│   │   │   │   │   ├── pages/
+│   │   │   │   │   │   ├── login-page/
+│   │   │   │   │   │   ├── welcome-page/
+│   │   │   │   │   │   └── register-page/
+│   │   │   │   │   └── styles/
+│   │   │   │   │       └── _auth.scss
+│   │   │   │   └── profile/
+│   │   │   │       └── pages/
+│   │   │   │           └── profile-page/
+│   │   │   │               ├── profile-page.html
+│   │   │   │               ├── profile-page.scss
+│   │   │   │               ├── profile-page.spec.ts
+│   │   │   │               └── profile-page.ts
 │   │   │   ├── app.config.ts
 │   │   │   ├── app.routes.ts
 │   │   │   ├── app.html

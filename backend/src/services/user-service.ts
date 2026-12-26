@@ -7,6 +7,13 @@ export async function getUserProfile(userId: string) {
   });
 }
 
+export async function updateUserProfile(userId: string, displayName: string) {
+  return prisma.user.update({
+    where: { id: userId },
+    data: { displayName },
+  });
+}
+
 export async function syncUser(userId: string, displayName: string) {
   const upsertData = {
     where: { id: userId },
