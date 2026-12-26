@@ -93,6 +93,7 @@ router.patch("/profile", authMiddleware, async (req, res) => {
 router.post("/sync", authMiddleware, async (req, res) => {
   const userId = res.locals.userId;
   const firebaseDisplayName = res.locals.firebaseDisplayName;
+  const firebaseEmail = res.locals.firebaseEmail;
 
   const body: unknown = req.body === undefined ? {} : req.body;
 
@@ -123,7 +124,7 @@ router.post("/sync", authMiddleware, async (req, res) => {
     ? displayName.trim()
     : isValidDisplayName(firebaseDisplayName)
       ? firebaseDisplayName.trim()
-      : "Usuario";
+      : getDisplayNameFromEmail(firebaseEmail);
 
   try {
     const user = await syncUser(userId, initialDisplayName);
@@ -145,6 +146,22 @@ function isValidDisplayName(value: unknown): value is string {
     value.trim().length >= 1 &&
     value.trim().length <= 50
   );
+}
+
+function getDisplayNameFromEmail(email: unknown): string {
+  if (typeof email !== "string") {
+    return "Usuario";
+  }
+
+  const atIndex = email.lastIndexOf("@");
+
+  if (atIndex <= 0) {
+    return "Usuario";
+  }
+
+  const displayName = email.slice(0, atIndex).trim().slice(0, 50);
+
+  return isValidDisplayName(displayName) ? displayName : "Usuario";
 }
 
 export default router;

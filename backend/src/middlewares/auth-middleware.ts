@@ -1,18 +1,17 @@
-import type { Request, Response, NextFunction } from 'express';
-import { firebaseAuth } from '../config/firebase.js';
+import type { Request, Response, NextFunction } from "express";
+import { firebaseAuth } from "../config/firebase.js";
 
 export async function authMiddleware(
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): Promise<void> {
-
   const authorization = req.headers.authorization;
 
-  if (!authorization?.startsWith('Bearer ')) {
+  if (!authorization?.startsWith("Bearer ")) {
     res.status(401).json({
-      code: 'AUTH_REQUIRED',
-      message: 'Authentication required',
+      code: "AUTH_REQUIRED",
+      message: "Authentication required",
     });
     return;
   }
@@ -21,8 +20,8 @@ export async function authMiddleware(
 
   if (!token) {
     res.status(401).json({
-      code: 'AUTH_REQUIRED',
-      message: 'Authentication required',
+      code: "AUTH_REQUIRED",
+      message: "Authentication required",
     });
     return;
   }
@@ -32,43 +31,40 @@ export async function authMiddleware(
 
     res.locals.userId = decodedToken.uid;
     res.locals.firebaseDisplayName = decodedToken.name;
-
+    res.locals.firebaseEmail = decodedToken.email;
   } catch (error) {
-
     const errorCode =
-      typeof error === 'object' &&
-        error !== null &&
-        'code' in error
+      typeof error === "object" && error !== null && "code" in error
         ? error.code
         : undefined;
 
-    if (errorCode === 'auth/id-token-expired') {
+    if (errorCode === "auth/id-token-expired") {
       res.status(401).json({
-        code: 'TOKEN_EXPIRED',
-        message: 'Token expired',
+        code: "TOKEN_EXPIRED",
+        message: "Token expired",
       });
       return;
     }
 
     if (
-      errorCode === 'auth/argument-error' ||
-      errorCode === 'auth/invalid-id-token' ||
-      errorCode === 'auth/id-token-revoked' ||
-      errorCode === 'auth/user-disabled' ||
-      errorCode === 'auth/user-not-found'
+      errorCode === "auth/argument-error" ||
+      errorCode === "auth/invalid-id-token" ||
+      errorCode === "auth/id-token-revoked" ||
+      errorCode === "auth/user-disabled" ||
+      errorCode === "auth/user-not-found"
     ) {
       res.status(401).json({
-        code: 'INVALID_TOKEN',
-        message: 'Invalid authentication token',
+        code: "INVALID_TOKEN",
+        message: "Invalid authentication token",
       });
       return;
     }
 
-    console.error('Authentication verification failed:', errorCode);
+    console.error("Authentication verification failed:", errorCode);
 
     res.status(500).json({
-      code: 'AUTH_INTERNAL_ERROR',
-      message: 'Authentication service error',
+      code: "AUTH_INTERNAL_ERROR",
+      message: "Authentication service error",
     });
     return;
   }

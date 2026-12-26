@@ -320,6 +320,7 @@ describe("Authentication endpoints", () => {
       mocks.verifyIdToken.mockResolvedValue({
         uid: "test-user-001",
         name: "Firebase Name",
+        email: "ana.ramirez@example.com",
       });
 
       mocks.upsert.mockResolvedValue(mockUser);
@@ -361,6 +362,35 @@ describe("Authentication endpoints", () => {
           },
         }),
       );
+    });
+
+    it("should use the email prefix when no display name is available", async () => {
+      mocks.verifyIdToken.mockResolvedValue({
+        uid: "test-user-001",
+        email: "ana.ramirez@example.com",
+      });
+
+      mocks.upsert.mockResolvedValue({
+        ...mockUser,
+        displayName: "ana.ramirez",
+      });
+
+      const response = await request(app)
+        .post("/api/auth/sync")
+        .set("Authorization", "Bearer valid-test-token")
+        .send({});
+
+      expect(response.status).toBe(200);
+      expect(response.body.displayName).toBe("ana.ramirez");
+
+      expect(mocks.upsert).toHaveBeenCalledWith({
+        where: { id: "test-user-001" },
+        create: {
+          id: "test-user-001",
+          displayName: "ana.ramirez",
+        },
+        update: {},
+      });
     });
 
     it("should use a default name when Firebase has no valid name", async () => {

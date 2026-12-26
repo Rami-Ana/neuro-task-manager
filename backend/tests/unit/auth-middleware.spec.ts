@@ -1,19 +1,19 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Request, Response } from 'express';
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Request, Response } from "express";
 
-import { authMiddleware } from '../../src/middlewares/auth-middleware.js';
+import { authMiddleware } from "../../src/middlewares/auth-middleware.js";
 
 const mocks = vi.hoisted(() => ({
   verifyIdToken: vi.fn(),
 }));
 
-vi.mock('../../src/config/firebase.js', () => ({
+vi.mock("../../src/config/firebase.js", () => ({
   firebaseAuth: {
     verifyIdToken: mocks.verifyIdToken,
   },
 }));
 
-describe('authMiddleware', () => {
+describe("authMiddleware", () => {
   beforeEach(() => {
     mocks.verifyIdToken.mockReset();
   });
@@ -34,83 +34,70 @@ describe('authMiddleware', () => {
     return { req, res, next };
   }
 
-  it('should reject an empty Bearer token', async () => {
-    const { req, res, next } = createContext('Bearer ');
+  it("should reject an empty Bearer token", async () => {
+    const { req, res, next } = createContext("Bearer ");
 
-    await authMiddleware(
-      req,
-      res as unknown as Response,
-      next
-    );
+    await authMiddleware(req, res as unknown as Response, next);
 
     expect(res.status).toHaveBeenCalledWith(401);
 
     expect(res.json).toHaveBeenCalledWith({
-      code: 'AUTH_REQUIRED',
-      message: 'Authentication required',
+      code: "AUTH_REQUIRED",
+      message: "Authentication required",
     });
 
     expect(mocks.verifyIdToken).not.toHaveBeenCalled();
     expect(next).not.toHaveBeenCalled();
   });
 
-  it('should continue with the verified user UID and Firebase display name', async () => {
-    const { req, res, next } = createContext('Bearer valid-token');
+  it("should continue with the verified user UID, Firebase display name and email", async () => {
+    const { req, res, next } = createContext("Bearer valid-token");
 
     mocks.verifyIdToken.mockResolvedValue({
-      uid: 'test-user-001',
-      name: 'Test User',
+      uid: "test-user-001",
+      name: "Test User",
+      email: "test@example.com",
     });
 
-    await authMiddleware(
-      req,
-      res as unknown as Response,
-      next
-    );
+    await authMiddleware(req, res as unknown as Response, next);
 
     expect(res.locals).toStrictEqual({
-      userId: 'test-user-001',
-      firebaseDisplayName: 'Test User',
+      userId: "test-user-001",
+      firebaseDisplayName: "Test User",
+      firebaseEmail: "test@example.com",
     });
 
     expect(next).toHaveBeenCalledOnce();
     expect(res.status).not.toHaveBeenCalled();
   });
 
-  it('should continue when the Firebase display name is missing', async () => {
-    const { req, res, next } = createContext('Bearer valid-token');
+  it("should continue when the Firebase display name is missing", async () => {
+    const { req, res, next } = createContext("Bearer valid-token");
 
     mocks.verifyIdToken.mockResolvedValue({
-      uid: 'test-user-001',
+      uid: "test-user-001",
     });
 
-    await authMiddleware(
-      req,
-      res as unknown as Response,
-      next
-    );
+    await authMiddleware(req, res as unknown as Response, next);
 
     expect(res.locals).toStrictEqual({
-      userId: 'test-user-001',
+      userId: "test-user-001",
       firebaseDisplayName: undefined,
+      firebaseEmail: undefined,
     });
 
     expect(next).toHaveBeenCalledOnce();
     expect(res.status).not.toHaveBeenCalled();
   });
 
-  it('should stop execution when the token is invalid', async () => {
-    const { req, res, next } = createContext('Bearer invalid-token');
+  it("should stop execution when the token is invalid", async () => {
+    const { req, res, next } = createContext("Bearer invalid-token");
 
     mocks.verifyIdToken.mockRejectedValue({
-      code: 'auth/invalid-id-token',
+      code: "auth/invalid-id-token",
     });
 
-    await authMiddleware(
-      req,
-      res as unknown as Response,
-      next
-    );
+    await authMiddleware(req, res as unknown as Response, next);
 
     expect(res.status).toHaveBeenCalledWith(401);
     expect(next).not.toHaveBeenCalled();
