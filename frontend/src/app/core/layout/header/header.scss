@@ -37,6 +37,13 @@
 
   font-size: 1.75rem;
   font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--primary-hover);
+    color: var(--primary-dark);
+  }
 }
 
 .header__content {
@@ -60,5 +67,4 @@
   &::first-letter {
     text-transform: uppercase;
   }
-
 }

@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Auth } from './auth';
 import { Api } from './api';
 import { firstValueFrom, timeout } from 'rxjs';
+import { UserProfile } from '../models/user-model';
 
 type SessionStatus = 'initializing' | 'unauthenticated' | 'pending' | 'synchronized' | 'error';
 
@@ -12,13 +13,14 @@ export class Session {
   private readonly api = inject(Api);
 
   private readonly currentStatus = signal<SessionStatus>('initializing');
-  private readonly synchronizedUserId = signal<string | null>(null);
+  private readonly currentProfile = signal<UserProfile | null>(null);
 
   readonly status = this.currentStatus.asReadonly();
+  readonly profile = this.currentProfile.asReadonly();
 
   async initialize(): Promise<void> {
     this.currentStatus.set('initializing');
-    this.synchronizedUserId.set(null);
+    this.currentProfile.set(null);
 
     try {
       const user = await this.auth.getAuthenticatedUser();
@@ -35,7 +37,7 @@ export class Session {
         return;
       }
 
-      this.markAsSynchronized(profile.id);
+      this.markAsSynchronized(profile);
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === 404) {
         this.currentStatus.set('pending');
@@ -45,17 +47,17 @@ export class Session {
     }
   }
 
-  markAsSynchronized(userId: string): void {
-    this.synchronizedUserId.set(userId);
+  markAsSynchronized(profile: UserProfile): void {
+    this.currentProfile.set(profile);
     this.currentStatus.set('synchronized');
   }
 
   clear(): void {
-    this.synchronizedUserId.set(null);
+    this.currentProfile.set(null);
     this.currentStatus.set('unauthenticated');
   }
 
   isSynchronized(userId: string): boolean {
-    return this.currentStatus() === 'synchronized' && this.synchronizedUserId() === userId;
+    return this.currentStatus() === 'synchronized' && this.currentProfile()?.id === userId;
   }
 }

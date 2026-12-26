@@ -128,7 +128,7 @@ export class LoginPage {
     try {
       const profile = await firstValueFrom(this.api.syncUser());
 
-      this.session.markAsSynchronized(profile.id);
+      this.session.markAsSynchronized(profile);
     } catch {
       this.errorMessage.set('No hemos podido sincronizar tu perfil. Inténtalo de nuevo.');
       return;
