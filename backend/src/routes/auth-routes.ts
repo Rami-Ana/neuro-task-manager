@@ -1,6 +1,11 @@
 import { Router } from "express";
+import { Prisma } from "../generated/prisma/client.js";
 import { authMiddleware } from "../middlewares/auth-middleware.js";
-import { getUserProfile, syncUser } from "../services/user-service.js";
+import {
+  getUserProfile,
+  syncUser,
+  updateUserProfile,
+} from "../services/user-service.js";
 
 const router = Router();
 
@@ -30,6 +35,57 @@ router.get("/profile", authMiddleware, async (_req, res) => {
     return res.status(500).json({
       code: "USER_PROFILE_FAILED",
       message: "Unable to retrieve user profile",
+    });
+  }
+});
+
+router.patch("/profile", authMiddleware, async (req, res) => {
+  const userId = res.locals.userId;
+  const body: unknown = req.body;
+
+  if (
+    typeof body !== "object" ||
+    body === null ||
+    Array.isArray(body) ||
+    Object.keys(body).some((key) => key !== "displayName")
+  ) {
+    return res.status(400).json({
+      code: "INVALID_INPUT",
+      message: "Invalid request body",
+    });
+  }
+
+  const { displayName } = body as {
+    displayName?: unknown;
+  };
+
+  if (!isValidDisplayName(displayName)) {
+    return res.status(400).json({
+      code: "INVALID_INPUT",
+      message: "Display name must contain between 1 and 50 characters",
+    });
+  }
+
+  try {
+    const user = await updateUserProfile(userId, displayName.trim());
+
+    return res.status(200).json(user);
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      return res.status(404).json({
+        code: "USER_NOT_FOUND",
+        message: "User profile not found",
+      });
+    }
+
+    console.error("User profile update failed:", error);
+
+    return res.status(500).json({
+      code: "USER_PROFILE_UPDATE_FAILED",
+      message: "Unable to update user profile",
     });
   }
 });
