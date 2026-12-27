@@ -136,6 +136,11 @@ neuro-task-manager/
 │   │   │   │   ├── home/
 │   │   │   │   ├── routines/
 │   │   │   │   ├── tasks/
+│   │   │   │   │   ├── models/
+│   │   │   │   │   │   ├── checklist-item-model.ts
+│   │   │   │   │   │   ├── task-dto.ts
+│   │   │   │   │   │   └── task-model.ts
+│   │   │   │   │   └── pages/
 │   │   │   │   ├── auth/
 │   │   │   │   │   ├── pages/
 │   │   │   │   │   │   ├── login-page/
