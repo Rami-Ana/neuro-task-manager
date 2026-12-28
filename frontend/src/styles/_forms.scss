@@ -10,7 +10,9 @@
     font-weight: 600;
   }
 
-  input {
+  input,
+  textarea,
+  select {
     width: 100%;
     min-height: 2.75rem;
     padding: var(--spacing-s) var(--spacing-m);
@@ -36,6 +38,11 @@
       cursor: not-allowed;
     }
   }
+
+  textarea {
+    min-height: 5rem;
+    resize: vertical;
+  }
 }
 
 /* Form feedback */
@@ -50,4 +57,109 @@
   padding: var(--spacing-m);
   background: var(--error-bg);
   border-radius: var(--radius-s);
+}
+
+.form-hint {
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+  line-height: 1.5;
+}
+
+.required-mark {
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+
+/* Form layout */
+
+.form-container {
+  padding: var(--spacing-l);
+  background: var(--surface);
+}
+
+.form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-m);
+  margin-bottom: var(--spacing-l);
+
+  h2 {
+    font-size: var(--font-size-xl);
+  }
+}
+
+.form-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-l);
+}
+
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-s);
+
+  h3 {
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+  }
+}
+
+.form-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-s);
+}
+
+/* Form toggle */
+
+.form-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-s);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  cursor: pointer;
+
+  input {
+    appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 1.5rem;
+    border-radius: 2rem;
+    background: var(--text-light);
+    cursor: pointer;
+    transition: background 0.2s ease;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0.1875rem;
+      left: 0.1875rem;
+      width: 1.125rem;
+      height: 1.125rem;
+      border-radius: 50%;
+      background: var(--surface);
+      transition: transform 0.2s ease;
+    }
+
+    &:checked {
+      background: var(--primary);
+
+      &::before {
+        transform: translateX(1.25rem);
+      }
+    }
+  }
+}
+
+/* Form actions */
+
+.form-actions {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--spacing-s);
 }
