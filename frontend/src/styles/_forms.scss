@@ -95,6 +95,44 @@
   gap: var(--spacing-l);
 }
 
+/* Scrollable form layout */
+
+.form-container--scrollable {
+  display: flex;
+  flex-direction: column;
+  max-height: 100dvh;
+
+  .form-header {
+    flex-shrink: 0;
+  }
+
+  .form-content {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .form-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-l);
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .form-actions {
+    flex-shrink: 0;
+  }
+}
+
+.form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-l);
+  border: 0;
+  min-width: 0;
+}
+
 .form-section {
   display: flex;
   flex-direction: column;
