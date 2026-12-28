@@ -55,3 +55,22 @@ export async function createTask(userId: string, data: CreateTaskData) {
     },
   });
 }
+
+export async function getTasks(userId: string) {
+  return prisma.task.findMany({
+    where: {
+      userId,
+      archivedAt: null,
+    },
+    include: {
+      checklistItems: {
+        orderBy: {
+          position: "asc",
+        },
+      },
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+}

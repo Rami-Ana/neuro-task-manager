@@ -1,9 +1,26 @@
 import { Router } from "express";
 import { Prisma } from "../generated/prisma/client.js";
 import { authMiddleware } from "../middlewares/auth-middleware.js";
-import { createTask } from "../services/task-service.js";
+import { createTask, getTasks } from "../services/task-service.js";
 
 const router = Router();
+
+router.get("/", authMiddleware, async (_req, res) => {
+  const userId = res.locals.userId;
+
+  try {
+    const tasks = await getTasks(userId);
+
+    return res.status(200).json(tasks.map(toTaskResponse));
+  } catch (error) {
+    console.error("Task retrieval failed:", error);
+
+    return res.status(500).json({
+      code: "TASK_LIST_FAILED",
+      message: "Unable to retrieve tasks",
+    });
+  }
+});
 
 router.post("/", authMiddleware, async (req, res) => {
   const userId = res.locals.userId;
@@ -29,11 +46,7 @@ router.post("/", authMiddleware, async (req, res) => {
       })),
     });
 
-    return res.status(201).json({
-      ...task,
-      dueDate: task.dueDate?.toISOString().slice(0, 10) ?? null,
-      status: getInitialTaskStatus(task.dueDate),
-    });
+    return res.status(201).json(toTaskResponse(task));
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -174,18 +187,36 @@ function isValidCreateTaskBody(body: unknown): body is CreateTaskBody {
   );
 }
 
-function getInitialTaskStatus(
-  dueDate: Date | null,
-): "ACTIVE" | "TO_RESCHEDULE" {
-  if (!dueDate) {
-    return "ACTIVE";
+function getTaskStatus(task: {
+  dueDate: Date | null;
+  completedAt: Date | null;
+  archivedAt: Date | null;
+}): "ACTIVE" | "COMPLETED" | "ARCHIVED" | "TO_RESCHEDULE" {
+  if (task.archivedAt) {
+    return "ARCHIVED";
   }
 
-  const today = getTodayDate();
+  if (task.completedAt) {
+    return "COMPLETED";
+  }
 
-  const taskDate = dueDate.toISOString().slice(0, 10);
+  if (task.dueDate) {
+    const taskDate = task.dueDate.toISOString().slice(0, 10);
 
-  return taskDate < today ? "TO_RESCHEDULE" : "ACTIVE";
+    if (taskDate < getTodayDate()) {
+      return "TO_RESCHEDULE";
+    }
+  }
+
+  return "ACTIVE";
+}
+
+function toTaskResponse(task: Awaited<ReturnType<typeof createTask>>) {
+  return {
+    ...task,
+    dueDate: task.dueDate?.toISOString().slice(0, 10) ?? null,
+    status: getTaskStatus(task),
+  };
 }
 
 export default router;
