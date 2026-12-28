@@ -1,0 +1,19 @@
+<div class="date-picker">
+  <div class="date-shortcuts" role="group" aria-label="Selección rápida de fecha">
+    <button type="button" class="btn-secondary" [disabled]="disabled()" (click)="selectToday()">
+      Hoy
+    </button>
+
+    <button type="button" class="btn-secondary" [disabled]="disabled()" (click)="selectTomorrow()">
+      Mañana
+    </button>
+  </div>
+
+  <mat-calendar
+    class="app-calendar--compact"
+    [headerComponent]="calendarHeader"
+    [selected]="selectedDate()"
+    [minDate]="calendarMinDate()"
+    (selectedChange)="selectDate($event)"
+  />
+</div>

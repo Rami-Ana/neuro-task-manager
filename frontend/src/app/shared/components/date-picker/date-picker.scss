@@ -1,0 +1,70 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.date-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-s);
+  padding: var(--spacing-m);
+  background: var(--background);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-l);
+
+  @include mat.datepicker-overrides(
+    (
+      calendar-container-background-color: var(--background),
+      calendar-container-text-color: var(--text-dark),
+
+      calendar-text-font: var(--font-body),
+      calendar-text-size: var(--font-size-xs),
+
+      calendar-date-text-color: var(--text-dark),
+      calendar-date-disabled-state-text-color: var(--text-light),
+
+      calendar-date-selected-state-background-color: var(--primary-dark),
+      calendar-date-selected-state-text-color: var(--surface),
+
+      calendar-date-today-outline-color: var(--primary),
+      calendar-date-today-selected-state-outline-color: var(--primary-dark),
+      calendar-date-today-disabled-state-outline-color: var(--text-light),
+
+      calendar-date-hover-state-background-color: var(--primary-light),
+      calendar-date-focus-state-background-color: var(--primary-light),
+
+      calendar-header-text-color: var(--text-muted),
+      calendar-header-text-weight: 600,
+
+      calendar-period-button-text-color: var(--text-dark),
+      calendar-period-button-text-weight: 700,
+      calendar-period-button-icon-color: var(--primary-dark),
+      calendar-navigation-button-icon-color: var(--primary-dark),
+
+      calendar-body-label-text-color: var(--text-muted),
+      calendar-body-label-text-weight: 600,
+
+      calendar-header-divider-color: var(--border-soft),
+    )
+  );
+}
+
+.date-shortcuts {
+  display: flex;
+  gap: var(--spacing-s);
+
+  .btn-secondary {
+    flex: 1;
+    min-height: 2rem;
+    padding: var(--spacing-xs) var(--spacing-s);
+    border-radius: 2rem;
+    font-size: var(--font-size-xs);
+  }
+}
+
+mat-calendar {
+  display: block;
+  width: 100%;
+}

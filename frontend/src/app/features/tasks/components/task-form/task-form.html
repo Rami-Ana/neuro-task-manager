@@ -77,16 +77,16 @@
           @if (hasSchedule()) {
             <div class="schedule-fields">
               <div class="form-field">
-                <label for="task-date">
+                <span id="task-date-label" class="form-label">
                   Fecha
                   <span class="required-mark" aria-hidden="true">*</span>
-                </label>
+                </span>
 
-                <input
-                  id="task-date"
-                  type="date"
+                <app-date-picker
                   formControlName="dueDate"
-                  [min]="minDate"
+                  [minDate]="minDate"
+                  role="group"
+                  aria-labelledby="task-date-label"
                   [attr.aria-invalid]="
                     taskForm.controls.dueDate.touched && taskForm.controls.dueDate.invalid
                   "

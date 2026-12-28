@@ -14,21 +14,14 @@ import { Api } from '../../../../core/services/api';
 
 import { TaskType } from '../../models/task-model';
 import { CreateTaskDto } from '../../models/task-dto';
+import { getTodayDate } from '../../../../shared/utils/date-utils';
+import { DatePicker } from '../../../../shared/components/date-picker/date-picker';
 
 const atLeastOneChecklistItem: ValidatorFn = (control) => {
   const items = control.value as string[];
 
   return items.some((item) => item.trim().length > 0) ? null : { noValidItems: true };
 };
-
-function getTodayDate(): string {
-  return new Intl.DateTimeFormat('sv-SE', {
-    timeZone: 'Europe/Madrid',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date());
-}
 
 const noPastDate: ValidatorFn = (control) => {
   const date = control.value;
@@ -41,7 +34,7 @@ const noPastDate: ValidatorFn = (control) => {
 };
 
 @Component({
-  imports: [CloseButton, ReactiveFormsModule, SwitchButton],
+  imports: [CloseButton, ReactiveFormsModule, SwitchButton, DatePicker],
   selector: 'app-task-form',
   templateUrl: './task-form.html',
   styleUrl: './task-form.scss',
