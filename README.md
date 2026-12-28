@@ -128,10 +128,12 @@ neuro-task-manager/
 │   │   │   ├── shared/
 │   │   │   │   ├── components/
 │   │   │   │   │   ├── date-picker/
+│   │   │   │   │   ├── calendar-header/
 │   │   │   │   │   ├── time-picker/
 │   │   │   │   │   ├── switch-button/
 │   │   │   │   │   └── close-button/
 │   │   │   │   └── utils/
+│   │   │   │   │   ├── date-utils.ts
 │   │   │   │       └── user-initials.ts
 │   │   │   ├── features/
 │   │   │   │   ├── calendar/
@@ -153,6 +155,8 @@ neuro-task-manager/
 │   │   │   │   │   │   ├── welcome-page/
 │   │   │   │   │   │   └── register-page/
 │   │   │   │   │   └── styles/
+│   │   │   │   │   │   ├── _calendar.scss
+│   │   │   │   │   │   ├── date-picker.scss
 │   │   │   │   │       └── _auth.scss
 │   │   │   │   └── profile/
 │   │   │   │       └── pages/
