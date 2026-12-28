@@ -16,6 +16,7 @@ import { TaskType } from '../../models/task-model';
 import { CreateTaskDto } from '../../models/task-dto';
 import { getTodayDate } from '../../../../shared/utils/date-utils';
 import { DatePicker } from '../../../../shared/components/date-picker/date-picker';
+import { TimePicker } from '../../../../shared/components/time-picker/time-picker';
 
 const atLeastOneChecklistItem: ValidatorFn = (control) => {
   const items = control.value as string[];
@@ -34,7 +35,7 @@ const noPastDate: ValidatorFn = (control) => {
 };
 
 @Component({
-  imports: [CloseButton, ReactiveFormsModule, SwitchButton, DatePicker],
+  imports: [CloseButton, ReactiveFormsModule, SwitchButton, DatePicker, TimePicker],
   selector: 'app-task-form',
   templateUrl: './task-form.html',
   styleUrl: './task-form.scss',

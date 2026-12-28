@@ -109,8 +109,13 @@
               </div>
 
               <div class="form-field">
-                <label for="task-time">Hora (opcional)</label>
-                <input id="task-time" type="time" formControlName="dueTime" />
+                <span id="task-time-label" class="form-label"> Hora (opcional) </span>
+
+                <app-time-picker
+                  formControlName="dueTime"
+                  role="group"
+                  aria-labelledby="task-time-label"
+                />
               </div>
             </div>
           }
