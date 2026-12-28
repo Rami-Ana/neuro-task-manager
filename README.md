@@ -127,8 +127,14 @@ neuro-task-manager/
 │   │   │   │       └── auth.spec.ts
 │   │   │   ├── shared/
 │   │   │   │   ├── components/
+│   │   │   │   │   ├── time-picker/
+│   │   │   │   │   ├── date-picker/
+│   │   │   │   │   ├── calendar-header/
+│   │   │   │   │   ├── time-picker/
+│   │   │   │   │   ├── switch-button/
 │   │   │   │   │   └── close-button/
 │   │   │   │   └── utils/
+│   │   │   │   │   ├── date-utils.ts
 │   │   │   │       └── user-initials.ts
 │   │   │   ├── features/
 │   │   │   │   ├── calendar/
@@ -136,17 +142,22 @@ neuro-task-manager/
 │   │   │   │   ├── home/
 │   │   │   │   ├── routines/
 │   │   │   │   ├── tasks/
+│   │   │   │   │   ├── components/
+│   │   │   │   │   │   └── task-form/
 │   │   │   │   │   ├── models/
 │   │   │   │   │   │   ├── checklist-item-model.ts
 │   │   │   │   │   │   ├── task-dto.ts
 │   │   │   │   │   │   └── task-model.ts
 │   │   │   │   │   └── pages/
+│   │   │   │   │       └── task-list-page/
 │   │   │   │   ├── auth/
 │   │   │   │   │   ├── pages/
 │   │   │   │   │   │   ├── login-page/
 │   │   │   │   │   │   ├── welcome-page/
 │   │   │   │   │   │   └── register-page/
 │   │   │   │   │   └── styles/
+│   │   │   │   │   │   ├── _calendar.scss
+│   │   │   │   │   │   ├── date-picker.scss
 │   │   │   │   │       └── _auth.scss
 │   │   │   │   └── profile/
 │   │   │   │       └── pages/
@@ -188,9 +199,11 @@ neuro-task-manager/
 │   │   ├── middlewares/
 │   │   │   └── auth-middleware.ts
 │   │   ├── routes/
+│   │   │   ├── task-routes.ts
 │   │   │   ├── auth-routes.ts
 │   │   │   └── health-routes.ts
 │   │   ├── services/
+│   │   │   ├── task-service.ts
 │   │   │   └── user-service.ts
 │   │   ├── app.ts
 │   │   └── server.ts

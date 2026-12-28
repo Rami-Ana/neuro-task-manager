@@ -2,6 +2,8 @@ import { inject, Service } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { UserProfile } from '../models/user-model';
+import { CreateTaskDto } from '../../features/tasks/models/task-dto';
+import { Task } from '../../features/tasks/models/task-model';
 
 @Service()
 export class Api {
@@ -21,6 +23,10 @@ export class Api {
 
   updateUserProfile(displayName: string) {
     return this.http.patch<UserProfile>(`${environment.apiUrl}/auth/profile`, { displayName });
+  }
+
+  createTask(data: CreateTaskDto) {
+    return this.http.post<Task>(`${environment.apiUrl}/tasks`, data);
   }
 
   syncUser(displayName?: string) {

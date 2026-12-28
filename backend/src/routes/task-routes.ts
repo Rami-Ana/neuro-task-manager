@@ -1,0 +1,222 @@
+import { Router } from "express";
+import { Prisma } from "../generated/prisma/client.js";
+import { authMiddleware } from "../middlewares/auth-middleware.js";
+import { createTask, getTasks } from "../services/task-service.js";
+
+const router = Router();
+
+router.get("/", authMiddleware, async (_req, res) => {
+  const userId = res.locals.userId;
+
+  try {
+    const tasks = await getTasks(userId);
+
+    return res.status(200).json(tasks.map(toTaskResponse));
+  } catch (error) {
+    console.error("Task retrieval failed:", error);
+
+    return res.status(500).json({
+      code: "TASK_LIST_FAILED",
+      message: "Unable to retrieve tasks",
+    });
+  }
+});
+
+router.post("/", authMiddleware, async (req, res) => {
+  const userId = res.locals.userId;
+  const body: unknown = req.body;
+
+  if (!isValidCreateTaskBody(body)) {
+    return res.status(400).json({
+      code: "INVALID_INPUT",
+      message: "Invalid task data",
+    });
+  }
+
+  try {
+    const task = await createTask(userId, {
+      title: body.title.trim(),
+      type: body.type,
+      notes: body.notes?.trim() || null,
+      tagId: body.tagId ?? null,
+      dueDate: body.dueDate ?? null,
+      dueTime: body.dueTime ?? null,
+      checklistItems: (body.checklistItems ?? []).map((item) => ({
+        title: item.title.trim(),
+      })),
+    });
+
+    return res.status(201).json(toTaskResponse(task));
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      return res.status(404).json({
+        code: "RELATED_RESOURCE_NOT_FOUND",
+        message: "Related user or tag not found",
+      });
+    }
+
+    console.error("Task creation failed:", error);
+
+    return res.status(500).json({
+      code: "TASK_CREATION_FAILED",
+      message: "Unable to create task",
+    });
+  }
+});
+
+interface CreateTaskBody {
+  title: string;
+  type: "SIMPLE" | "CHECKLIST";
+  notes?: string | null;
+  tagId?: string | null;
+  dueDate?: string | null;
+  dueTime?: string | null;
+  checklistItems?: { title: string }[];
+}
+
+function isValidTitle(value: unknown): value is string {
+  return (
+    typeof value === "string" && value.trim().length >= 1 && value.length <= 50
+  );
+}
+
+function getTodayDate(): string {
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Europe/Madrid",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
+function isValidDate(value: unknown): value is string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const date = new Date(`${value}T00:00:00.000Z`);
+
+  return (
+    !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
+  );
+}
+
+function isValidTime(value: unknown): value is string {
+  return typeof value === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
+function isValidChecklistItem(value: unknown): value is { title: string } {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.keys(value).every((key) => key === "title") &&
+    "title" in value &&
+    isValidTitle(value.title)
+  );
+}
+
+function isValidCreateTaskBody(body: unknown): body is CreateTaskBody {
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return false;
+  }
+
+  const allowedFields = [
+    "title",
+    "type",
+    "notes",
+    "tagId",
+    "dueDate",
+    "dueTime",
+    "checklistItems",
+  ];
+
+  if (Object.keys(body).some((key) => !allowedFields.includes(key))) {
+    return false;
+  }
+
+  const data = body as Record<string, unknown>;
+
+  if (!isValidTitle(data.title)) {
+    return false;
+  }
+
+  if (data.type !== "SIMPLE" && data.type !== "CHECKLIST") {
+    return false;
+  }
+
+  if (
+    data.notes != null &&
+    (typeof data.notes !== "string" || data.notes.length > 1000)
+  ) {
+    return false;
+  }
+
+  if (
+    data.tagId != null &&
+    (typeof data.tagId !== "string" || !data.tagId.trim())
+  ) {
+    return false;
+  }
+
+  if (
+    data.dueDate != null &&
+    (!isValidDate(data.dueDate) || data.dueDate < getTodayDate())
+  ) {
+    return false;
+  }
+
+  if (data.dueTime != null && (!isValidTime(data.dueTime) || !data.dueDate)) {
+    return false;
+  }
+
+  if (data.type === "CHECKLIST") {
+    return (
+      Array.isArray(data.checklistItems) &&
+      data.checklistItems.length > 0 &&
+      data.checklistItems.every(isValidChecklistItem)
+    );
+  }
+
+  return (
+    data.checklistItems === undefined ||
+    (Array.isArray(data.checklistItems) && data.checklistItems.length === 0)
+  );
+}
+
+function getTaskStatus(task: {
+  dueDate: Date | null;
+  completedAt: Date | null;
+  archivedAt: Date | null;
+}): "ACTIVE" | "COMPLETED" | "ARCHIVED" | "TO_RESCHEDULE" {
+  if (task.archivedAt) {
+    return "ARCHIVED";
+  }
+
+  if (task.completedAt) {
+    return "COMPLETED";
+  }
+
+  if (task.dueDate) {
+    const taskDate = task.dueDate.toISOString().slice(0, 10);
+
+    if (taskDate < getTodayDate()) {
+      return "TO_RESCHEDULE";
+    }
+  }
+
+  return "ACTIVE";
+}
+
+function toTaskResponse(task: Awaited<ReturnType<typeof createTask>>) {
+  return {
+    ...task,
+    dueDate: task.dueDate?.toISOString().slice(0, 10) ?? null,
+    status: getTaskStatus(task),
+  };
+}
+
+export default router;
