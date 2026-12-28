@@ -346,4 +346,177 @@ describe('TaskForm', () => {
       expect(apiMock.createTask).not.toHaveBeenCalled();
     });
   });
+  describe('Form interaction', () => {
+    it('should display the title error and enable saving when corrected', () => {
+      fixture.detectChanges();
+
+      const element: HTMLElement = fixture.nativeElement;
+
+      const titleInput = element.querySelector<HTMLInputElement>('#task-title')!;
+
+      const submitButton = element.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
+      expect(submitButton.disabled).toBe(true);
+      expect(element.querySelector('#task-title-error')).toBeNull();
+
+      titleInput.dispatchEvent(new Event('blur'));
+      fixture.detectChanges();
+
+      expect(element.querySelector('#task-title-error')?.textContent).toContain(
+        'Introduce un título válido.',
+      );
+
+      expect(titleInput.getAttribute('aria-invalid')).toBe('true');
+
+      expect(titleInput.getAttribute('aria-describedby')).toBe('task-title-error');
+
+      titleInput.value = 'Test task';
+      titleInput.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+
+      expect(element.querySelector('#task-title-error')).toBeNull();
+      expect(titleInput.getAttribute('aria-invalid')).toBe('false');
+      expect(submitButton.disabled).toBe(false);
+    });
+
+    it('should display the title hint when reaching the character limit', () => {
+      fixture.detectChanges();
+
+      const element: HTMLElement = fixture.nativeElement;
+
+      const titleInput = element.querySelector<HTMLInputElement>('#task-title')!;
+
+      titleInput.value = 'a'.repeat(50);
+      titleInput.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+
+      expect(element.querySelector('#task-title-hint')?.textContent).toContain(
+        'Límite de 50 caracteres alcanzado.',
+      );
+
+      expect(titleInput.getAttribute('aria-describedby')).toBe('task-title-hint');
+
+      expect(component.taskForm.valid).toBe(true);
+
+      titleInput.value = 'Short title';
+      titleInput.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+
+      expect(element.querySelector('#task-title-hint')).toBeNull();
+    });
+
+    it('should integrate the date and time pickers with reactive forms', async () => {
+      component.taskForm.controls.title.setValue('Scheduled task');
+
+      fixture.detectChanges();
+
+      const element: HTMLElement = fixture.nativeElement;
+
+      const scheduleSwitch = element.querySelector<HTMLButtonElement>('[role="switch"]')!;
+
+      const submitButton = element.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
+      expect(submitButton.disabled).toBe(false);
+
+      scheduleSwitch.click();
+      fixture.detectChanges();
+
+      await fixture.whenStable();
+
+      expect(component.hasSchedule()).toBe(true);
+      expect(submitButton.disabled).toBe(true);
+
+      const todayButton = element.querySelector<HTMLButtonElement>('.date-shortcuts button')!;
+
+      todayButton.click();
+      fixture.detectChanges();
+
+      expect(component.taskForm.controls.dueDate.value).toBe(component.minDate);
+
+      expect(component.taskForm.controls.dueDate.touched).toBe(true);
+      expect(submitButton.disabled).toBe(false);
+
+      const wheels = element.querySelectorAll<HTMLDivElement>('.time-wheel');
+
+      wheels.forEach((wheel) => {
+        wheel.scrollTo = vi.fn();
+      });
+
+      const hourButton = element.querySelector<HTMLButtonElement>('[aria-label="17 horas"]')!;
+
+      const minuteButton = element.querySelector<HTMLButtonElement>('[aria-label="35 minutos"]')!;
+
+      hourButton.click();
+      minuteButton.click();
+      fixture.detectChanges();
+
+      expect(component.taskForm.controls.dueTime.value).toBe('17:35');
+      expect(component.taskForm.controls.dueTime.touched).toBe(true);
+
+      expect(element.querySelector('.time-value')?.textContent).toContain('17:35');
+
+      const clearButton = element.querySelector<HTMLButtonElement>('.clear-time')!;
+
+      clearButton.click();
+      fixture.detectChanges();
+
+      expect(component.taskForm.controls.dueTime.value).toBe('');
+      expect(element.querySelector('.time-value')?.textContent).toContain('Sin hora');
+
+      expect(submitButton.disabled).toBe(false);
+
+      scheduleSwitch.click();
+      fixture.detectChanges();
+
+      expect(component.hasSchedule()).toBe(false);
+      expect(component.taskForm.controls.dueDate.value).toBe('');
+      expect(component.taskForm.controls.dueTime.value).toBe('');
+      expect(element.querySelector('app-date-picker')).toBeNull();
+      expect(element.querySelector('app-time-picker')).toBeNull();
+      expect(submitButton.disabled).toBe(false);
+    });
+
+    it('should disable form actions and display feedback while saving', async () => {
+      component.taskForm.controls.title.setValue('Test task');
+
+      const response = new Subject<Task>();
+
+      apiMock.createTask.mockReturnValue(response);
+
+      fixture.detectChanges();
+
+      const element: HTMLElement = fixture.nativeElement;
+
+      const submitButton = element.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
+      const cancelButton = element.querySelector<HTMLButtonElement>(
+        '.form-actions .btn-secondary',
+      )!;
+
+      submitButton.click();
+      fixture.detectChanges();
+
+      expect(submitButton.disabled).toBe(true);
+      expect(cancelButton.disabled).toBe(true);
+      expect(submitButton.textContent).toContain('Guardando...');
+
+      expect(element.querySelector('fieldset')?.disabled).toBe(true);
+      expect(element.querySelector('form')?.getAttribute('aria-busy')).toBe('true');
+
+      response.error({ status: 500 });
+
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(element.querySelector('[role="alert"]')?.textContent).toContain(
+        'No hemos podido guardar la tarea.',
+      );
+
+      expect(submitButton.disabled).toBe(false);
+      expect(cancelButton.disabled).toBe(false);
+      expect(submitButton.textContent).toContain('Guardar tarea');
+
+      expect(element.querySelector('form')?.getAttribute('aria-busy')).toBe('false');
+    });
+  });
 });
