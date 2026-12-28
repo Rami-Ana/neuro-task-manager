@@ -6,6 +6,9 @@ import { firstValueFrom } from 'rxjs';
 import { Api } from './api';
 import { environment } from '../../../environments/environment';
 
+import { Task } from '../../features/tasks/models/task-model';
+import { CreateTaskDto } from '../../features/tasks/models/task-dto';
+
 describe('Api', () => {
   let service: Api;
   let httpTesting: HttpTestingController;
@@ -149,5 +152,48 @@ describe('Api', () => {
     );
 
     await assertion;
+  });
+
+  it('should create a task using the provided DTO', async () => {
+    const data: CreateTaskDto = {
+      title: 'Test task',
+      type: 'SIMPLE',
+      notes: null,
+      tagId: null,
+      dueDate: null,
+      dueTime: null,
+      checklistItems: [],
+    };
+
+    const mockResponse: Task = {
+      id: 'test-task-001',
+      userId: 'test-user-001',
+      title: 'Test task',
+      type: 'SIMPLE',
+      notes: null,
+      tagId: null,
+      dueDate: null,
+      dueTime: null,
+      completedAt: null,
+      archivedAt: null,
+      createdAt: '2026-12-28T10:00:00.000Z',
+      updatedAt: '2026-12-28T10:00:00.000Z',
+      status: 'ACTIVE',
+      checklistItems: [],
+    };
+
+    const result = firstValueFrom(service.createTask(data));
+
+    const req = httpTesting.expectOne(`${environment.apiUrl}/tasks`);
+
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(data);
+
+    req.flush(mockResponse, {
+      status: 201,
+      statusText: 'Created',
+    });
+
+    expect(await result).toEqual(mockResponse);
   });
 });
