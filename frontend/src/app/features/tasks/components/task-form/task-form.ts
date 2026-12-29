@@ -5,14 +5,14 @@ import {
   Validators,
   ValidatorFn,
 } from '@angular/forms';
-import { MatBottomSheetRef } from '@angular/material/bottom-sheet';
+import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { firstValueFrom } from 'rxjs';
 
 import { CloseButton } from '../../../../shared/components/close-button/close-button';
 import { SwitchButton } from '../../../../shared/components/switch-button/switch-button';
 import { Api } from '../../../../core/services/api';
 
-import { TaskType } from '../../models/task-model';
+import { Task, TaskType } from '../../models/task-model';
 import { CreateTaskDto } from '../../models/task-dto';
 import { getTodayDate } from '../../../../shared/utils/date-utils';
 import { DatePicker } from '../../../../shared/components/date-picker/date-picker';
@@ -24,15 +24,17 @@ const atLeastOneChecklistItem: ValidatorFn = (control) => {
   return items.some((item) => item.trim().length > 0) ? null : { noValidItems: true };
 };
 
-const noPastDate: ValidatorFn = (control) => {
-  const date = control.value;
+function noPastDate(originalDate: string | null = null): ValidatorFn {
+  return (control) => {
+    const date = control.value;
 
-  if (!date) {
-    return null;
-  }
+    if (!date || date === originalDate) {
+      return null;
+    }
 
-  return date < getTodayDate() ? { pastDate: true } : null;
-};
+    return date < getTodayDate() ? { pastDate: true } : null;
+  };
+}
 
 @Component({
   imports: [CloseButton, ReactiveFormsModule, SwitchButton, DatePicker, TimePicker],
@@ -44,6 +46,11 @@ export class TaskForm {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly bottomSheetRef = inject(MatBottomSheetRef);
   private readonly api = inject(Api);
+
+  private readonly taskToEdit =
+    inject<Task | null>(MAT_BOTTOM_SHEET_DATA, { optional: true }) ?? null;
+
+  readonly isEditMode = this.taskToEdit !== null;
 
   readonly hasSchedule = signal(false);
   readonly isLoading = signal(false);
@@ -63,11 +70,31 @@ export class TaskForm {
     ],
     notes: ['', Validators.maxLength(1000)],
     type: this.fb.control<TaskType>('SIMPLE'),
-    dueDate: [{ value: '', disabled: true }, [Validators.required, noPastDate]],
+    dueDate: [
+      { value: '', disabled: true },
+      [Validators.required, noPastDate(this.taskToEdit?.dueDate)],
+    ],
     dueTime: [{ value: '', disabled: true }],
     tagId: [''],
     checklistItems: this.fb.array([this.createChecklistItem()], atLeastOneChecklistItem),
   });
+
+  constructor() {
+    this.checklistItems.disable();
+
+    if (this.taskToEdit) {
+      this.toggleSchedule(this.taskToEdit.dueDate !== null);
+
+      this.taskForm.patchValue({
+        title: this.taskToEdit.title,
+        notes: this.taskToEdit.notes ?? '',
+        type: this.taskToEdit.type,
+        tagId: this.taskToEdit.tagId ?? '',
+        dueDate: this.taskToEdit.dueDate ?? '',
+        dueTime: this.taskToEdit.dueTime ?? '',
+      });
+    }
+  }
 
   async onSubmit(): Promise<void> {
     if (this.isLoading()) {
@@ -83,29 +110,39 @@ export class TaskForm {
 
     const values = this.taskForm.getRawValue();
 
-    const data: CreateTaskDto = {
+    const commonData = {
       title: values.title.trim(),
-      type: values.type,
       notes: values.notes.trim() || null,
-      tagId: values.tagId || null,
       dueDate: this.hasSchedule() ? values.dueDate : null,
       dueTime: this.hasSchedule() ? values.dueTime || null : null,
-      checklistItems:
-        values.type === 'CHECKLIST'
-          ? values.checklistItems
-              .map((title) => title.trim())
-              .filter((title) => title.length > 0)
-              .map((title) => ({ title }))
-          : [],
     };
 
     this.isLoading.set(true);
     this.bottomSheetRef.disableClose = true;
 
     try {
-      const task = await firstValueFrom(this.api.createTask(data));
+      if (this.taskToEdit) {
+        const task = await firstValueFrom(this.api.updateTask(this.taskToEdit.id, commonData));
 
-      this.bottomSheetRef.dismiss(task);
+        this.bottomSheetRef.dismiss(task);
+      } else {
+        const data: CreateTaskDto = {
+          ...commonData,
+          type: values.type,
+          tagId: values.tagId || null,
+          checklistItems:
+            values.type === 'CHECKLIST'
+              ? values.checklistItems
+                  .map((title) => title.trim())
+                  .filter((title) => title.length > 0)
+                  .map((title) => ({ title }))
+              : [],
+        };
+
+        const task = await firstValueFrom(this.api.createTask(data));
+
+        this.bottomSheetRef.dismiss(task);
+      }
     } catch {
       this.errorMessage.set('No hemos podido guardar la tarea. Inténtalo de nuevo.');
     } finally {
@@ -149,10 +186,6 @@ export class TaskForm {
     if (this.checklistItems.length > 1) {
       this.checklistItems.removeAt(index);
     }
-  }
-
-  constructor() {
-    this.checklistItems.disable();
   }
 
   close(): void {

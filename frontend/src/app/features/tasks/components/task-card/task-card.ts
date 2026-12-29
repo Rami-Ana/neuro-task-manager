@@ -14,6 +14,12 @@ export class TaskCard {
   readonly task = input.required<Task>();
   readonly detailsRequested = output<void>();
 
+  readonly actionPending = input(false);
+
+  readonly editRequested = output<void>();
+  readonly archiveRequested = output<void>();
+  readonly resumeRequested = output<void>();
+
   readonly dueDate = computed(() => {
     const date = this.task().dueDate;
     return date ? parseDate(date) : null;

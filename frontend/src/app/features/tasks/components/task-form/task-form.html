@@ -1,6 +1,6 @@
 <section class="form-container form-container--scrollable">
   <header class="form-header">
-    <h2>Crear tarea</h2>
+    <h2>{{ isEditMode ? 'Editar tarea' : 'Crear tarea' }}</h2>
     <app-close-button [disabled]="isLoading()" (closed)="close()" />
   </header>
 
@@ -121,110 +121,112 @@
           }
         </section>
 
-        <!-- Tipo de tarea -->
-        <section class="form-section">
-          <h3>4. Tipo de tarea</h3>
+        @if (!isEditMode) {
+          <!-- Tipo de tarea -->
+          <section class="form-section">
+            <h3>4. Tipo de tarea</h3>
 
-          <div class="task-type-selector" role="group" aria-label="Tipo de tarea">
-            <button
-              type="button"
-              [class.selected]="taskForm.controls.type.value === 'SIMPLE'"
-              [attr.aria-pressed]="taskForm.controls.type.value === 'SIMPLE'"
-              (click)="setTaskType('SIMPLE')"
-            >
-              Tarea sencilla
-            </button>
-
-            <button
-              type="button"
-              [class.selected]="taskForm.controls.type.value === 'CHECKLIST'"
-              [attr.aria-pressed]="taskForm.controls.type.value === 'CHECKLIST'"
-              (click)="setTaskType('CHECKLIST')"
-            >
-              Lista
-            </button>
-          </div>
-
-          @if (taskForm.controls.type.value === 'CHECKLIST') {
-            <div class="checklist" formArrayName="checklistItems">
-              <p class="form-hint">
-                Ítems de la lista
-                <span class="required-mark" aria-hidden="true">*</span>
-                — Añade al menos uno.
-              </p>
-              @for (item of checklistItems.controls; track item; let i = $index) {
-                <div class="checklist-item">
-                  <div class="form-field">
-                    <input
-                      type="text"
-                      [formControlName]="i"
-                      [attr.aria-label]="'Ítem ' + (i + 1)"
-                      [attr.aria-describedby]="
-                        item.touched && item.invalid
-                          ? 'checklist-error-' + i
-                          : item.value.length >= maxChecklistItemLength
-                            ? 'checklist-hint-' + i
-                            : null
-                      "
-                      placeholder="Nuevo ítem de lista..."
-                      [maxlength]="maxChecklistItemLength"
-                      [attr.aria-invalid]="item.touched && item.invalid"
-                    />
-
-                    @if (item.value.length >= maxChecklistItemLength) {
-                      <p [id]="'checklist-hint-' + i" class="form-hint" aria-live="polite">
-                        Límite de {{ maxChecklistItemLength }} caracteres alcanzado. Intenta resumir
-                        el ítem.
-                      </p>
-                    }
-
-                    @if (item.touched && item.invalid) {
-                      <p [id]="'checklist-error-' + i" class="field-error">
-                        Introduce un ítem válido.
-                      </p>
-                    }
-                  </div>
-
-                  <button
-                    type="button"
-                    class="btn-icon btn-icon--small"
-                    [attr.aria-label]="'Eliminar ítem ' + (i + 1)"
-                    [disabled]="checklistItems.length === 1"
-                    (click)="removeChecklistItem(i)"
-                  >
-                    ×
-                  </button>
-                </div>
-              }
+            <div class="task-type-selector" role="group" aria-label="Tipo de tarea">
+              <button
+                type="button"
+                [class.selected]="taskForm.controls.type.value === 'SIMPLE'"
+                [attr.aria-pressed]="taskForm.controls.type.value === 'SIMPLE'"
+                (click)="setTaskType('SIMPLE')"
+              >
+                Tarea sencilla
+              </button>
 
               <button
                 type="button"
-                class="btn-dashed"
-                [disabled]="checklistItems.invalid || hasEmptyChecklistItems"
-                (click)="addChecklistItem()"
+                [class.selected]="taskForm.controls.type.value === 'CHECKLIST'"
+                [attr.aria-pressed]="taskForm.controls.type.value === 'CHECKLIST'"
+                (click)="setTaskType('CHECKLIST')"
               >
-                + Añadir ítem
+                Lista
               </button>
-
-              @if (checklistItems.hasError('noValidItems')) {
-                <p class="form-hint" aria-live="polite">
-                  Introduce al menos un ítem para guardar la lista.
-                </p>
-              } @else if (hasEmptyChecklistItems) {
-                <p class="form-hint" aria-live="polite">Los ítems vacíos no se guardarán.</p>
-              }
             </div>
-          }
-        </section>
 
-        <!-- Etiqueta -->
-        <div class="form-field">
-          <label for="task-tag">5. Etiqueta</label>
+            @if (taskForm.controls.type.value === 'CHECKLIST') {
+              <div class="checklist" formArrayName="checklistItems">
+                <p class="form-hint">
+                  Ítems de la lista
+                  <span class="required-mark" aria-hidden="true">*</span>
+                  — Añade al menos uno.
+                </p>
+                @for (item of checklistItems.controls; track item; let i = $index) {
+                  <div class="checklist-item">
+                    <div class="form-field">
+                      <input
+                        type="text"
+                        [formControlName]="i"
+                        [attr.aria-label]="'Ítem ' + (i + 1)"
+                        [attr.aria-describedby]="
+                          item.touched && item.invalid
+                            ? 'checklist-error-' + i
+                            : item.value.length >= maxChecklistItemLength
+                              ? 'checklist-hint-' + i
+                              : null
+                        "
+                        placeholder="Nuevo ítem de lista..."
+                        [maxlength]="maxChecklistItemLength"
+                        [attr.aria-invalid]="item.touched && item.invalid"
+                      />
 
-          <select id="task-tag" formControlName="tagId">
-            <option value="">Sin etiqueta</option>
-          </select>
-        </div>
+                      @if (item.value.length >= maxChecklistItemLength) {
+                        <p [id]="'checklist-hint-' + i" class="form-hint" aria-live="polite">
+                          Límite de {{ maxChecklistItemLength }} caracteres alcanzado. Intenta
+                          resumir el ítem.
+                        </p>
+                      }
+
+                      @if (item.touched && item.invalid) {
+                        <p [id]="'checklist-error-' + i" class="field-error">
+                          Introduce un ítem válido.
+                        </p>
+                      }
+                    </div>
+
+                    <button
+                      type="button"
+                      class="btn-icon btn-icon--small"
+                      [attr.aria-label]="'Eliminar ítem ' + (i + 1)"
+                      [disabled]="checklistItems.length === 1"
+                      (click)="removeChecklistItem(i)"
+                    >
+                      ×
+                    </button>
+                  </div>
+                }
+
+                <button
+                  type="button"
+                  class="btn-dashed"
+                  [disabled]="checklistItems.invalid || hasEmptyChecklistItems"
+                  (click)="addChecklistItem()"
+                >
+                  + Añadir ítem
+                </button>
+
+                @if (checklistItems.hasError('noValidItems')) {
+                  <p class="form-hint" aria-live="polite">
+                    Introduce al menos un ítem para guardar la lista.
+                  </p>
+                } @else if (hasEmptyChecklistItems) {
+                  <p class="form-hint" aria-live="polite">Los ítems vacíos no se guardarán.</p>
+                }
+              </div>
+            }
+          </section>
+
+          <!-- Etiqueta -->
+          <div class="form-field">
+            <label for="task-tag">5. Etiqueta</label>
+
+            <select id="task-tag" formControlName="tagId">
+              <option value="">Sin etiqueta</option>
+            </select>
+          </div>
+        }
       </fieldset>
 
       @if (taskForm.invalid) {
@@ -247,7 +249,7 @@
       </button>
 
       <button type="submit" class="btn-primary" [disabled]="taskForm.invalid || isLoading()">
-        {{ isLoading() ? 'Guardando...' : 'Guardar tarea' }}
+        {{ isLoading() ? 'Guardando...' : isEditMode ? 'Guardar cambios' : 'Guardar tarea' }}
       </button>
     </footer>
   </form>
