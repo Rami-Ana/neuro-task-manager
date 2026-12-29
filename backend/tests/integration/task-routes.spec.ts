@@ -400,5 +400,57 @@ describe("Task endpoints", () => {
       expect(response.status).toBe(500);
       expect(response.body.code).toBe("TASK_LIST_FAILED");
     });
+
+    it("should retrieve only archived tasks for the authenticated user", async () => {
+      const archivedTask = {
+        ...mockTask,
+        dueDate: new Date("2020-01-01T00:00:00.000Z"),
+        archivedAt: new Date("2026-12-28T10:00:00.000Z"),
+      };
+
+      mocks.findMany.mockResolvedValue([archivedTask]);
+
+      const response = await request(app)
+        .get("/api/tasks")
+        .query({
+          archived: "true",
+          userId: "another-user",
+        })
+        .set("Authorization", "Bearer valid-test-token");
+
+      expect(response.status).toBe(200);
+      expect(response.body).toHaveLength(1);
+      expect(response.body[0].status).toBe("ARCHIVED");
+
+      expect(mocks.findMany).toHaveBeenCalledExactlyOnceWith({
+        where: {
+          userId,
+          archivedAt: { not: null },
+        },
+        include: {
+          checklistItems: {
+            orderBy: {
+              position: "asc",
+            },
+          },
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+      });
+    });
+
+    it.each([
+      "/api/tasks?archived=invalid",
+      "/api/tasks?archived=true&archived=false",
+    ])("should reject invalid archived filters: %s", async (url) => {
+      const response = await request(app)
+        .get(url)
+        .set("Authorization", "Bearer valid-test-token");
+
+      expect(response.status).toBe(400);
+      expect(response.body.code).toBe("INVALID_INPUT");
+      expect(mocks.findMany).not.toHaveBeenCalled();
+    });
   });
 });
