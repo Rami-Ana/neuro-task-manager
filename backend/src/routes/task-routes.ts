@@ -1,7 +1,13 @@
-import { Router } from "express";
+import { Router, type RequestHandler } from "express";
 import { Prisma } from "../generated/prisma/client.js";
 import { authMiddleware } from "../middlewares/auth-middleware.js";
-import { createTask, getTasks } from "../services/task-service.js";
+import {
+  createTask,
+  getTasks,
+  setTaskArchived,
+  updateTask,
+  type UpdateTaskData,
+} from "../services/task-service.js";
 
 const router = Router();
 
@@ -74,6 +80,119 @@ router.post("/", authMiddleware, async (req, res) => {
     });
   }
 });
+
+router.patch("/:id/archive", authMiddleware, changeArchiveState(true));
+
+router.patch("/:id/resume", authMiddleware, changeArchiveState(false));
+
+router.patch<{ id: string }>("/:id", authMiddleware, async (req, res) => {
+  const body: unknown = req.body;
+
+  if (!isValidUpdateTaskBody(body)) {
+    return res.status(400).json({
+      code: "INVALID_INPUT",
+      message: "Invalid task data",
+    });
+  }
+
+  const data = { ...body };
+
+  if (data.title !== undefined) {
+    data.title = data.title.trim();
+  }
+
+  if (data.notes !== undefined) {
+    data.notes = data.notes?.trim() || null;
+  }
+
+  if (data.tagId !== undefined) {
+    data.tagId = data.tagId?.trim() || null;
+  }
+
+  try {
+    const result = await updateTask(
+      res.locals.userId,
+      req.params.id,
+      data,
+      getTodayDate(),
+    );
+
+    if (result.status === "NOT_FOUND") {
+      return res.status(404).json({
+        code: "TASK_NOT_FOUND",
+        message: "Task not found",
+      });
+    }
+
+    if (result.status === "CONFLICT") {
+      return res.status(409).json({
+        code: "TASK_STATE_CONFLICT",
+        message: "Paused tasks cannot be edited",
+      });
+    }
+
+    if (result.status === "INVALID_SCHEDULE") {
+      return res.status(400).json({
+        code: "INVALID_INPUT",
+        message: "Invalid task schedule",
+      });
+    }
+
+    return res.status(200).json(toTaskResponse(result.task));
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      return res.status(404).json({
+        code: "RELATED_RESOURCE_NOT_FOUND",
+        message: "Task or related resource not found",
+      });
+    }
+
+    console.error("Task update failed:", error);
+
+    return res.status(500).json({
+      code: "TASK_UPDATE_FAILED",
+      message: "Unable to update task",
+    });
+  }
+});
+
+function changeArchiveState(archived: boolean): RequestHandler<{ id: string }> {
+  return async (req, res) => {
+    try {
+      const result = await setTaskArchived(
+        res.locals.userId,
+        req.params.id,
+        archived,
+      );
+
+      if (result.status === "NOT_FOUND") {
+        return res.status(404).json({
+          code: "TASK_NOT_FOUND",
+          message: "Task not found",
+        });
+      }
+
+      if (result.status === "CONFLICT") {
+        return res.status(409).json({
+          code: "TASK_STATE_CONFLICT",
+          message: "Completed tasks cannot be paused",
+        });
+      }
+
+      return res.status(200).json(toTaskResponse(result.task));
+    } catch (error) {
+      console.error("Task archive state update failed:", error);
+
+      return res.status(500).json({
+        code: "TASK_STATUS_UPDATE_FAILED",
+        message: "Unable to update task archive state",
+      });
+    }
+  };
+}
 
 interface CreateTaskBody {
   title: string;
@@ -193,6 +312,52 @@ function isValidCreateTaskBody(body: unknown): body is CreateTaskBody {
     data.checklistItems === undefined ||
     (Array.isArray(data.checklistItems) && data.checklistItems.length === 0)
   );
+}
+
+function isValidUpdateTaskBody(body: unknown): body is UpdateTaskData {
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return false;
+  }
+
+  const data = body as Record<string, unknown>;
+
+  const allowedFields = ["title", "notes", "tagId", "dueDate", "dueTime"];
+  const fields = Object.keys(data);
+
+  if (
+    fields.length === 0 ||
+    fields.some((field) => !allowedFields.includes(field))
+  ) {
+    return false;
+  }
+
+  if (data.title !== undefined && !isValidTitle(data.title)) {
+    return false;
+  }
+
+  if (
+    data.notes != null &&
+    (typeof data.notes !== "string" || data.notes.length > 1000)
+  ) {
+    return false;
+  }
+
+  if (
+    data.tagId != null &&
+    (typeof data.tagId !== "string" || !data.tagId.trim())
+  ) {
+    return false;
+  }
+
+  if (data.dueDate != null && !isValidDate(data.dueDate)) {
+    return false;
+  }
+
+  if (data.dueTime != null && !isValidTime(data.dueTime)) {
+    return false;
+  }
+
+  return true;
 }
 
 function getTaskStatus(task: {

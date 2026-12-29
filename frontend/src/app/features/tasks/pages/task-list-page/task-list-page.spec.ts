@@ -10,12 +10,23 @@ import { TaskForm } from '../../components/task-form/task-form';
 import { TaskDetail } from '../../components/task-detail/task-detail';
 import { Task } from '../../models/task-model';
 import { environment } from '../../../../../environments/environment';
+import { MatDialog } from '@angular/material/dialog';
+
+import {
+  ConfirmDialog,
+  CONFIRM_DIALOG_CONFIG,
+} from '../../../../shared/components/confirm-dialog/confirm-dialog';
 
 describe('TaskListPage', () => {
   let fixture: ComponentFixture<TaskListPage>;
   let component: TaskListPage;
   let httpTesting: HttpTestingController;
   let dismissed: Subject<Task | undefined>;
+  let confirmed: Subject<boolean | undefined>;
+
+  const dialogMock = {
+    open: vi.fn(),
+  };
 
   const bottomSheetMock = {
     open: vi.fn(),
@@ -45,6 +56,11 @@ describe('TaskListPage', () => {
     vi.resetAllMocks();
 
     dismissed = new Subject<Task | undefined>();
+    confirmed = new Subject<boolean | undefined>();
+
+    dialogMock.open.mockReturnValue({
+      afterClosed: () => confirmed.asObservable(),
+    });
 
     bottomSheetMock.open.mockReturnValue({
       afterDismissed: () => dismissed.asObservable(),
@@ -56,6 +72,9 @@ describe('TaskListPage', () => {
     })
       .overrideProvider(MatBottomSheet, {
         useValue: bottomSheetMock,
+      })
+      .overrideProvider(MatDialog, {
+        useValue: dialogMock,
       })
       .compileComponents();
 
@@ -71,6 +90,7 @@ describe('TaskListPage', () => {
   afterEach(() => {
     httpTesting.verify();
     dismissed.complete();
+    confirmed.complete();
   });
 
   async function respondWithTasks(tasks: Task[], url = tasksUrl): Promise<void> {
@@ -342,5 +362,120 @@ describe('TaskListPage', () => {
       panelClass: 'app-bottom-sheet',
       autoFocus: 'dialog',
     });
+  });
+  it('should open the edit form and reload tasks after saving', async () => {
+    await respondWithTasks([mockTask]);
+
+    component.openEditTask(mockTask);
+
+    expect(bottomSheetMock.open).toHaveBeenCalledExactlyOnceWith(TaskForm, {
+      data: mockTask,
+      ariaLabel: 'Editar tarea',
+      panelClass: 'app-bottom-sheet',
+      autoFocus: 'dialog',
+    });
+
+    const updatedTask: Task = {
+      ...mockTask,
+      title: 'Updated task',
+    };
+
+    dismissed.next(updatedTask);
+    dismissed.complete();
+
+    TestBed.tick();
+
+    await respondWithTasks([updatedTask]);
+
+    expect(component.filteredTasks()).toEqual([updatedTask]);
+  });
+
+  it('should not archive a task when confirmation is cancelled', async () => {
+    await respondWithTasks([mockTask]);
+
+    const action = component.changeArchiveState(mockTask, true);
+
+    expect(dialogMock.open).toHaveBeenCalledExactlyOnceWith(ConfirmDialog, {
+      ...CONFIRM_DIALOG_CONFIG,
+      data: {
+        title: '¿Quieres poner la tarea en pausa?',
+        message: 'No todo tiene que hacerse ahora.\nPodrás retomar esta tarea cuando quieras.',
+        confirmLabel: 'Pausar',
+      },
+    });
+
+    confirmed.next(false);
+    confirmed.complete();
+
+    await action;
+
+    httpTesting.expectNone(`${tasksUrl}/${mockTask.id}/archive`);
+    httpTesting.expectNone(tasksUrl);
+
+    expect(component.actionPending()).toBe(false);
+  });
+
+  it('should archive a task after confirmation and reload the list', async () => {
+    await respondWithTasks([mockTask]);
+
+    const action = component.changeArchiveState(mockTask, true);
+
+    confirmed.next(true);
+    confirmed.complete();
+
+    await Promise.resolve();
+
+    const req = httpTesting.expectOne(`${tasksUrl}/${mockTask.id}/archive`);
+
+    expect(req.request.method).toBe('PATCH');
+    expect(component.actionPending()).toBe(true);
+
+    req.flush({
+      ...mockTask,
+      archivedAt: '2026-12-29T10:00:00Z',
+      status: 'ARCHIVED',
+    });
+
+    await action;
+
+    TestBed.tick();
+
+    await respondWithTasks([]);
+
+    expect(component.filteredTasks()).toEqual([]);
+    expect(component.actionPending()).toBe(false);
+  });
+
+  it('should resume an archived task without confirmation', async () => {
+    await respondWithTasks([]);
+
+    component.showArchived.set(true);
+    TestBed.tick();
+
+    const archivedTask: Task = {
+      ...mockTask,
+      archivedAt: '2026-12-29T10:00:00Z',
+      status: 'ARCHIVED',
+    };
+
+    await respondWithTasks([archivedTask], archivedTasksUrl);
+
+    const action = component.changeArchiveState(archivedTask, false);
+
+    const req = httpTesting.expectOne(`${tasksUrl}/${archivedTask.id}/resume`);
+
+    expect(req.request.method).toBe('PATCH');
+    expect(dialogMock.open).not.toHaveBeenCalled();
+
+    req.flush(mockTask);
+
+    await action;
+
+    TestBed.tick();
+
+    await respondWithTasks([], archivedTasksUrl);
+
+    expect(component.filteredTasks()).toEqual([]);
+    expect(component.actionPending()).toBe(false);
   });
 });

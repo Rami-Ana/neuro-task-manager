@@ -3,34 +3,37 @@
   margin-bottom: var(--spacing-m);
 }
 
-.task-card-summary {
+/* Card layout */
+
+.task-card-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'meta actions'
+    'title title';
+  align-items: start;
+  column-gap: var(--spacing-s);
+  row-gap: var(--spacing-xs);
+}
+
+.task-card-header--compact {
+  grid-template-areas: 'title actions';
+  align-items: center;
+}
+
+/* Title */
+
+.task-card-open {
+  grid-area: title;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-s);
-  min-height: 2.75rem;
-  list-style: none;
+  min-width: 0;
+  width: 100%;
+  min-height: 1.75rem;
+  border: none;
+  background: transparent;
+  text-align: left;
   cursor: pointer;
-
-  &::-webkit-details-marker {
-    display: none;
-  }
-}
-
-.task-card-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-xs);
-  font-size: var(--font-size-xs);
-  color: var(--primary-dark);
-  font-weight: 600;
-}
-
-.task-card-heading {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-s);
 }
 
 .task-card-title {
@@ -44,24 +47,54 @@
   text-overflow: ellipsis;
 }
 
-.task-card-chevron {
-  width: 1.125rem;
-  height: 1.125rem;
-  flex-shrink: 0;
-  color: var(--primary-dark);
+/* Metadata */
+
+.task-card-meta {
+  grid-area: meta;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: center;
+  gap: var(--spacing-s);
+  min-width: 0;
 }
 
-.task-card-checklist[open] {
-  .task-card-chevron {
-    transform: rotate(180deg);
+.task-card-schedule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.task-card-date,
+.task-card-time {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs) var(--spacing-s);
+  border-radius: var(--radius-s);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  white-space: nowrap;
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
   }
 }
+
+/* Status */
 
 .task-status {
   padding: var(--spacing-xs) var(--spacing-s);
   border-radius: var(--radius-s);
   background: var(--primary-light);
   color: var(--primary-dark);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
 }
 
 .task-status--reschedule {
@@ -76,6 +109,55 @@
   .task-card-title {
     color: var(--text-muted);
     text-decoration: line-through;
+  }
+}
+
+/* Actions */
+
+.task-card-actions {
+  grid-area: actions;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--spacing-s);
+
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .btn-secondary {
+    padding-inline: var(--spacing-m);
+    font-size: var(--font-size-xs);
+  }
+}
+
+/* Checklist */
+
+.task-card-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-s);
+  min-height: 2.75rem;
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.task-card-chevron {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+  color: var(--primary-dark);
+}
+
+.task-card-checklist[open] {
+  .task-card-chevron {
+    transform: rotate(180deg);
   }
 }
 
@@ -104,45 +186,4 @@
   .item-completed {
     text-decoration: line-through;
   }
-}
-
-.task-card-date,
-.task-card-time {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-
-  svg {
-    width: 1rem;
-    height: 1rem;
-    flex-shrink: 0;
-  }
-}
-
-.task-card-date {
-  color: var(--text-muted);
-}
-
-.task-card-time {
-  flex-shrink: 0;
-  padding: var(--spacing-xs) var(--spacing-s);
-  border-radius: var(--radius-s);
-  background: var(--primary-light);
-  color: var(--primary-dark);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.task-card-open {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--spacing-s);
-  width: 100%;
-  min-height: 2.75rem;
-  border: none;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
 }

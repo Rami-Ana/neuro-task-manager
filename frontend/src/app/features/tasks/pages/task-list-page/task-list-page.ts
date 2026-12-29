@@ -8,18 +8,32 @@ import { TaskCard } from '../../components/task-card/task-card';
 import { TaskDetail } from '../../components/task-detail/task-detail';
 import { SwitchButton } from '../../../../shared/components/switch-button/switch-button';
 import { MatSelectModule } from '@angular/material/select';
+import { firstValueFrom } from 'rxjs';
+import { Api } from '../../../../core/services/api';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+
+import {
+  ConfirmDialog,
+  ConfirmDialogData,
+  CONFIRM_DIALOG_CONFIG,
+} from '../../../../shared/components/confirm-dialog/confirm-dialog';
 
 type TaskPlanningFilter = 'ALL' | 'SCHEDULED' | 'UNSCHEDULED';
 type TaskStatusFilter = 'ALL' | 'ACTIVE' | 'COMPLETED';
 
 @Component({
-  imports: [MatBottomSheetModule, MatSelectModule, TaskCard, SwitchButton],
+  imports: [MatBottomSheetModule, MatSelectModule, MatDialogModule, TaskCard, SwitchButton],
   selector: 'app-task-list-page',
   styleUrl: './task-list-page.scss',
   templateUrl: './task-list-page.html',
 })
 export class TaskListPage {
   private readonly bottomSheet = inject(MatBottomSheet);
+  private readonly api = inject(Api);
+  private readonly dialog = inject(MatDialog);
+
+  readonly actionPending = signal(false);
+  readonly actionError = signal('');
 
   readonly showArchived = signal(false);
   readonly planningFilter = signal<TaskPlanningFilter>('ALL');
@@ -88,5 +102,60 @@ export class TaskListPage {
       panelClass: 'app-bottom-sheet',
       autoFocus: 'dialog',
     });
+  }
+
+  openEditTask(task: Task): void {
+    const sheetRef = this.bottomSheet.open<TaskForm, Task, Task>(TaskForm, {
+      data: task,
+      ariaLabel: 'Editar tarea',
+      panelClass: 'app-bottom-sheet',
+      autoFocus: 'dialog',
+    });
+
+    sheetRef.afterDismissed().subscribe((updatedTask) => {
+      if (updatedTask) {
+        this.tasks.reload();
+      }
+    });
+  }
+
+  async changeArchiveState(task: Task, archived: boolean): Promise<void> {
+    if (this.actionPending()) {
+      return;
+    }
+
+    if (archived) {
+      const dialogRef = this.dialog.open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
+        ...CONFIRM_DIALOG_CONFIG,
+        data: {
+          title: '¿Quieres poner la tarea en pausa?',
+          message: 'No todo tiene que hacerse ahora.\nPodrás retomar esta tarea cuando quieras.',
+          confirmLabel: 'Pausar',
+        },
+      });
+
+      const confirmed = await firstValueFrom(dialogRef.afterClosed());
+
+      if (!confirmed) {
+        return;
+      }
+    }
+
+    this.actionError.set('');
+    this.actionPending.set(true);
+
+    try {
+      await firstValueFrom(archived ? this.api.archiveTask(task.id) : this.api.resumeTask(task.id));
+
+      this.tasks.reload();
+    } catch {
+      this.actionError.set(
+        archived
+          ? 'No hemos podido poner la tarea en pausa. Inténtalo de nuevo.'
+          : 'No hemos podido retomar la tarea. Inténtalo de nuevo.',
+      );
+    } finally {
+      this.actionPending.set(false);
+    }
   }
 }

@@ -1,36 +1,113 @@
 <article class="card task-card" [class.task-card--completed]="task().status === 'COMPLETED'">
-  <button
-    type="button"
-    class="task-card-open"
-    aria-haspopup="dialog"
-    (click)="detailsRequested.emit()"
+  <div
+    class="task-card-header"
+    [class.task-card-header--compact]="!dueDate() && task().status === 'ACTIVE'"
   >
-    <span class="task-card-heading">
-      <span class="task-card-title">{{ task().title }}</span>
+    @if (dueDate() || task().status !== 'ACTIVE') {
+      <div class="task-card-meta">
+        @if (task().status === 'TO_RESCHEDULE') {
+          <span class="task-status task-status--reschedule">Por replanificar</span>
+        }
 
-      @if (task().dueTime; as time) {
-        <span class="task-card-time">
+        @if (task().status === 'COMPLETED') {
+          <span class="task-status">Hecha</span>
+        }
+
+        @if (task().status === 'ARCHIVED') {
+          <span class="task-status">En pausa</span>
+        }
+
+        @if (dueDate(); as date) {
+          <div class="task-card-schedule">
+            <span class="task-card-date">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+                <path d="M16 3v4M8 3v4M3 10h18" />
+              </svg>
+
+              {{ date | date: 'dd/MM/yyyy' }}
+            </span>
+
+            @if (task().dueTime; as time) {
+              <span class="task-card-time">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+
+                {{ time }}h
+              </span>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <button
+      type="button"
+      class="task-card-open"
+      aria-haspopup="dialog"
+      (click)="detailsRequested.emit()"
+    >
+      <span class="task-card-title">{{ task().title }}</span>
+    </button>
+
+    <div class="task-card-actions">
+      @if (task().status === 'ARCHIVED') {
+        <button
+          type="button"
+          class="btn-secondary"
+          [disabled]="actionPending()"
+          (click)="resumeRequested.emit()"
+        >
+          Retomar tarea
+        </button>
+      } @else {
+        <button
+          type="button"
+          class="btn-icon"
+          [attr.aria-label]="'Editar ' + task().title"
+          aria-haspopup="dialog"
+          title="Editar tarea"
+          [disabled]="actionPending()"
+          (click)="editRequested.emit()"
+        >
           <svg
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             stroke-width="2"
             stroke-linecap="round"
+            stroke-linejoin="round"
             aria-hidden="true"
           >
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 7v5l3 2" />
+            <path d="m16 3 5 5M4 20l5-1L21 7l-4-4L5 15z" />
           </svg>
+        </button>
 
-          {{ time }}h
-        </span>
-      }
-    </span>
-
-    @if (dueDate() || task().status !== 'ACTIVE') {
-      <span class="task-card-meta">
-        @if (dueDate(); as date) {
-          <span class="task-card-date">
+        @if (task().status !== 'COMPLETED') {
+          <button
+            type="button"
+            class="btn-icon"
+            [attr.aria-label]="'Poner en pausa ' + task().title"
+            title="Poner en pausa"
+            [disabled]="actionPending()"
+            (click)="archiveRequested.emit()"
+          >
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -39,28 +116,13 @@
               stroke-linecap="round"
               aria-hidden="true"
             >
-              <rect x="3" y="5" width="18" height="16" rx="2" />
-              <path d="M16 3v4M8 3v4M3 10h18" />
+              <path d="M9 5v14M15 5v14" />
             </svg>
-
-            {{ date | date: 'dd/MM/yyyy' }}
-          </span>
+          </button>
         }
-
-        @if (task().status === 'TO_RESCHEDULE') {
-          <span class="task-status task-status--reschedule"> Por replanificar </span>
-        }
-
-        @if (task().status === 'COMPLETED') {
-          <span class="task-status">Hecha</span>
-        }
-
-        @if (task().status === 'ARCHIVED') {
-          <span class="task-status">Archivada</span>
-        }
-      </span>
-    }
-  </button>
+      }
+    </div>
+  </div>
 
   @if (task().type === 'CHECKLIST') {
     <details class="task-card-checklist">
