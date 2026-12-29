@@ -192,7 +192,6 @@ h3,
 }
 
 /* App Bottom Sheet */
-// NO SE TOCA
 
 .app-bottom-sheet {
   width: min(100%, var(--app-max-width));
@@ -209,5 +208,14 @@ h3,
     box-shadow: none;
 
     overflow-y: auto;
+  }
+}
+
+/* App Confirm Dialog */
+
+.app-confirm-dialog {
+  .mat-mdc-dialog-container .mat-mdc-dialog-surface {
+    border-radius: 2rem;
+    background: var(--surface);
   }
 }

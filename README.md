@@ -132,6 +132,7 @@ neuro-task-manager/
 │   │   │   │   │   ├── calendar-header/
 │   │   │   │   │   ├── time-picker/
 │   │   │   │   │   ├── switch-button/
+│   │   │   │   │   ├── confirm-dialog/
 │   │   │   │   │   └── close-button/
 │   │   │   │   └── utils/
 │   │   │   │       ├── date-utils.ts
