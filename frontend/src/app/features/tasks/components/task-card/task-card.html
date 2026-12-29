@@ -1,0 +1,99 @@
+<article class="card task-card" [class.task-card--completed]="task().status === 'COMPLETED'">
+  <button
+    type="button"
+    class="task-card-open"
+    aria-haspopup="dialog"
+    (click)="detailsRequested.emit()"
+  >
+    <span class="task-card-heading">
+      <span class="task-card-title">{{ task().title }}</span>
+
+      @if (task().dueTime; as time) {
+        <span class="task-card-time">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+
+          {{ time }}h
+        </span>
+      }
+    </span>
+
+    @if (dueDate() || task().status !== 'ACTIVE') {
+      <span class="task-card-meta">
+        @if (dueDate(); as date) {
+          <span class="task-card-date">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="5" width="18" height="16" rx="2" />
+              <path d="M16 3v4M8 3v4M3 10h18" />
+            </svg>
+
+            {{ date | date: 'dd/MM/yyyy' }}
+          </span>
+        }
+
+        @if (task().status === 'TO_RESCHEDULE') {
+          <span class="task-status task-status--reschedule"> Por replanificar </span>
+        }
+
+        @if (task().status === 'COMPLETED') {
+          <span class="task-status">Hecha</span>
+        }
+
+        @if (task().status === 'ARCHIVED') {
+          <span class="task-status">Archivada</span>
+        }
+      </span>
+    }
+  </button>
+
+  @if (task().type === 'CHECKLIST') {
+    <details class="task-card-checklist">
+      <summary class="task-card-summary">
+        <span class="task-checklist-progress">
+          {{ completedItems() }} de {{ task().checklistItems.length }} completados
+        </span>
+
+        <svg
+          class="task-card-chevron"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </summary>
+
+      <ul class="task-checklist">
+        @for (item of task().checklistItems; track item.id) {
+          <li [class.item-completed]="item.isDone">
+            <span role="img" [attr.aria-label]="item.isDone ? 'Hecho' : 'Pendiente'">
+              {{ item.isDone ? '✓' : '○' }}
+            </span>
+
+            <span>{{ item.title }}</span>
+          </li>
+        }
+      </ul>
+    </details>
+  }
+</article>

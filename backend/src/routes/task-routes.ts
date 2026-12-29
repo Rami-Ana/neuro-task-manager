@@ -5,11 +5,19 @@ import { createTask, getTasks } from "../services/task-service.js";
 
 const router = Router();
 
-router.get("/", authMiddleware, async (_req, res) => {
+router.get("/", authMiddleware, async (req, res) => {
   const userId = res.locals.userId;
+  const archived = req.query.archived;
+
+  if (archived !== undefined && archived !== "true" && archived !== "false") {
+    return res.status(400).json({
+      code: "INVALID_INPUT",
+      message: "Invalid archived filter",
+    });
+  }
 
   try {
-    const tasks = await getTasks(userId);
+    const tasks = await getTasks(userId, archived === "true");
 
     return res.status(200).json(tasks.map(toTaskResponse));
   } catch (error) {

@@ -114,7 +114,7 @@ describe("Task persistence", () => {
     ]);
   });
 
-  it("should retrieve only non-archived tasks owned by the user", async () => {
+  it("should retrieve non-archived and archived tasks only for their owner", async () => {
     const firstUserId = await createTestUser();
     const secondUserId = await createTestUser();
 
@@ -144,6 +144,15 @@ describe("Task persistence", () => {
     expect(firstUserTasks.map((task) => task.id)).toEqual([ownTask.id]);
 
     expect(secondUserTasks.map((task) => task.id)).toEqual([otherTask.id]);
+
+    const firstUserArchivedTasks = await getTasks(firstUserId, true);
+    const secondUserArchivedTasks = await getTasks(secondUserId, true);
+
+    expect(firstUserArchivedTasks.map((task) => task.id)).toEqual([
+      archivedTask.id,
+    ]);
+
+    expect(secondUserArchivedTasks).toEqual([]);
   });
 
   it("should allow a task to use a tag owned by the user", async () => {

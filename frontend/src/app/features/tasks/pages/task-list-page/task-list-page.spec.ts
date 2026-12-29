@@ -7,6 +7,7 @@ import { Subject } from 'rxjs';
 
 import { TaskListPage } from './task-list-page';
 import { TaskForm } from '../../components/task-form/task-form';
+import { TaskDetail } from '../../components/task-detail/task-detail';
 import { Task } from '../../models/task-model';
 import { environment } from '../../../../../environments/environment';
 
@@ -21,6 +22,7 @@ describe('TaskListPage', () => {
   };
 
   const tasksUrl = `${environment.apiUrl}/tasks`;
+  const archivedTasksUrl = `${tasksUrl}?archived=true`;
 
   const mockTask: Task = {
     id: 'test-task-001',
@@ -71,8 +73,8 @@ describe('TaskListPage', () => {
     dismissed.complete();
   });
 
-  async function respondWithTasks(tasks: Task[]): Promise<void> {
-    const req = httpTesting.expectOne(tasksUrl);
+  async function respondWithTasks(tasks: Task[], url = tasksUrl): Promise<void> {
+    const req = httpTesting.expectOne(url);
 
     expect(req.request.method).toBe('GET');
 
@@ -117,18 +119,18 @@ describe('TaskListPage', () => {
     await respondWithTasks([scheduledTask, mockTask]);
 
     const element: HTMLElement = fixture.nativeElement;
-    const cards = element.querySelectorAll('.task-preview');
+    const cards = element.querySelectorAll('app-task-card');
 
     expect(cards.length).toBe(2);
 
     expect(cards[0].textContent).toContain('Scheduled checklist');
-    expect(cards[0].textContent).toContain('Test notes');
-    expect(cards[0].textContent).toContain('2027-01-15');
-    expect(cards[0].textContent).toContain('17:30');
-    expect(cards[0].textContent).toContain('1 ítems');
+    expect(cards[0].textContent).toContain('15/01/2027');
+    expect(cards[0].textContent).toContain('17:30h');
+    expect(cards[0].textContent).toContain('0 de 1 completados');
+    expect(cards[0].textContent).not.toContain('Test notes');
 
     expect(cards[1].textContent).toContain('Test task');
-    expect(cards[1].textContent).toContain('Sin planificación');
+    expect(cards[1].querySelector('.task-card-checklist')).toBeNull();
   });
 
   it('should display an empty state when no tasks exist', async () => {
@@ -137,7 +139,7 @@ describe('TaskListPage', () => {
     const element: HTMLElement = fixture.nativeElement;
 
     expect(element.textContent).toContain('Todavía no tienes tareas');
-    expect(element.querySelectorAll('.task-preview').length).toBe(0);
+    expect(element.querySelectorAll('app-task-card').length).toBe(0);
   });
 
   it('should display a controlled error and allow retrying', async () => {
@@ -160,7 +162,7 @@ describe('TaskListPage', () => {
       'No hemos podido cargar tus tareas.',
     );
 
-    const retryButton = element.querySelector<HTMLButtonElement>('.btn-secondary')!;
+    const retryButton = element.querySelector<HTMLButtonElement>('.card button.btn-secondary')!;
 
     retryButton.click();
 
@@ -169,7 +171,7 @@ describe('TaskListPage', () => {
     await respondWithTasks([mockTask]);
 
     expect(element.querySelector('[role="alert"]')).toBeNull();
-    expect(element.querySelector('.task-preview')?.textContent).toContain('Test task');
+    expect(element.querySelector('app-task-card')?.textContent).toContain('Test task');
   });
 
   it('should open the task creation bottom sheet', async () => {
@@ -203,9 +205,8 @@ describe('TaskListPage', () => {
 
     const element: HTMLElement = fixture.nativeElement;
 
-    expect(element.querySelectorAll('.task-preview').length).toBe(1);
-    expect(element.querySelector('.task-preview')?.textContent).toContain('Test task');
-
+    expect(element.querySelectorAll('app-task-card').length).toBe(1);
+    expect(element.querySelector('app-task-card')?.textContent).toContain('Test task');
     expect(element.textContent).not.toContain('Todavía no tienes tareas');
   });
 
@@ -226,6 +227,120 @@ describe('TaskListPage', () => {
 
     const element: HTMLElement = fixture.nativeElement;
 
-    expect(element.querySelectorAll('.task-preview').length).toBe(1);
+    expect(element.querySelectorAll('app-task-card').length).toBe(1);
+  });
+
+  it('should combine planning and status filters without additional requests', async () => {
+    const overdueTask: Task = {
+      ...mockTask,
+      id: 'overdue-task',
+      title: 'Overdue task',
+      dueDate: '2020-01-01',
+      status: 'TO_RESCHEDULE',
+    };
+
+    const completedTask: Task = {
+      ...mockTask,
+      id: 'completed-task',
+      title: 'Completed task',
+      dueDate: '2027-01-15',
+      completedAt: '2027-01-15T10:00:00Z',
+      status: 'COMPLETED',
+    };
+
+    await respondWithTasks([mockTask, overdueTask, completedTask]);
+
+    const element: HTMLElement = fixture.nativeElement;
+
+    expect(component.filteredTasks()).toEqual([mockTask, overdueTask]);
+    expect(element.textContent).toContain('Por replanificar');
+
+    component.planningFilter.set('SCHEDULED');
+    fixture.detectChanges();
+
+    expect(component.filteredTasks()).toEqual([overdueTask]);
+
+    component.setStatusFilter('COMPLETED');
+    fixture.detectChanges();
+
+    expect(component.filteredTasks()).toEqual([completedTask]);
+    expect(element.querySelector('.task-card--completed')).not.toBeNull();
+
+    component.planningFilter.set('UNSCHEDULED');
+    fixture.detectChanges();
+
+    expect(component.filteredTasks()).toEqual([]);
+    expect(element.textContent).toContain('No hay tareas que coincidan con los filtros');
+
+    component.clearFilters();
+    fixture.detectChanges();
+
+    expect(component.filteredTasks()).toHaveLength(3);
+
+    httpTesting.expectNone(tasksUrl);
+  });
+
+  it('should retrieve archived tasks and return to the regular list', async () => {
+    await respondWithTasks([mockTask]);
+
+    const archivedTask: Task = {
+      ...mockTask,
+      id: 'archived-task',
+      title: 'Paused task',
+      archivedAt: '2026-12-29T10:00:00Z',
+      status: 'ARCHIVED',
+    };
+
+    const element: HTMLElement = fixture.nativeElement;
+    const switchButton = element.querySelector<HTMLButtonElement>('app-switch-button button')!;
+
+    switchButton.click();
+
+    TestBed.tick();
+
+    await respondWithTasks([archivedTask], archivedTasksUrl);
+
+    expect(component.showArchived()).toBe(true);
+    expect(component.filteredTasks()).toEqual([archivedTask]);
+    expect(element.textContent).toContain('En pausa');
+    expect(element.querySelector('.fab')).toBeNull();
+    expect(element.querySelector('mat-select')).toBeNull();
+
+    component.planningFilter.set('SCHEDULED');
+    fixture.detectChanges();
+
+    expect(component.filteredTasks()).toEqual([]);
+
+    component.planningFilter.set('UNSCHEDULED');
+    fixture.detectChanges();
+
+    expect(component.filteredTasks()).toEqual([archivedTask]);
+
+    switchButton.click();
+
+    TestBed.tick();
+
+    await respondWithTasks([mockTask]);
+
+    expect(component.showArchived()).toBe(false);
+    expect(component.planningFilter()).toBe('UNSCHEDULED');
+    expect(component.filteredTasks()).toEqual([mockTask]);
+    expect(element.querySelector('.fab')).not.toBeNull();
+  });
+
+  it('should open the selected task detail', async () => {
+    await respondWithTasks([mockTask]);
+
+    const element: HTMLElement = fixture.nativeElement;
+    const taskButton = element.querySelector<HTMLButtonElement>('app-task-card .task-card-open')!;
+
+    taskButton.click();
+
+    expect(bottomSheetMock.open).toHaveBeenCalledExactlyOnceWith(TaskDetail, {
+      data: mockTask,
+      ariaLabel: 'Detalle de tarea',
+      panelClass: 'app-bottom-sheet',
+      autoFocus: 'dialog',
+    });
   });
 });

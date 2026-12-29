@@ -134,7 +134,7 @@ neuro-task-manager/
 │   │   │   │   │   ├── switch-button/
 │   │   │   │   │   └── close-button/
 │   │   │   │   └── utils/
-│   │   │   │   │   ├── date-utils.ts
+│   │   │   │       ├── date-utils.ts
 │   │   │   │       └── user-initials.ts
 │   │   │   ├── features/
 │   │   │   │   ├── calendar/
@@ -143,6 +143,8 @@ neuro-task-manager/
 │   │   │   │   ├── routines/
 │   │   │   │   ├── tasks/
 │   │   │   │   │   ├── components/
+│   │   │   │   │   │   ├── task-detail/
+│   │   │   │   │   │   ├── task-card/
 │   │   │   │   │   │   └── task-form/
 │   │   │   │   │   ├── models/
 │   │   │   │   │   │   ├── checklist-item-model.ts
@@ -156,16 +158,10 @@ neuro-task-manager/
 │   │   │   │   │   │   ├── welcome-page/
 │   │   │   │   │   │   └── register-page/
 │   │   │   │   │   └── styles/
-│   │   │   │   │   │   ├── _calendar.scss
-│   │   │   │   │   │   ├── date-picker.scss
-│   │   │   │   │       └── _auth.scss
+│   │   │   │   │       └── _auth_.scss
 │   │   │   │   └── profile/
 │   │   │   │       └── pages/
 │   │   │   │           └── profile-page/
-│   │   │   │               ├── profile-page.html
-│   │   │   │               ├── profile-page.scss
-│   │   │   │               ├── profile-page.spec.ts
-│   │   │   │               └── profile-page.ts
 │   │   │   ├── app.config.ts
 │   │   │   ├── app.routes.ts
 │   │   │   ├── app.html
@@ -179,6 +175,8 @@ neuro-task-manager/
 │   │   ├── main.ts
 │   │   ├── styles.scss
 │   │   └── styles/
+│   │       ├── _select.scss
+│   │       ├── _calendar.scss
 │   │       ├── _forms.scss
 │   │       └── _buttons.scss
 │   ├── angular.json

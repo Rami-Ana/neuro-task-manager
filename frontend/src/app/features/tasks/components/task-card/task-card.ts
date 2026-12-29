@@ -1,0 +1,25 @@
+import { Component, computed, input, output } from '@angular/core';
+import { DatePipe } from '@angular/common';
+
+import { Task } from '../../models/task-model';
+import { parseDate } from '../../../../shared/utils/date-utils';
+
+@Component({
+  selector: 'app-task-card',
+  imports: [DatePipe],
+  templateUrl: './task-card.html',
+  styleUrl: './task-card.scss',
+})
+export class TaskCard {
+  readonly task = input.required<Task>();
+  readonly detailsRequested = output<void>();
+
+  readonly dueDate = computed(() => {
+    const date = this.task().dueDate;
+    return date ? parseDate(date) : null;
+  });
+
+  readonly completedItems = computed(
+    () => this.task().checklistItems.filter((item) => item.isDone).length,
+  );
+}

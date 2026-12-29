@@ -1,6 +1,7 @@
 @use './styles/forms';
 @use './styles/buttons';
 @use './styles/calendar';
+@use './styles/select';
 
 /* Reset */
 *,
@@ -109,6 +110,7 @@
 
 html {
   font-size: 100%;
+  scrollbar-gutter: stable;
 }
 
 body {
