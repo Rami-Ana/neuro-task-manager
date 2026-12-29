@@ -6,6 +6,7 @@
   [class.is-checked]="checked()"
   [class.label-after]="labelPosition() === 'after'"
   [disabled]="disabled()"
+  [attr.aria-label]="accessibleLabel()"
   (click)="toggle()"
 >
   <span class="switch-label">{{ label() }}</span>

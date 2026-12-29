@@ -1,4 +1,72 @@
 <section class="page-container">
+  <div class="task-filters">
+    <div class="planning-filters" role="group" aria-label="Filtrar por planificación">
+      <button
+        type="button"
+        [class.active]="planningFilter() === 'ALL'"
+        [attr.aria-pressed]="planningFilter() === 'ALL'"
+        (click)="planningFilter.set('ALL')"
+      >
+        Todas
+      </button>
+
+      <button
+        type="button"
+        [class.active]="planningFilter() === 'SCHEDULED'"
+        [attr.aria-pressed]="planningFilter() === 'SCHEDULED'"
+        (click)="planningFilter.set('SCHEDULED')"
+      >
+        Con fecha
+      </button>
+
+      <button
+        type="button"
+        [class.active]="planningFilter() === 'UNSCHEDULED'"
+        [attr.aria-pressed]="planningFilter() === 'UNSCHEDULED'"
+        (click)="planningFilter.set('UNSCHEDULED')"
+      >
+        Sin fecha
+      </button>
+    </div>
+
+    <div class="secondary-filters">
+      @if (!showArchived()) {
+        <mat-select
+          class="btn-secondary app-filter-select"
+          aria-label="Filtrar por estado de las tareas"
+          panelClass="app-filter-select-panel"
+          panelWidth="auto"
+          [disableOptionCentering]="true"
+          [value]="statusFilter()"
+          (selectionChange)="setStatusFilter($event.value)"
+        >
+          <mat-option value="ALL">Todas</mat-option>
+          <mat-option value="ACTIVE">Activas</mat-option>
+          <mat-option value="COMPLETED">Hechas</mat-option>
+        </mat-select>
+      }
+
+      <button type="button" class="clear-filters" (click)="clearFilters()">Limpiar filtros</button>
+    </div>
+  </div>
+
+  <div class="task-list-header">
+    <h2 class="task-list-title">
+      {{ showArchived() ? 'Hacer en otro momento' : 'Tareas activas' }}
+
+      @if (tasks.hasValue() && !tasks.isLoading()) {
+        <span>({{ filteredTasks().length }})</span>
+      }
+    </h2>
+
+    <app-switch-button
+      [label]="showArchived() ? 'En pausa' : 'Tareas activas'"
+      accessibleLabel="Tareas activas / En pausa"
+      [checked]="!showArchived()"
+      (checkedChange)="showArchived.set(!$event)"
+    />
+  </div>
+
   @if (tasks.isLoading()) {
     <p role="status">Cargando tareas...</p>
   } @else if (tasks.error()) {
@@ -8,45 +76,38 @@
       <button type="button" class="btn-secondary" (click)="tasks.reload()">Reintentar</button>
     </div>
   } @else if (tasks.hasValue()) {
-    @for (task of tasks.value(); track task.id) {
-      <article class="card task-preview">
-        <h3>{{ task.title }}</h3>
-
-        @if (task.notes) {
-          <p>{{ task.notes }}</p>
-        }
-
-        @if (task.dueDate) {
-          <p>
-            {{ task.dueDate }}
-            {{ task.dueTime }}
-          </p>
-        } @else {
-          <p>Sin planificación</p>
-        }
-
-        @if (task.type === 'CHECKLIST') {
-          <p>{{ task.checklistItems.length }} ítems</p>
-        }
-      </article>
+    @for (task of filteredTasks(); track task.id) {
+      <app-task-card [task]="task" (detailsRequested)="openTaskDetail(task)" />
     } @empty {
       <div class="card">
-        <h3>Todavía no tienes tareas</h3>
-        <p>Crea tu primera tarea pulsando el botón +.</p>
+        @if (showArchived() && tasks.value().length === 0) {
+          <div class="paused-empty">
+            <h3>💜 No todo tiene que hacerse ahora.</h3>
+            <p>Aquí guardaremos tus tareas para cuando quieras retomarlas.</p>
+          </div>
+        } @else if (tasks.value().length === 0) {
+          <h3>Todavía no tienes tareas</h3>
+          <p>Crea tu primera tarea pulsando el botón +.</p>
+        } @else {
+          <h3>No hay tareas que coincidan con los filtros</h3>
+          <p>Prueba a cambiar o limpiar los filtros.</p>
+        }
       </div>
     }
   }
 </section>
 
-<button type="button" class="fab" aria-label="Crear tarea" (click)="openCreateTask()">
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2.5"
-    stroke-linecap="round"
-    aria-hidden="true"
-  >
-    <path d="M12 5v14M5 12h14" />
-  </svg>
-</button>
+@if (!showArchived()) {
+  <button type="button" class="fab" aria-label="Crear tarea" (click)="openCreateTask()">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  </button>
+}

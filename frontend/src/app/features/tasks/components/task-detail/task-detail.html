@@ -1,0 +1,35 @@
+<section class="form-container form-container--scrollable">
+  <header class="form-header">
+    <h2>Detalle de tarea</h2>
+    <app-close-button [disabled]="false" (closed)="close()" />
+  </header>
+
+  <div class="form-content">
+    <div class="form-body">
+      <h3 class="detail-title">{{ task.title }}</h3>
+
+      @if (dueDate) {
+        <div class="form-field">
+          <span class="form-label">Fecha y hora</span>
+
+          <p>
+            {{ dueDate | date: 'dd/MM/yyyy' }}
+            @if (task.dueTime) {
+              · {{ task.dueTime }}h
+            }
+          </p>
+        </div>
+      }
+
+      <div class="form-field">
+        <span class="form-label">Descripción</span>
+
+        @if (task.notes) {
+          <p class="detail-notes">{{ task.notes }}</p>
+        } @else {
+          <p class="form-hint">Sin descripción.</p>
+        }
+      </div>
+    </div>
+  </div>
+</section>

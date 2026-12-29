@@ -1,0 +1,38 @@
+mat-select.app-filter-select {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 11rem;
+  width: 11rem;
+  min-height: 2.75rem;
+  padding: 0;
+  background: var(--surface);
+  color: var(--primary-dark);
+  font-size: var(--font-size-xs);
+
+  .mat-mdc-select-trigger {
+    width: 100%;
+    padding: var(--spacing-xs) var(--spacing-m);
+  }
+}
+
+div.app-filter-select-panel[role='listbox'] {
+  background-color: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-s);
+  box-shadow: var(--shadow-soft);
+
+  mat-option {
+    min-height: 2.2rem;
+    color: var(--text-dark);
+    font-size: var(--font-size-xs);
+
+    &:hover {
+      background-color: var(--primary-hover);
+    }
+
+    &[aria-selected='true'] {
+      background-color: var(--primary-light);
+      color: var(--primary-dark);
+    }
+  }
+}

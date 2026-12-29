@@ -9,6 +9,7 @@ import { Component, input, output } from '@angular/core';
 export class SwitchButton {
   readonly checked = input(false);
   readonly label = input.required<string>();
+  readonly accessibleLabel = input<string | null>(null);
   readonly disabled = input(false);
   readonly labelPosition = input<'before' | 'after'>('before');
 
