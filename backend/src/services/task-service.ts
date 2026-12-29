@@ -10,6 +10,21 @@ interface CreateTaskData {
   dueTime?: string | null;
   checklistItems?: { title: string }[];
 }
+const taskInclude = {
+  checklistItems: {
+    orderBy: {
+      position: "asc" as const,
+    },
+  },
+};
+
+export interface UpdateTaskData {
+  title?: string;
+  notes?: string | null;
+  tagId?: string | null;
+  dueDate?: string | null;
+  dueTime?: string | null;
+}
 
 export async function createTask(userId: string, data: CreateTaskData) {
   return prisma.task.create({
@@ -46,13 +61,7 @@ export async function createTask(userId: string, data: CreateTaskData) {
         : {}),
     },
 
-    include: {
-      checklistItems: {
-        orderBy: {
-          position: "asc",
-        },
-      },
-    },
+    include: taskInclude,
   });
 }
 
@@ -62,15 +71,120 @@ export async function getTasks(userId: string, archived = false) {
       userId,
       archivedAt: archived ? { not: null } : null,
     },
-    include: {
-      checklistItems: {
-        orderBy: {
-          position: "asc",
-        },
-      },
-    },
+    include: taskInclude,
     orderBy: {
       createdAt: "desc",
     },
   });
+}
+
+export async function setTaskArchived(
+  userId: string,
+  taskId: string,
+  archived: boolean,
+) {
+  await prisma.task.updateMany({
+    where: {
+      id: taskId,
+      userId,
+      archivedAt: archived ? null : { not: null },
+      ...(archived ? { completedAt: null } : {}),
+    },
+    data: {
+      archivedAt: archived ? new Date() : null,
+    },
+  });
+
+  const task = await prisma.task.findFirst({
+    where: {
+      id: taskId,
+      userId,
+    },
+    include: taskInclude,
+  });
+
+  if (!task) {
+    return { status: "NOT_FOUND" } as const;
+  }
+
+  if (archived && !task.archivedAt && task.completedAt) {
+    return { status: "CONFLICT" } as const;
+  }
+
+  return { status: "SUCCESS", task } as const;
+}
+
+export async function updateTask(
+  userId: string,
+  taskId: string,
+  data: UpdateTaskData,
+  today: string,
+) {
+  const currentTask = await prisma.task.findFirst({
+    where: {
+      id: taskId,
+      userId,
+    },
+  });
+
+  if (!currentTask) {
+    return { status: "NOT_FOUND" } as const;
+  }
+
+  if (currentTask.archivedAt) {
+    return { status: "CONFLICT" } as const;
+  }
+
+  const currentDate = currentTask.dueDate?.toISOString().slice(0, 10) ?? null;
+
+  const nextDate = data.dueDate !== undefined ? data.dueDate : currentDate;
+
+  const nextTime =
+    data.dueTime !== undefined
+      ? data.dueTime
+      : data.dueDate === null
+        ? null
+        : currentTask.dueTime;
+
+  const scheduleChanged =
+    data.dueDate !== undefined || data.dueTime !== undefined;
+
+  if (data.dueDate && data.dueDate !== currentDate && data.dueDate < today) {
+    return { status: "INVALID_SCHEDULE" } as const;
+  }
+
+  if (scheduleChanged && nextTime && !nextDate) {
+    return { status: "INVALID_SCHEDULE" } as const;
+  }
+
+  const task = await prisma.task.update({
+    where: {
+      id: taskId,
+      userId,
+      archivedAt: null,
+    },
+    data: {
+      ...(data.title !== undefined ? { title: data.title } : {}),
+      ...(data.notes !== undefined ? { notes: data.notes } : {}),
+
+      ...(data.tagId !== undefined
+        ? {
+            tag:
+              data.tagId === null
+                ? { disconnect: true }
+                : { connect: { id: data.tagId, userId } },
+          }
+        : {}),
+
+      ...(scheduleChanged
+        ? {
+            dueDate: nextDate ? new Date(`${nextDate}T00:00:00.000Z`) : null,
+            dueTime: nextTime,
+          }
+        : {}),
+    },
+    include: taskInclude,
+  });
+
+  return { status: "SUCCESS", task } as const;
 }

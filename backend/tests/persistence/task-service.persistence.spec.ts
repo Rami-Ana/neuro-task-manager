@@ -3,7 +3,12 @@ import { randomUUID } from "node:crypto";
 
 import { prisma } from "../../src/config/prisma.js";
 import { syncUser } from "../../src/services/user-service.js";
-import { createTask, getTasks } from "../../src/services/task-service.js";
+import {
+  createTask,
+  getTasks,
+  updateTask,
+  setTaskArchived,
+} from "../../src/services/task-service.js";
 
 describe("Task persistence", () => {
   const userIds: string[] = [];
@@ -210,5 +215,157 @@ describe("Task persistence", () => {
 
     expect(taskCount).toBe(0);
     expect(itemCount).toBe(0);
+  });
+
+  it("should update a task without modifying its checklist items", async () => {
+    const userId = await createTestUser();
+
+    const task = await createTask(userId, {
+      title: "Original checklist",
+      type: "CHECKLIST",
+      dueDate: "2099-01-15",
+      dueTime: "17:30",
+      checklistItems: [{ title: "First item" }, { title: "Second item" }],
+    });
+
+    const [firstItem, secondItem] = task.checklistItems;
+
+    if (!firstItem || !secondItem) {
+      throw new Error("Expected two checklist items");
+    }
+
+    await prisma.checklistItem.update({
+      where: { id: firstItem.id },
+      data: { isDone: true },
+    });
+
+    const result = await updateTask(
+      userId,
+      task.id,
+      {
+        title: "Updated checklist",
+        notes: "Updated notes",
+        dueDate: null,
+      },
+      "2026-12-29",
+    );
+
+    expect(result.status).toBe("SUCCESS");
+
+    const storedTask = await prisma.task.findUnique({
+      where: { id: task.id },
+      include: {
+        checklistItems: {
+          orderBy: { position: "asc" },
+        },
+      },
+    });
+
+    expect(storedTask?.title).toBe("Updated checklist");
+    expect(storedTask?.notes).toBe("Updated notes");
+    expect(storedTask?.type).toBe("CHECKLIST");
+    expect(storedTask?.dueDate).toBeNull();
+    expect(storedTask?.dueTime).toBeNull();
+
+    expect(storedTask?.checklistItems).toEqual([
+      {
+        ...task.checklistItems[0],
+        isDone: true,
+      },
+      task.checklistItems[1],
+    ]);
+  });
+
+  it("should archive and resume a task without losing its data", async () => {
+    const userId = await createTestUser();
+
+    const task = await createTask(userId, {
+      title: "Task to pause",
+      type: "CHECKLIST",
+      notes: "Keep these notes",
+      dueDate: "2099-01-15",
+      dueTime: "17:30",
+      checklistItems: [{ title: "First item" }],
+    });
+
+    const archiveResult = await setTaskArchived(userId, task.id, true);
+
+    expect(archiveResult.status).toBe("SUCCESS");
+    expect(await getTasks(userId)).toEqual([]);
+
+    const archivedTasks = await getTasks(userId, true);
+
+    expect(archivedTasks).toMatchObject([
+      {
+        id: task.id,
+        archivedAt: expect.any(Date),
+      },
+    ]);
+
+    // Repeated archiving should preserve the original archive date.
+    await setTaskArchived(userId, task.id, true);
+
+    const repeatedArchivedTasks = await getTasks(userId, true);
+
+    expect(repeatedArchivedTasks).toEqual(archivedTasks);
+
+    const resumeResult = await setTaskArchived(userId, task.id, false);
+
+    expect(resumeResult.status).toBe("SUCCESS");
+    expect(await getTasks(userId, true)).toEqual([]);
+
+    const activeTasks = await getTasks(userId);
+
+    expect(activeTasks).toHaveLength(1);
+
+    expect(activeTasks[0]).toMatchObject({
+      id: task.id,
+      title: task.title,
+      notes: task.notes,
+      type: task.type,
+      dueDate: task.dueDate,
+      dueTime: task.dueTime,
+      completedAt: null,
+      archivedAt: null,
+      checklistItems: task.checklistItems,
+    });
+  });
+
+  it("should prevent users from modifying tasks owned by another user", async () => {
+    const ownerId = await createTestUser();
+    const otherUserId = await createTestUser();
+
+    const task = await createTask(ownerId, {
+      title: "Private task",
+      type: "SIMPLE",
+    });
+
+    const updateResult = await updateTask(
+      otherUserId,
+      task.id,
+      { title: "Unauthorized update" },
+      "2026-12-29",
+    );
+
+    const archiveResult = await setTaskArchived(otherUserId, task.id, true);
+
+    expect(updateResult.status).toBe("NOT_FOUND");
+    expect(archiveResult.status).toBe("NOT_FOUND");
+
+    await setTaskArchived(ownerId, task.id, true);
+
+    const resumeResult = await setTaskArchived(otherUserId, task.id, false);
+
+    expect(resumeResult.status).toBe("NOT_FOUND");
+
+    const archivedTasks = await getTasks(ownerId, true);
+
+    expect(archivedTasks).toMatchObject([
+      {
+        id: task.id,
+        title: "Private task",
+        archivedAt: expect.any(Date),
+      },
+    ]);
   });
 });
