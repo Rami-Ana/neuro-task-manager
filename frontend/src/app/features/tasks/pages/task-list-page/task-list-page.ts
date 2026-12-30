@@ -1,7 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { httpResource } from '@angular/common/http';
 import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
-import { environment } from '../../../../../environments/environment';
 import { TaskForm } from '../../components/task-form/task-form';
 import { Task } from '../../models/task-model';
 import { TaskCard } from '../../components/task-card/task-card';
@@ -46,9 +44,7 @@ export class TaskListPage {
   readonly planningFilter = signal<TaskPlanningFilter>('ALL');
   readonly statusFilter = signal<TaskStatusFilter>('ACTIVE');
 
-  readonly tasks = httpResource<Task[]>(
-    () => `${environment.apiUrl}/tasks${this.showArchived() ? '?archived=true' : ''}`,
-  );
+  readonly tasks = this.api.getTasksResource(this.showArchived);
 
   readonly filteredTasks = computed(() => {
     const planning = this.planningFilter();

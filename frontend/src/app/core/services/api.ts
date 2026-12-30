@@ -1,5 +1,5 @@
-import { inject, Service } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { inject, Service, type Signal } from '@angular/core';
+import { HttpClient, httpResource } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { UserProfile } from '../models/user-model';
 import { CreateTaskDto, UpdateTaskDto } from '../../features/tasks/models/task-dto';
@@ -23,6 +23,12 @@ export class Api {
 
   updateUserProfile(displayName: string) {
     return this.http.patch<UserProfile>(`${environment.apiUrl}/auth/profile`, { displayName });
+  }
+
+  getTasksResource(showArchived: Signal<boolean>) {
+    return httpResource<Task[]>(
+      () => `${environment.apiUrl}/tasks${showArchived() ? '?archived=true' : ''}`,
+    );
   }
 
   createTask(data: CreateTaskDto) {
