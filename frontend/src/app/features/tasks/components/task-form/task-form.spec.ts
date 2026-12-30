@@ -161,19 +161,21 @@ describe('TaskForm', () => {
         expect(component.checklistItems.enabled).toBe(true);
         expect(component.checklistItems.hasError('noValidItems')).toBe(true);
 
-        component.checklistItems.at(0).setValue('   ');
+        component.checklistItems.at(0).controls.title.setValue('   ');
 
         expect(component.taskForm.invalid).toBe(true);
 
-        component.checklistItems.at(0).setValue('First item');
+        component.checklistItems.at(0).controls.title.setValue('First item');
 
         expect(component.taskForm.valid).toBe(true);
       });
 
       it('should reject checklist items exceeding 50 characters', () => {
-        component.checklistItems.at(0).setValue('a'.repeat(51));
+        component.setTaskType('CHECKLIST');
 
-        expect(component.checklistItems.at(0).hasError('maxlength')).toBe(true);
+        component.checklistItems.at(0).controls.title.setValue('a'.repeat(51));
+
+        expect(component.checklistItems.at(0).controls.title.hasError('maxlength')).toBe(true);
         expect(component.taskForm.invalid).toBe(true);
       });
 
@@ -182,7 +184,7 @@ describe('TaskForm', () => {
 
         expect(component.checklistItems.length).toBe(1);
 
-        component.checklistItems.at(0).setValue('First item');
+        component.checklistItems.at(0).controls.title.setValue('First item');
         component.addChecklistItem();
 
         expect(component.checklistItems.length).toBe(2);
@@ -193,7 +195,7 @@ describe('TaskForm', () => {
       });
 
       it('should remove items without removing the last remaining field', () => {
-        component.checklistItems.at(0).setValue('First item');
+        component.checklistItems.at(0).controls.title.setValue('First item');
         component.addChecklistItem();
 
         component.removeChecklistItem(1);
@@ -250,7 +252,7 @@ describe('TaskForm', () => {
         component.taskForm.controls.title.setValue('Test checklist');
         component.setTaskType('CHECKLIST');
 
-        component.checklistItems.at(0).setValue('  First item  ');
+        component.checklistItems.at(0).controls.title.setValue('  First item  ');
         component.addChecklistItem();
 
         component.toggleSchedule(true);
@@ -626,6 +628,130 @@ describe('TaskForm', () => {
       expect(apiMock.updateTask).not.toHaveBeenCalled();
       expect(apiMock.createTask).not.toHaveBeenCalled();
       expect(bottomSheetMock.dismiss).toHaveBeenCalledExactlyOnceWith();
+    });
+  });
+
+  describe('Checklist edit mode', () => {
+    const editableChecklist: Task = {
+      ...mockTask,
+      title: 'Test checklist',
+      type: 'CHECKLIST',
+      checklistItems: [
+        {
+          id: 'item-001',
+          taskId: mockTask.id,
+          title: 'First item',
+          position: 0,
+          isDone: true,
+        },
+        {
+          id: 'item-002',
+          taskId: mockTask.id,
+          title: 'Second item',
+          position: 1,
+          isDone: false,
+        },
+      ],
+    };
+
+    beforeEach(async () => {
+      await createForm(editableChecklist);
+    });
+
+    it('should preload existing checklist items with their identifiers', () => {
+      expect(component.isEditMode).toBe(true);
+      expect(component.checklistItems.enabled).toBe(true);
+      expect(component.taskForm.valid).toBe(true);
+
+      expect(component.checklistItems.getRawValue()).toEqual([
+        { id: 'item-001', title: 'First item' },
+        { id: 'item-002', title: 'Second item' },
+      ]);
+
+      fixture.detectChanges();
+
+      const element: HTMLElement = fixture.nativeElement;
+
+      expect(element.querySelector('.task-type-selector')).toBeNull();
+
+      const inputs = element.querySelectorAll<HTMLInputElement>('.checklist-item input');
+
+      expect(inputs.length).toBe(2);
+      expect(inputs[0].value).toBe('First item');
+      expect(inputs[1].value).toBe('Second item');
+    });
+
+    it('should edit, remove and add checklist items in a single request', async () => {
+      component.checklistItems.at(0).controls.title.setValue('Updated item');
+
+      component.removeChecklistItem(1);
+
+      component.addChecklistItem();
+
+      component.checklistItems.at(1).controls.title.setValue('  New item  ');
+
+      const updatedTask: Task = {
+        ...editableChecklist,
+        checklistItems: [
+          {
+            ...editableChecklist.checklistItems[0],
+            title: 'Updated item',
+          },
+          {
+            id: 'item-003',
+            taskId: mockTask.id,
+            title: 'New item',
+            position: 1,
+            isDone: false,
+          },
+        ],
+      };
+
+      apiMock.updateTask.mockReturnValue(of(updatedTask));
+
+      await component.onSubmit();
+
+      expect(apiMock.updateTask).toHaveBeenCalledExactlyOnceWith(editableChecklist.id, {
+        title: 'Test checklist',
+        notes: null,
+        dueDate: null,
+        dueTime: null,
+        checklistItems: [{ id: 'item-001', title: 'Updated item' }, { title: 'New item' }],
+      });
+
+      expect(apiMock.createTask).not.toHaveBeenCalled();
+      expect(bottomSheetMock.dismiss).toHaveBeenCalledExactlyOnceWith(updatedTask);
+    });
+
+    it('should not submit checklist items when they have not changed', async () => {
+      component.taskForm.controls.title.setValue('Updated checklist');
+
+      const updatedTask: Task = {
+        ...editableChecklist,
+        title: 'Updated checklist',
+      };
+
+      apiMock.updateTask.mockReturnValue(of(updatedTask));
+
+      await component.onSubmit();
+
+      expect(apiMock.updateTask).toHaveBeenCalledExactlyOnceWith(editableChecklist.id, {
+        title: 'Updated checklist',
+        notes: null,
+        dueDate: null,
+        dueTime: null,
+      });
+    });
+
+    it('should reject empty titles in existing checklist items', async () => {
+      component.checklistItems.at(0).controls.title.setValue('   ');
+
+      expect(component.taskForm.invalid).toBe(true);
+
+      await component.onSubmit();
+
+      expect(apiMock.updateTask).not.toHaveBeenCalled();
+      expect(bottomSheetMock.dismiss).not.toHaveBeenCalled();
     });
   });
 });

@@ -20,4 +20,8 @@ export interface UpdateTaskDto {
   tagId?: string | null;
   dueDate?: string | null;
   dueTime?: string | null;
+  checklistItems?: {
+    id?: string;
+    title: string;
+  }[];
 }
