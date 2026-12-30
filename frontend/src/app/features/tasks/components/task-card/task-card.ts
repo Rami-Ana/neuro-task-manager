@@ -20,6 +20,10 @@ export class TaskCard {
   readonly resumeRequested = output<void>();
   readonly detailsRequested = output<void>();
   readonly completionRequested = output<void>();
+  readonly checklistItemCompletionRequested = output<{
+    itemId: string;
+    isDone: boolean;
+  }>();
 
   readonly dueDate = computed(() => {
     const date = this.task().dueDate;

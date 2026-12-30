@@ -4,6 +4,7 @@ import { authMiddleware } from "../middlewares/auth-middleware.js";
 import {
   createTask,
   getTasks,
+  setChecklistItemDone,
   setTaskArchived,
   setTaskCompleted,
   updateTask,
@@ -82,6 +83,70 @@ router.post("/", authMiddleware, async (req, res) => {
   }
 });
 
+router.patch<{ id: string; itemId: string }>(
+  "/:id/checklist-items/:itemId",
+  authMiddleware,
+  async (req, res) => {
+    const body: unknown = req.body;
+
+    if (
+      typeof body !== "object" ||
+      body === null ||
+      Array.isArray(body) ||
+      Object.keys(body).length !== 1 ||
+      !("isDone" in body) ||
+      typeof body.isDone !== "boolean"
+    ) {
+      return res.status(400).json({
+        code: "INVALID_INPUT",
+        message: "Invalid checklist item state",
+      });
+    }
+
+    try {
+      const result = await setChecklistItemDone(
+        res.locals.userId,
+        req.params.id,
+        req.params.itemId,
+        body.isDone,
+      );
+
+      if (result.status === "NOT_FOUND") {
+        return res.status(404).json({
+          code: "CHECKLIST_ITEM_NOT_FOUND",
+          message: "Task or checklist item not found",
+        });
+      }
+
+      if (result.status === "CONFLICT") {
+        return res.status(409).json({
+          code: "TASK_STATE_CONFLICT",
+          message: "Checklist item cannot be modified",
+        });
+      }
+
+      return res.status(200).json(toTaskResponse(result.task));
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2025"
+      ) {
+        return res.status(404).json({
+          code: "CHECKLIST_ITEM_NOT_FOUND",
+          message: "Task or checklist item not found",
+        });
+      }
+
+      console.error("Checklist item update failed:", error);
+
+      return res.status(500).json({
+        code: "CHECKLIST_ITEM_UPDATE_FAILED",
+        message: "Unable to update checklist item",
+      });
+    }
+  },
+);
+
 router.patch("/:id/archive", authMiddleware, changeArchiveState(true));
 
 router.patch("/:id/resume", authMiddleware, changeArchiveState(false));
@@ -114,6 +179,14 @@ router.patch<{ id: string }>("/:id", authMiddleware, async (req, res) => {
     data.tagId = data.tagId?.trim() || null;
   }
 
+  if (data.checklistItems !== undefined) {
+    data.checklistItems = data.checklistItems.map((item) => ({
+      ...item,
+      ...(item.id !== undefined ? { id: item.id.trim() } : {}),
+      title: item.title.trim(),
+    }));
+  }
+
   try {
     const result = await updateTask(
       res.locals.userId,
@@ -140,6 +213,20 @@ router.patch<{ id: string }>("/:id", authMiddleware, async (req, res) => {
       return res.status(400).json({
         code: "INVALID_INPUT",
         message: "Invalid task schedule",
+      });
+    }
+
+    if (result.status === "INVALID_CHECKLIST") {
+      return res.status(400).json({
+        code: "INVALID_INPUT",
+        message: "Invalid checklist data",
+      });
+    }
+
+    if (result.status === "CHECKLIST_ITEM_NOT_FOUND") {
+      return res.status(404).json({
+        code: "CHECKLIST_ITEM_NOT_FOUND",
+        message: "Checklist item not found",
       });
     }
 
@@ -288,6 +375,21 @@ function isValidChecklistItem(value: unknown): value is { title: string } {
   );
 }
 
+function isValidUpdateChecklistItem(
+  value: unknown,
+): value is { id?: string; title: string } {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.keys(value).every((key) => key === "id" || key === "title") &&
+    "title" in value &&
+    isValidTitle(value.title) &&
+    (!("id" in value) ||
+      (typeof value.id === "string" && value.id.trim().length > 0))
+  );
+}
+
 function isValidCreateTaskBody(body: unknown): body is CreateTaskBody {
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
     return false;
@@ -363,7 +465,14 @@ function isValidUpdateTaskBody(body: unknown): body is UpdateTaskData {
 
   const data = body as Record<string, unknown>;
 
-  const allowedFields = ["title", "notes", "tagId", "dueDate", "dueTime"];
+  const allowedFields = [
+    "title",
+    "notes",
+    "tagId",
+    "dueDate",
+    "dueTime",
+    "checklistItems",
+  ];
   const fields = Object.keys(data);
 
   if (
@@ -397,6 +506,24 @@ function isValidUpdateTaskBody(body: unknown): body is UpdateTaskData {
 
   if (data.dueTime != null && !isValidTime(data.dueTime)) {
     return false;
+  }
+
+  if (data.checklistItems !== undefined) {
+    if (
+      !Array.isArray(data.checklistItems) ||
+      data.checklistItems.length === 0 ||
+      !data.checklistItems.every(isValidUpdateChecklistItem)
+    ) {
+      return false;
+    }
+
+    const ids = data.checklistItems.flatMap((item) =>
+      item.id ? [item.id.trim()] : [],
+    );
+
+    if (new Set(ids).size !== ids.length) {
+      return false;
+    }
   }
 
   return true;

@@ -92,6 +92,9 @@
         (archiveRequested)="changeArchiveState(task, true)"
         (resumeRequested)="changeArchiveState(task, false)"
         (completionRequested)="changeCompletionState(task)"
+        (checklistItemCompletionRequested)="
+          changeChecklistItemState(task, $event.itemId, $event.isDone)
+        "
       />
     } @empty {
       <div class="card">

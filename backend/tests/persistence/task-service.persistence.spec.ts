@@ -7,6 +7,7 @@ import {
   createTask,
   getTasks,
   updateTask,
+  setChecklistItemDone,
   setTaskArchived,
   setTaskCompleted,
 } from "../../src/services/task-service.js";
@@ -492,6 +493,65 @@ describe("Task persistence", () => {
     expect(storedTask.checklistItems.every((item) => item.isDone)).toBe(true);
   });
 
+  it("should keep a checklist consistent during concurrent completion and item updates", async () => {
+    const userId = await createTestUser();
+
+    const task = await createTask(userId, {
+      title: "Concurrent checklist",
+      type: "CHECKLIST",
+      checklistItems: [{ title: "First item" }],
+    });
+
+    const [item] = task.checklistItems;
+
+    if (!item) {
+      throw new Error("Expected a checklist item");
+    }
+
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const markedResult = await setChecklistItemDone(
+        userId,
+        task.id,
+        item.id,
+        true,
+      );
+
+      expect(markedResult.status).toBe("SUCCESS");
+
+      const completeTask = () => setTaskCompleted(userId, task.id, true);
+
+      const uncheckItem = () =>
+        setChecklistItemDone(userId, task.id, item.id, false);
+
+      const [firstResult, secondResult] =
+        attempt % 2 === 0
+          ? await Promise.all([completeTask(), uncheckItem()])
+          : await Promise.all([uncheckItem(), completeTask()]);
+
+      const completionResult = attempt % 2 === 0 ? firstResult : secondResult;
+
+      const itemResult = attempt % 2 === 0 ? secondResult : firstResult;
+
+      expect(["SUCCESS", "CONFLICT"]).toContain(completionResult.status);
+      expect(itemResult.status).toBe("SUCCESS");
+
+      const storedTask = await prisma.task.findUnique({
+        where: { id: task.id },
+        include: { checklistItems: true },
+      });
+
+      expect(storedTask).toMatchObject({
+        completedAt: null,
+        checklistItems: [
+          {
+            id: item.id,
+            isDone: false,
+          },
+        ],
+      });
+    }
+  }, 30_000);
+
   it("should prevent changing the completion state of paused tasks", async () => {
     const userId = await createTestUser();
 
@@ -561,4 +621,338 @@ describe("Task persistence", () => {
 
     expect(storedTask).toEqual(completedTask);
   });
+
+  it("should persist checklist item states and reopen a completed checklist", async () => {
+    const userId = await createTestUser();
+
+    const task = await createTask(userId, {
+      title: "Test checklist",
+      type: "CHECKLIST",
+      checklistItems: [{ title: "First item" }],
+    });
+
+    const item = task.checklistItems[0]!;
+
+    const marked = await setChecklistItemDone(userId, task.id, item.id, true);
+
+    expect(marked.status).toBe("SUCCESS");
+
+    const markedTask = await prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+      include: { checklistItems: true },
+    });
+
+    expect(markedTask.checklistItems[0]?.isDone).toBe(true);
+    expect(markedTask.completedAt).toBeNull();
+
+    const completed = await setTaskCompleted(userId, task.id, true);
+
+    expect(completed.status).toBe("SUCCESS");
+
+    const unmarked = await setChecklistItemDone(
+      userId,
+      task.id,
+      item.id,
+      false,
+    );
+
+    expect(unmarked.status).toBe("SUCCESS");
+
+    const storedTask = await prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+      include: { checklistItems: true },
+    });
+
+    expect(storedTask.completedAt).toBeNull();
+    expect(storedTask.checklistItems[0]?.id).toBe(item.id);
+    expect(storedTask.checklistItems[0]?.isDone).toBe(false);
+  }, 30_000);
+
+  it("should edit, remove and create checklist items while preserving progress", async () => {
+    const userId = await createTestUser();
+
+    const task = await createTask(userId, {
+      title: "Test checklist",
+      type: "CHECKLIST",
+      checklistItems: [{ title: "Item to remove" }, { title: "Item to edit" }],
+    });
+
+    const removedItem = task.checklistItems[0]!;
+    const retainedItem = task.checklistItems[1]!;
+
+    const marked = await setChecklistItemDone(
+      userId,
+      task.id,
+      retainedItem.id,
+      true,
+    );
+
+    expect(marked.status).toBe("SUCCESS");
+
+    const result = await updateTask(
+      userId,
+      task.id,
+      {
+        checklistItems: [
+          { id: retainedItem.id, title: "Updated item" },
+          { title: "New item" },
+        ],
+      },
+      "2026-12-30",
+    );
+
+    expect(result.status).toBe("SUCCESS");
+
+    const storedTask = await prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+      include: {
+        checklistItems: {
+          orderBy: { position: "asc" },
+        },
+      },
+    });
+
+    expect(storedTask.checklistItems).toHaveLength(2);
+
+    expect(storedTask.checklistItems).toMatchObject([
+      {
+        id: retainedItem.id,
+        title: "Updated item",
+        position: 0,
+        isDone: true,
+      },
+      {
+        title: "New item",
+        position: 1,
+        isDone: false,
+      },
+    ]);
+
+    const deletedItem = await prisma.checklistItem.findUnique({
+      where: { id: removedItem.id },
+    });
+
+    expect(deletedItem).toBeNull();
+
+    expect(storedTask.checklistItems[1]?.id).not.toBe(removedItem.id);
+    expect(storedTask.checklistItems[1]?.id).not.toBe(retainedItem.id);
+  }, 30_000);
+
+  it("should reopen a completed checklist when adding a new item", async () => {
+    const userId = await createTestUser();
+
+    const task = await createTask(userId, {
+      title: "Completed checklist",
+      type: "CHECKLIST",
+      checklistItems: [{ title: "First item" }],
+    });
+
+    const item = task.checklistItems[0]!;
+
+    const marked = await setChecklistItemDone(userId, task.id, item.id, true);
+
+    expect(marked.status).toBe("SUCCESS");
+
+    const completed = await setTaskCompleted(userId, task.id, true);
+
+    expect(completed.status).toBe("SUCCESS");
+
+    const completedTask = await prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+    });
+
+    expect(completedTask.completedAt).toBeInstanceOf(Date);
+
+    const result = await updateTask(
+      userId,
+      task.id,
+      {
+        checklistItems: [
+          { id: item.id, title: "First item" },
+          { title: "New pending item" },
+        ],
+      },
+      "2026-12-30",
+    );
+
+    expect(result.status).toBe("SUCCESS");
+
+    const storedTask = await prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+      include: {
+        checklistItems: {
+          orderBy: { position: "asc" },
+        },
+      },
+    });
+
+    expect(storedTask.completedAt).toBeNull();
+
+    expect(storedTask.checklistItems).toMatchObject([
+      {
+        id: item.id,
+        isDone: true,
+      },
+      {
+        title: "New pending item",
+        isDone: false,
+      },
+    ]);
+
+    const rejected = await setTaskCompleted(userId, task.id, true);
+
+    expect(rejected.status).toBe("CONFLICT");
+  }, 30_000);
+
+  it("should reject invalid checklist edits without changing stored data", async () => {
+    const userId = await createTestUser();
+
+    const task = await createTask(userId, {
+      title: "Original checklist",
+      type: "CHECKLIST",
+      checklistItems: [{ title: "Original item" }],
+    });
+
+    const item = task.checklistItems[0]!;
+
+    const emptyChecklist = await updateTask(
+      userId,
+      task.id,
+      { checklistItems: [] },
+      "2026-12-30",
+    );
+
+    expect(emptyChecklist.status).toBe("INVALID_CHECKLIST");
+
+    const duplicatedItems = await updateTask(
+      userId,
+      task.id,
+      {
+        checklistItems: [
+          { id: item.id, title: "First item" },
+          { id: item.id, title: "Duplicated item" },
+        ],
+      },
+      "2026-12-30",
+    );
+
+    expect(duplicatedItems.status).toBe("INVALID_CHECKLIST");
+
+    const storedTask = await prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+      include: { checklistItems: true },
+    });
+
+    expect(storedTask).toEqual(task);
+  }, 30_000);
+
+  it("should prevent unauthorized and paused checklist modifications", async () => {
+    const ownerId = await createTestUser();
+    const otherUserId = await createTestUser();
+
+    const task = await createTask(ownerId, {
+      title: "Private checklist",
+      type: "CHECKLIST",
+      checklistItems: [{ title: "Private item" }],
+    });
+
+    const otherTask = await createTask(otherUserId, {
+      title: "Other checklist",
+      type: "CHECKLIST",
+      checklistItems: [{ title: "Other item" }],
+    });
+
+    const item = task.checklistItems[0]!;
+    const otherItem = otherTask.checklistItems[0]!;
+
+    const unauthorizedChange = await setChecklistItemDone(
+      otherUserId,
+      task.id,
+      item.id,
+      true,
+    );
+
+    expect(unauthorizedChange.status).toBe("NOT_FOUND");
+
+    const foreignItemChange = await setChecklistItemDone(
+      ownerId,
+      task.id,
+      otherItem.id,
+      true,
+    );
+
+    expect(foreignItemChange.status).toBe("NOT_FOUND");
+
+    const unauthorizedEdit = await updateTask(
+      otherUserId,
+      task.id,
+      {
+        checklistItems: [{ id: item.id, title: "Unauthorized edit" }],
+      },
+      "2026-12-30",
+    );
+
+    expect(unauthorizedEdit.status).toBe("NOT_FOUND");
+
+    const foreignItemEdit = await updateTask(
+      ownerId,
+      task.id,
+      {
+        title: "Unauthorized change",
+        checklistItems: [
+          { id: item.id, title: "Modified item" },
+          { id: otherItem.id, title: "Foreign item" },
+        ],
+      },
+      "2026-12-30",
+    );
+
+    expect(foreignItemEdit.status).toBe("CHECKLIST_ITEM_NOT_FOUND");
+
+    const unchangedTask = await prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+      include: { checklistItems: true },
+    });
+
+    expect(unchangedTask).toEqual(task);
+
+    const archived = await setTaskArchived(ownerId, task.id, true);
+
+    expect(archived.status).toBe("SUCCESS");
+
+    const pausedChange = await setChecklistItemDone(
+      ownerId,
+      task.id,
+      item.id,
+      true,
+    );
+
+    expect(pausedChange.status).toBe("CONFLICT");
+
+    const pausedEdit = await updateTask(
+      ownerId,
+      task.id,
+      {
+        checklistItems: [{ id: item.id, title: "Unauthorized edit" }],
+      },
+      "2026-12-30",
+    );
+
+    expect(pausedEdit.status).toBe("CONFLICT");
+
+    const storedTask = await prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+      include: { checklistItems: true },
+    });
+
+    const storedOtherTask = await prisma.task.findUniqueOrThrow({
+      where: { id: otherTask.id },
+      include: { checklistItems: true },
+    });
+
+    expect(storedTask.archivedAt).toBeInstanceOf(Date);
+    expect(storedTask.title).toBe(task.title);
+    expect(storedTask.checklistItems).toEqual(task.checklistItems);
+    expect(storedOtherTask).toEqual(otherTask);
+  }, 30_000);
 });

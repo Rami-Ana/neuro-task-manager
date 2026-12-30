@@ -162,6 +162,7 @@ export class TaskListPage {
         : 'No hemos podido retomar la tarea. Inténtalo de nuevo.',
     );
   }
+
   changeCompletionState(task: Task): Promise<void> {
     const completed = task.status === 'COMPLETED';
 
@@ -170,12 +171,22 @@ export class TaskListPage {
       completed
         ? 'No hemos podido deshacer la tarea. Inténtalo de nuevo.'
         : 'No hemos podido completar la tarea. Inténtalo de nuevo.',
+      'update',
+    );
+  }
+
+  changeChecklistItemState(task: Task, itemId: string, isDone: boolean): Promise<void> {
+    return this.runTaskAction(
+      () => this.api.setChecklistItemDone(task.id, itemId, isDone),
+      'No hemos podido actualizar el ítem. Inténtalo de nuevo.',
+      'update',
     );
   }
 
   private async runTaskAction(
     request: () => Observable<Task>,
     errorMessage: string,
+    refreshMode: 'reload' | 'update' = 'reload',
   ): Promise<void> {
     if (this.actionPending()) {
       return;
@@ -185,8 +196,15 @@ export class TaskListPage {
     this.actionPending.set(true);
 
     try {
-      await firstValueFrom(request());
-      this.tasks.reload();
+      const updatedTask = await firstValueFrom(request());
+
+      if (refreshMode === 'update') {
+        this.tasks.update((tasks) =>
+          tasks?.map((task) => (task.id === updatedTask.id ? updatedTask : task)),
+        );
+      } else {
+        this.tasks.reload();
+      }
     } catch {
       this.actionError.set(errorMessage);
     } finally {

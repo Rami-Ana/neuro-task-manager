@@ -13,15 +13,15 @@ import { SwitchButton } from '../../../../shared/components/switch-button/switch
 import { Api } from '../../../../core/services/api';
 
 import { Task, TaskType } from '../../models/task-model';
-import { CreateTaskDto } from '../../models/task-dto';
+import { CreateTaskDto, UpdateTaskDto } from '../../models/task-dto';
 import { getTodayDate } from '../../../../shared/utils/date-utils';
 import { DatePicker } from '../../../../shared/components/date-picker/date-picker';
 import { TimePicker } from '../../../../shared/components/time-picker/time-picker';
 
 const atLeastOneChecklistItem: ValidatorFn = (control) => {
-  const items = control.value as string[];
+  const items = control.value as { id: string; title: string }[];
 
-  return items.some((item) => item.trim().length > 0) ? null : { noValidItems: true };
+  return items.some((item) => item.title.trim().length > 0) ? null : { noValidItems: true };
 };
 
 function noPastDate(originalDate: string | null = null): ValidatorFn {
@@ -93,6 +93,20 @@ export class TaskForm {
         dueDate: this.taskToEdit.dueDate ?? '',
         dueTime: this.taskToEdit.dueTime ?? '',
       });
+
+      if (this.taskToEdit.type === 'CHECKLIST') {
+        this.checklistItems.clear();
+
+        for (const item of this.taskToEdit.checklistItems) {
+          this.checklistItems.push(this.createChecklistItem(item));
+        }
+
+        if (this.checklistItems.length === 0) {
+          this.checklistItems.push(this.createChecklistItem());
+        }
+
+        this.checklistItems.enable();
+      }
     }
   }
 
@@ -110,6 +124,13 @@ export class TaskForm {
 
     const values = this.taskForm.getRawValue();
 
+    const checklistItems = values.checklistItems
+      .map((item) => ({
+        id: item.id,
+        title: item.title.trim(),
+      }))
+      .filter((item) => item.title.length > 0);
+
     const commonData = {
       title: values.title.trim(),
       notes: values.notes.trim() || null,
@@ -122,7 +143,28 @@ export class TaskForm {
 
     try {
       if (this.taskToEdit) {
-        const task = await firstValueFrom(this.api.updateTask(this.taskToEdit.id, commonData));
+        const originalItems = this.taskToEdit.checklistItems;
+
+        const checklistChanged =
+          this.taskToEdit.type === 'CHECKLIST' &&
+          (checklistItems.length !== originalItems.length ||
+            checklistItems.some(
+              (item, index) =>
+                item.id !== originalItems[index]?.id || item.title !== originalItems[index]?.title,
+            ));
+
+        const data: UpdateTaskDto = {
+          ...commonData,
+          ...(checklistChanged
+            ? {
+                checklistItems: checklistItems.map((item) =>
+                  item.id ? { id: item.id, title: item.title } : { title: item.title },
+                ),
+              }
+            : {}),
+        };
+
+        const task = await firstValueFrom(this.api.updateTask(this.taskToEdit.id, data));
 
         this.bottomSheetRef.dismiss(task);
       } else {
@@ -132,10 +174,7 @@ export class TaskForm {
           tagId: values.tagId || null,
           checklistItems:
             values.type === 'CHECKLIST'
-              ? values.checklistItems
-                  .map((title) => title.trim())
-                  .filter((title) => title.length > 0)
-                  .map((title) => ({ title }))
+              ? checklistItems.map((item) => ({ title: item.title }))
               : [],
         };
 
@@ -156,11 +195,20 @@ export class TaskForm {
   }
 
   get hasEmptyChecklistItems(): boolean {
-    return this.checklistItems.controls.some((item) => !item.value.trim());
+    return this.checklistItems.controls.some((item) => !item.controls.title.value.trim());
   }
 
-  private createChecklistItem() {
-    return this.fb.control('', [Validators.maxLength(this.maxChecklistItemLength)]);
+  private createChecklistItem(item?: { id: string; title: string }) {
+    return this.fb.group({
+      id: [item?.id ?? ''],
+      title: [
+        item?.title ?? '',
+        [
+          Validators.maxLength(this.maxChecklistItemLength),
+          ...(item ? [Validators.required, Validators.pattern(/\S/)] : []),
+        ],
+      ],
+    });
   }
 
   setTaskType(type: TaskType): void {

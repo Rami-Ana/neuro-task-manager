@@ -173,9 +173,27 @@
       <ul class="task-checklist">
         @for (item of task().checklistItems; track item.id) {
           <li [class.item-completed]="item.isDone">
-            <span role="img" [attr.aria-label]="item.isDone ? 'Hecho' : 'Pendiente'">
-              {{ item.isDone ? '✓' : '○' }}
-            </span>
+            @if (task().status === 'ARCHIVED') {
+              <span role="img" [attr.aria-label]="item.isDone ? 'Hecho' : 'Pendiente'">
+                {{ item.isDone ? '✓' : '○' }}
+              </span>
+            } @else {
+              <label class="checkbox-control">
+                <input
+                  type="checkbox"
+                  [checked]="item.isDone"
+                  [disabled]="actionPending()"
+                  [attr.aria-label]="'Paso: ' + item.title"
+                  (click)="
+                    $event.preventDefault();
+                    checklistItemCompletionRequested.emit({
+                      itemId: item.id,
+                      isDone: !item.isDone,
+                    })
+                  "
+                />
+              </label>
+            }
 
             <span>{{ item.title }}</span>
           </li>
