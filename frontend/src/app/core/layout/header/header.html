@@ -1,0 +1,16 @@
+<header class="header">
+  <div class="header__left">
+    <a class="header__avatar" routerLink="/profile" aria-label="Acceder a mi perfil">
+      @if (initials()) {
+        {{ initials() }}
+      } @else {
+        <mat-icon aria-hidden="true">person</mat-icon>
+      }
+    </a>
+
+    <div class="header__content">
+      <h1 class="header__title">{{ title() }}</h1>
+      <p class="header__date">{{ today }}</p>
+    </div>
+  </div>
+</header>

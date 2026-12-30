@@ -1,0 +1,17 @@
+<button
+  type="button"
+  class="switch-button"
+  role="switch"
+  [attr.aria-checked]="checked()"
+  [class.is-checked]="checked()"
+  [class.label-after]="labelPosition() === 'after'"
+  [disabled]="disabled()"
+  [attr.aria-label]="accessibleLabel()"
+  (click)="toggle()"
+>
+  <span class="switch-label">{{ label() }}</span>
+
+  <span class="switch-track" aria-hidden="true">
+    <span class="switch-thumb"></span>
+  </span>
+</button>

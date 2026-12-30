@@ -1,0 +1,256 @@
+<section class="form-container form-container--scrollable">
+  <header class="form-header">
+    <h2>{{ isEditMode ? 'Editar tarea' : 'Crear tarea' }}</h2>
+    <app-close-button [disabled]="isLoading()" (closed)="close()" />
+  </header>
+
+  <form
+    class="form-content"
+    [formGroup]="taskForm"
+    (ngSubmit)="onSubmit()"
+    [attr.aria-busy]="isLoading()"
+  >
+    <div class="form-body">
+      <fieldset class="form-fields" [disabled]="isLoading()">
+        <p class="form-hint">Los campos marcados con * son obligatorios.</p>
+        <!-- Título -->
+        <div class="form-field">
+          <label for="task-title">
+            1. Título
+            <span class="required-mark" aria-hidden="true">*</span>
+          </label>
+
+          <input
+            id="task-title"
+            type="text"
+            formControlName="title"
+            placeholder="Ej. Comprar ingredientes"
+            [maxlength]="maxTitleLength"
+            required
+            [attr.aria-invalid]="taskForm.controls.title.touched && taskForm.controls.title.invalid"
+            [attr.aria-describedby]="
+              taskForm.controls.title.touched && taskForm.controls.title.invalid
+                ? 'task-title-error'
+                : taskForm.controls.title.value.length >= maxTitleLength
+                  ? 'task-title-hint'
+                  : null
+            "
+          />
+
+          @if (taskForm.controls.title.value.length >= maxTitleLength) {
+            <p id="task-title-hint" class="form-hint" aria-live="polite">
+              Límite de {{ maxTitleLength }} caracteres alcanzado. Utiliza un título breve y añade
+              más detalles en la descripción.
+            </p>
+          }
+
+          @if (taskForm.controls.title.touched && taskForm.controls.title.invalid) {
+            <p id="task-title-error" class="field-error">Introduce un título válido.</p>
+          }
+        </div>
+        <!-- Descripción -->
+        <div class="form-field">
+          <label for="task-notes">2. Descripción</label>
+
+          <textarea
+            id="task-notes"
+            formControlName="notes"
+            placeholder="Notas rápidas o detalles de la tarea..."
+            maxlength="1000"
+            rows="3"
+          ></textarea>
+        </div>
+
+        <!-- Horario -->
+        <section class="form-section">
+          <div class="form-section-header">
+            <h3>3. Horario</h3>
+
+            <app-switch-button
+              [label]="hasSchedule() ? 'Con horario' : 'Sin horario'"
+              [checked]="hasSchedule()"
+              [disabled]="isLoading()"
+              (checkedChange)="toggleSchedule($event)"
+            />
+          </div>
+
+          @if (hasSchedule()) {
+            <div class="schedule-fields">
+              <div class="form-field">
+                <span id="task-date-label" class="form-label">
+                  Fecha
+                  <span class="required-mark" aria-hidden="true">*</span>
+                </span>
+
+                <app-date-picker
+                  formControlName="dueDate"
+                  [minDate]="minDate"
+                  role="group"
+                  aria-labelledby="task-date-label"
+                  [attr.aria-invalid]="
+                    taskForm.controls.dueDate.touched && taskForm.controls.dueDate.invalid
+                  "
+                  [attr.aria-describedby]="
+                    taskForm.controls.dueDate.touched && taskForm.controls.dueDate.invalid
+                      ? 'task-date-error'
+                      : null
+                  "
+                />
+
+                @if (taskForm.controls.dueDate.touched && taskForm.controls.dueDate.invalid) {
+                  <p id="task-date-error" class="field-error">
+                    @if (taskForm.controls.dueDate.hasError('pastDate')) {
+                      Selecciona una fecha igual o posterior a hoy.
+                    } @else {
+                      Selecciona una fecha.
+                    }
+                  </p>
+                }
+              </div>
+
+              <div class="form-field">
+                <span id="task-time-label" class="form-label"> Hora (opcional) </span>
+
+                <app-time-picker
+                  formControlName="dueTime"
+                  role="group"
+                  aria-labelledby="task-time-label"
+                />
+              </div>
+            </div>
+          }
+        </section>
+
+        @if (!isEditMode) {
+          <!-- Tipo de tarea -->
+          <section class="form-section">
+            <h3>4. Tipo de tarea</h3>
+
+            <div class="task-type-selector" role="group" aria-label="Tipo de tarea">
+              <button
+                type="button"
+                [class.selected]="taskForm.controls.type.value === 'SIMPLE'"
+                [attr.aria-pressed]="taskForm.controls.type.value === 'SIMPLE'"
+                (click)="setTaskType('SIMPLE')"
+              >
+                Tarea sencilla
+              </button>
+
+              <button
+                type="button"
+                [class.selected]="taskForm.controls.type.value === 'CHECKLIST'"
+                [attr.aria-pressed]="taskForm.controls.type.value === 'CHECKLIST'"
+                (click)="setTaskType('CHECKLIST')"
+              >
+                Lista
+              </button>
+            </div>
+
+            @if (taskForm.controls.type.value === 'CHECKLIST') {
+              <div class="checklist" formArrayName="checklistItems">
+                <p class="form-hint">
+                  Ítems de la lista
+                  <span class="required-mark" aria-hidden="true">*</span>
+                  — Añade al menos uno.
+                </p>
+                @for (item of checklistItems.controls; track item; let i = $index) {
+                  <div class="checklist-item">
+                    <div class="form-field">
+                      <input
+                        type="text"
+                        [formControlName]="i"
+                        [attr.aria-label]="'Ítem ' + (i + 1)"
+                        [attr.aria-describedby]="
+                          item.touched && item.invalid
+                            ? 'checklist-error-' + i
+                            : item.value.length >= maxChecklistItemLength
+                              ? 'checklist-hint-' + i
+                              : null
+                        "
+                        placeholder="Nuevo ítem de lista..."
+                        [maxlength]="maxChecklistItemLength"
+                        [attr.aria-invalid]="item.touched && item.invalid"
+                      />
+
+                      @if (item.value.length >= maxChecklistItemLength) {
+                        <p [id]="'checklist-hint-' + i" class="form-hint" aria-live="polite">
+                          Límite de {{ maxChecklistItemLength }} caracteres alcanzado. Intenta
+                          resumir el ítem.
+                        </p>
+                      }
+
+                      @if (item.touched && item.invalid) {
+                        <p [id]="'checklist-error-' + i" class="field-error">
+                          Introduce un ítem válido.
+                        </p>
+                      }
+                    </div>
+
+                    <button
+                      type="button"
+                      class="btn-icon btn-icon--small"
+                      [attr.aria-label]="'Eliminar ítem ' + (i + 1)"
+                      [disabled]="checklistItems.length === 1"
+                      (click)="removeChecklistItem(i)"
+                    >
+                      ×
+                    </button>
+                  </div>
+                }
+
+                <button
+                  type="button"
+                  class="btn-dashed"
+                  [disabled]="checklistItems.invalid || hasEmptyChecklistItems"
+                  (click)="addChecklistItem()"
+                >
+                  + Añadir ítem
+                </button>
+
+                @if (checklistItems.hasError('noValidItems')) {
+                  <p class="form-hint" aria-live="polite">
+                    Introduce al menos un ítem para guardar la lista.
+                  </p>
+                } @else if (hasEmptyChecklistItems) {
+                  <p class="form-hint" aria-live="polite">Los ítems vacíos no se guardarán.</p>
+                }
+              </div>
+            }
+          </section>
+
+          <!-- Etiqueta -->
+          <div class="form-field">
+            <label for="task-tag">5. Etiqueta</label>
+
+            <select id="task-tag" formControlName="tagId">
+              <option value="">Sin etiqueta</option>
+            </select>
+          </div>
+        }
+      </fieldset>
+
+      @if (taskForm.invalid) {
+        <p class="form-hint" aria-live="polite">
+          Completa los campos obligatorios para guardar la tarea.
+        </p>
+      }
+
+      @if (errorMessage()) {
+        <p class="form-error" role="alert">
+          {{ errorMessage() }}
+        </p>
+      }
+    </div>
+
+    <!-- Acciones -->
+    <footer class="form-actions">
+      <button type="button" class="btn-secondary" [disabled]="isLoading()" (click)="close()">
+        Cancelar
+      </button>
+
+      <button type="submit" class="btn-primary" [disabled]="taskForm.invalid || isLoading()">
+        {{ isLoading() ? 'Guardando...' : isEditMode ? 'Guardar cambios' : 'Guardar tarea' }}
+      </button>
+    </footer>
+  </form>
+</section>

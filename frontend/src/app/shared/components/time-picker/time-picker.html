@@ -1,0 +1,72 @@
+<div class="time-picker">
+  <div class="time-picker-header">
+    <span class="time-value" aria-live="polite">
+      {{ selectedTime() || 'Sin hora' }}
+    </span>
+
+    @if (hasTime()) {
+      <button type="button" class="clear-time" [disabled]="disabled()" (click)="clearTime()">
+        Quitar hora
+      </button>
+    }
+  </div>
+
+  <div class="time-wheels">
+    <div class="time-column">
+      <span class="wheel-label">Horas</span>
+
+      <div #hoursWheel class="time-wheel" role="group" aria-label="Horas">
+        @for (hour of hours; track hour) {
+          <button
+            type="button"
+            class="time-option"
+            [class.is-selected]="hasTime() && selectedHour() === hour"
+            [attr.aria-pressed]="hasTime() && selectedHour() === hour"
+            [attr.aria-label]="hour + ' horas'"
+            [disabled]="disabled()"
+            (click)="selectHour(hour)"
+          >
+            {{ hour }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <span class="time-separator" aria-hidden="true">:</span>
+
+    <div class="time-column">
+      <span class="wheel-label">Minutos</span>
+
+      <div #minutesWheel class="time-wheel" role="group" aria-label="Minutos">
+        @for (minute of minutes; track minute) {
+          <button
+            type="button"
+            class="time-option"
+            [class.is-selected]="hasTime() && selectedMinute() === minute"
+            [attr.aria-pressed]="hasTime() && selectedMinute() === minute"
+            [attr.aria-label]="minute + ' minutos'"
+            [disabled]="disabled()"
+            (click)="selectMinute(minute)"
+          >
+            {{ minute }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="time-presets" role="group" aria-label="Horas rápidas">
+    @for (time of timePresets; track time) {
+      <button
+        type="button"
+        class="btn-secondary"
+        [class.is-selected]="selectedTime() === time"
+        [attr.aria-pressed]="selectedTime() === time"
+        [disabled]="disabled()"
+        (click)="selectPreset(time)"
+      >
+        {{ time }}
+      </button>
+    }
+  </div>
+</div>

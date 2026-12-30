@@ -1,0 +1,144 @@
+<main class="welcome">
+  <div class="welcome__content">
+    <!-- Logo -->
+    <div class="brand-icon" aria-hidden="true">
+      <svg
+        width="28"
+        height="28"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"
+        />
+        <path
+          d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"
+        />
+      </svg>
+    </div>
+
+    <p class="brand-name">Neuro Task Manager</p>
+
+    <!-- Main message -->
+    @if (needsRecovery()) {
+      <h1 class="welcome__title">
+        <span class="welcome__title-highlight">
+          @if (sessionStatus() === 'pending') {
+            Completa tu perfil
+          } @else {
+            Recupera tu sesión
+          }
+        </span>
+      </h1>
+
+      <p class="welcome__description">
+        @if (sessionStatus() === 'pending') {
+          Tu cuenta está creada, pero falta preparar tu perfil.
+        } @else {
+          Necesitamos comprobar tu perfil para continuar.
+        }
+      </p>
+    } @else {
+      <h1 class="welcome__title">
+        <span class="welcome__title-highlight">Organiza tu día</span>
+        <span class="welcome__title-subtitle">a tu ritmo</span>
+      </h1>
+    }
+  </div>
+
+  <!-- Actions -->
+  <div class="welcome__actions">
+    @if (needsRecovery()) {
+      <section
+        class="welcome__recovery"
+        aria-label="Recuperación del perfil"
+        [attr.aria-busy]="isLoading()"
+      >
+        @if (sessionStatus() === 'pending') {
+          <form class="recovery-form" [formGroup]="recoveryForm" (ngSubmit)="completeProfile()">
+            <label for="recovery-name">Nombre</label>
+
+            <input
+              id="recovery-name"
+              type="text"
+              formControlName="displayName"
+              placeholder="Tu nombre"
+              autocomplete="given-name"
+              maxlength="50"
+              required
+              [readOnly]="isLoading()"
+              [attr.aria-invalid]="
+                recoveryForm.controls.displayName.touched &&
+                recoveryForm.controls.displayName.invalid
+              "
+              [attr.aria-describedby]="
+                recoveryForm.controls.displayName.touched &&
+                recoveryForm.controls.displayName.invalid
+                  ? 'recovery-name-error'
+                  : null
+              "
+            />
+
+            @if (
+              recoveryForm.controls.displayName.touched && recoveryForm.controls.displayName.invalid
+            ) {
+              <p id="recovery-name-error" class="recovery-error">
+                Introduce un nombre válido de entre 1 y 50 caracteres.
+              </p>
+            }
+
+            <button
+              type="submit"
+              class="welcome__button welcome__button--primary"
+              [disabled]="isLoading()"
+            >
+              {{ isLoading() ? 'Completando perfil...' : 'Completar perfil' }}
+            </button>
+          </form>
+        } @else {
+          <button
+            type="button"
+            class="welcome__button welcome__button--primary"
+            [disabled]="isLoading()"
+            (click)="retryProfileCheck()"
+          >
+            {{ isLoading() ? 'Comprobando...' : 'Comprobar perfil' }}
+          </button>
+        }
+
+        <button
+          type="button"
+          class="welcome__button welcome__button--secondary"
+          [disabled]="isLoading()"
+          (click)="logout()"
+        >
+          Cerrar sesión
+        </button>
+      </section>
+    } @else {
+      <button
+        type="button"
+        class="welcome__button welcome__button--primary"
+        (click)="openRegister()"
+      >
+        Registrarme
+      </button>
+
+      <button
+        type="button"
+        class="welcome__button welcome__button--secondary"
+        (click)="openLogin()"
+      >
+        Iniciar sesión
+      </button>
+    }
+
+    @if (errorMessage(); as message) {
+      <p class="recovery-error" role="alert">{{ message }}</p>
+    }
+  </div>
+</main>

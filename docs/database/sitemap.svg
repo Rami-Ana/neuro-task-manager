@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1740" height="860" viewBox="0 0 1740 860" role="img" aria-labelledby="title description"><title id="title">Neuro Task Manager — Sitemap</title><desc id="description">Mapa de pantallas del MVP, separado entre acceso público y privado. Cinco destinos en navegación inferior y perfil desde la cabecera.</desc><rect width="100%" height="100%" fill="#eeedf4"/>
+<text x="45" y="50" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="35" fill="#4c397b" font-weight="700">Sitemap</text>
+<text x="45" y="84" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" fill="#625b75" font-weight="400">Neuro Task Manager · Organización de las pantallas</text>
+<text x="1695" y="53" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#625b75" font-weight="600">MVP · Propuesta de navegación</text>
+<path d="M870 165 V185 H175 V210 M870 185 H1020 V210" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="725" y="98" width="290" height="67" rx="12" fill="#4c397b"/>
+<text x="870.0" y="137.5" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" fill="#fff" font-weight="700">Neuro Task Manager</text>
+<text x="887" y="180" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">/ · según sesión</text>
+<rect x="45" y="210" width="260" height="64" rx="12" fill="#dcd6ee"/>
+<text x="175.0" y="248.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" fill="#392c5b" font-weight="600">Acceso público</text>
+<rect x="330" y="210" width="1365" height="64" rx="12" fill="#dcd6ee"/>
+<text x="1012.5" y="248.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" fill="#392c5b" font-weight="600">Área privada · usuario autenticado</text>
+<path d="M65 274 V494 M65 332 H86 M65 413 H86 M65 494 H86" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="86" y="302" width="219" height="60" rx="12" fill="#f9f8fc"/>
+<text x="195.5" y="330" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" fill="#392c5b" font-weight="600">Bienvenida</text>
+<text x="195.5" y="352" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">/welcome</text>
+<rect x="86" y="383" width="219" height="60" rx="12" fill="#f9f8fc"/>
+<text x="195.5" y="411" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" fill="#392c5b" font-weight="600">Iniciar sesión</text>
+<text x="195.5" y="433" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">/login</text>
+<rect x="86" y="464" width="219" height="60" rx="12" fill="#f9f8fc"/>
+<text x="195.5" y="492" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" fill="#392c5b" font-weight="600">Registrarse</text>
+<text x="195.5" y="514" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">/register</text>
+<text x="870" y="300" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#625b75" font-weight="700">NAVEGACIÓN PRINCIPAL (INFERIOR)</text>
+<text x="1592" y="300" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#625b75" font-weight="700">CABECERA</text>
+<path d="M1020 274 V318 H437.5 V345 M1020 318 H1587.5 V345" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M667.5 318 V345" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M897.5 318 V345" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1127.5 318 V345" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1357.5 318 V345" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="330" y="345" width="215" height="70" rx="12" fill="#e2ddf0"/>
+<text x="437.5" y="373" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" fill="#392c5b" font-weight="600">Inicio</text>
+<text x="437.5" y="395" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">/home</text>
+<path d="M343 415 V549" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M343 471 H362" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="362" y="440" width="183" height="62" rx="12" fill="#f9f8fc"/>
+<text x="453.5" y="468" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="600">Cosas que hacer</text>
+<text x="453.5" y="490" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">Resumen de hoy</text>
+<path d="M343 549 H362" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="362" y="518" width="183" height="62" rx="12" fill="#f9f8fc"/>
+<text x="453.5" y="546" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="600">Progreso personal</text>
+<text x="453.5" y="568" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">Resumen semanal</text>
+<rect x="560" y="345" width="215" height="70" rx="12" fill="#e2ddf0"/>
+<text x="667.5" y="373" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" fill="#392c5b" font-weight="600">Tareas</text>
+<text x="667.5" y="395" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">/tasks</text>
+<path d="M573 415 V627" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M573 471 H592" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="592" y="440" width="183" height="62" rx="12" fill="#f9f8fc"/>
+<text x="683.5" y="477.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="600">Lista y filtros</text>
+<path d="M573 549 H592" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="592" y="518" width="183" height="62" rx="12" fill="#f9f8fc"/>
+<text x="683.5" y="546" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="600">Detalle de tarea</text>
+<text x="683.5" y="568" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">/tasks/:id</text>
+<path d="M573 627 H592" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="592" y="596" width="183" height="62" rx="12" fill="#f9f8fc"/>
+<text x="683.5" y="624" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="600">Crear / editar</text>
+<text x="683.5" y="646" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">Tarea y checklist</text>
+<rect x="790" y="345" width="215" height="70" rx="12" fill="#e2ddf0"/>
+<text x="897.5" y="373" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" fill="#392c5b" font-weight="600">Rutinas</text>
+<text x="897.5" y="395" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">/routines</text>
+<path d="M803 415 V705" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M803 471 H822" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="822" y="440" width="183" height="62" rx="12" fill="#f9f8fc"/>
+<text x="913.5" y="468" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="600">Recurrentes</text>
+<text x="913.5" y="490" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">Pestaña</text>
+<path d="M803 549 H822" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="822" y="518" width="183" height="62" rx="12" fill="#f9f8fc"/>
+<text x="913.5" y="546" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="600">Acumulativas</text>
+<text x="913.5" y="568" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">Pestaña</text>
+<path d="M803 627 H822" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="822" y="596" width="183" height="62" rx="12" fill="#f9f8fc"/>
+<text x="913.5" y="624" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="600">Detalle de rutina</text>
+<text x="913.5" y="646" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">/routines/:id</text>
+<path d="M803 705 H822" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="822" y="674" width="183" height="62" rx="12" fill="#f9f8fc"/>
+<text x="913.5" y="702" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="600">Crear / editar</text>
+<text x="913.5" y="724" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">Formulario de rutina</text>
+<rect x="1020" y="345" width="215" height="70" rx="12" fill="#e2ddf0"/>
+<text x="1127.5" y="373" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" fill="#392c5b" font-weight="600">Retos</text>
+<text x="1127.5" y="395" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">/challenges</text>
+<path d="M1033 415 V705" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1033 471 H1052" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1052" y="440" width="183" height="62" rx="12" fill="#f9f8fc"/>
+<text x="1143.5" y="477.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="600">Lista de retos</text>
+<path d="M1033 549 H1052" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1052" y="518" width="183" height="62" rx="12" fill="#f9f8fc"/>
+<text x="1143.5" y="546" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="600">Detalle del reto</text>
+<text x="1143.5" y="568" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">/challenges/:id</text>
+<path d="M1033 627 H1052" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1052" y="596" width="183" height="62" rx="12" fill="#f9f8fc"/>
+<text x="1143.5" y="624" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="600">Creación manual</text>
+<text x="1143.5" y="646" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">Formulario</text>
+<path d="M1033 705 H1052" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1052" y="674" width="183" height="62" rx="12" fill="#f9f8fc"/>
+<text x="1143.5" y="702" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="600">Crear con IA</text>
+<text x="1143.5" y="724" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">Cuestionario y propuesta</text>
+<rect x="1250" y="345" width="215" height="70" rx="12" fill="#e2ddf0"/>
+<text x="1357.5" y="373" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" fill="#392c5b" font-weight="600">Calendario</text>
+<text x="1357.5" y="395" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">/calendar</text>
+<path d="M1263 415 V627" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1263 471 H1282" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1282" y="440" width="183" height="62" rx="12" fill="#f9f8fc"/>
+<text x="1373.5" y="477.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="600">Vista mensual</text>
+<path d="M1263 549 H1282" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1282" y="518" width="183" height="62" rx="12" fill="#f9f8fc"/>
+<text x="1373.5" y="555.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="600">Agenda del día</text>
+<path d="M1263 627 H1282" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1282" y="596" width="183" height="62" rx="12" fill="#f9f8fc"/>
+<text x="1373.5" y="624" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="600">Próximas</text>
+<text x="1373.5" y="646" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">Actividades</text>
+<rect x="1480" y="345" width="215" height="70" rx="12" fill="#e2ddf0"/>
+<text x="1587.5" y="373" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" fill="#392c5b" font-weight="600">Perfil</text>
+<text x="1587.5" y="395" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#625b75" font-weight="400">/profile</text>
+<path d="M1493 415 V627" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1493 471 H1512" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1512" y="440" width="183" height="62" rx="12" fill="#f9f8fc"/>
+<text x="1603.5" y="477.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="600">Mi perfil</text>
+<path d="M1493 549 H1512" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1512" y="518" width="183" height="62" rx="12" fill="#f9f8fc"/>
+<text x="1603.5" y="555.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="600">Editar nombre</text>
+<path d="M1493 627 H1512" fill="none" stroke="#796a9d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1512" y="596" width="183" height="62" rx="12" fill="#f9f8fc"/>
+<text x="1603.5" y="633.0" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#392c5b" font-weight="600">Cerrar sesión</text>
+<rect x="45" y="785" width="1650" height="48" rx="9" fill="#e1ddec"/>
+<text x="63" y="815" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#625b75" font-weight="400">Las rutas se muestran bajo cada pantalla. Pestañas, formularios y acciones pueden compartir ruta.</text>
+<text x="1678" y="815" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#4c397b" font-weight="600">Eventos manuales: bonus no incluido.</text>
+</svg>

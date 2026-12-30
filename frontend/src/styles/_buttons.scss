@@ -1,0 +1,99 @@
+/* Primary button */
+
+.btn-primary {
+  width: 100%;
+  min-height: 3rem;
+  padding: var(--spacing-m);
+  border: none;
+  border-radius: var(--radius-m);
+  background: var(--brand-gradient-primary);
+  color: var(--surface);
+  font-weight: 700;
+  box-shadow: var(--shadow-floating);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--primary);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+/* Secondary button */
+
+.btn-secondary {
+  min-height: 3rem;
+  padding: var(--spacing-s);
+  border: 1px solid var(--text-light);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--primary-dark);
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--primary-hover);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+/* Dashed button */
+
+.btn-dashed {
+  min-height: 2.75rem;
+  padding: var(--spacing-s);
+  border: 1px dashed var(--text-light);
+  border-radius: var(--radius-s);
+  background: var(--primary-hover);
+  color: var(--primary-dark);
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--primary-light);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+/* Icon button */
+
+.btn-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border: none;
+  border-radius: var(--radius-s);
+  background: var(--primary-hover);
+  color: var(--primary-dark);
+  font-size: var(--font-size-l);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--primary-light);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.btn-icon--small {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  font-size: var(--font-size-m);
+}

@@ -1,0 +1,11 @@
+.detail-title {
+  font-size: var(--font-size-l);
+  overflow-wrap: anywhere;
+}
+
+.detail-notes {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  line-height: 1.5;
+}

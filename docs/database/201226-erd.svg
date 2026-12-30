@@ -1,0 +1,402 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2320" height="1600" viewBox="0 0 2320 1600" role="img" aria-labelledby="title description"><title id="title">Neuro Task Manager — DER lógico horizontal</title><desc id="description">Modelo lógico con lectura izquierda a derecha, nueve entidades MVP y Event como ampliación futura. Relaciones con cardinalidades numéricas, atributos y restricciones.</desc><rect width="100%" height="100%" fill="#f5f7fb"/>
+<text x="45" y="52" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="38" fill="#203249" font-weight="700">Neuro Task Manager</text>
+<text x="45" y="87" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" fill="#607286" font-weight="400">DER lógico · Estructura de datos</text>
+<text x="2275" y="51" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" fill="#607286" font-weight="400">HU 0.13 · 18/12/2026</text>
+<text x="2275" y="83" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" fill="#607286" font-weight="400">9 entidades MVP + Event (bonus)</text>
+<text x="45" y="125" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="700">IDENTIDAD</text>
+<text x="505" y="125" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="700">ORGANIZACIÓN</text>
+<text x="955" y="125" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="700">ACTIVIDADES</text>
+<text x="1455" y="125" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="700">REGISTROS Y CONFIGURACIÓN</text>
+<polyline points="450,640 505,640" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
+<polyline points="450,640 505,640" fill="none" stroke="#526a81" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="150,590 150,225 955,225" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
+<polyline points="150,590 150,225 955,225" fill="none" stroke="#526a81" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="235,762 235,840 900,840 900,795 955,795" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
+<polyline points="235,762 235,840 900,840 900,795 955,795" fill="none" stroke="#526a81" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="320,762 320,1050 955,1050" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
+<polyline points="320,762 320,1050 955,1050" fill="none" stroke="#526a81" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="90,762 90,1390 955,1390" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
+<polyline points="90,762 90,1390 955,1390" fill="none" stroke="#a66b23" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<polyline points="675,590 675,340 955,340" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
+<polyline points="675,590 675,340 955,340" fill="none" stroke="#15847a" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="855,670 955,670" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
+<polyline points="855,670 955,670" fill="none" stroke="#15847a" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="635,813 635,970 955,970" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
+<polyline points="635,813 635,970 955,970" fill="none" stroke="#15847a" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="775,813 775,1320 955,1320" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
+<polyline points="775,813 775,1320 955,1320" fill="none" stroke="#a66b23" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="8 6"/>
+<polyline points="1310,270 1455,270" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
+<polyline points="1310,270 1455,270" fill="none" stroke="#2866b2" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="1310,655 1455,655" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
+<polyline points="1310,655 1455,655" fill="none" stroke="#128176" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="1310,550 1370,550 1370,467 1875,467 1875,540 1930,540" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
+<polyline points="1310,550 1370,550 1370,467 1875,467 1875,540 1930,540" fill="none" stroke="#128176" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="1795,690 1860,690 1860,665 1930,665" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
+<polyline points="1795,690 1860,690 1860,665 1930,665" fill="none" stroke="#128176" stroke-width="2.2" stroke-linejoin="round"/>
+<polyline points="1310,810 1390,810 1390,957 1455,957" fill="none" stroke="#f5f7fb" stroke-width="9" stroke-linejoin="round"/>
+<polyline points="1310,810 1390,810 1390,957 1455,957" fill="none" stroke="#128176" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="462" y="632" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#526a81" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">1</text>
+<text x="477" y="661" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#526a81" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">0..N</text>
+<text x="550" y="213" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#526a81" font-weight="400" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">owns</text>
+<text x="165" y="575" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#526a81" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">1</text>
+<text x="925" y="215" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#526a81" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">0..N</text>
+<text x="450" y="828" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#526a81" font-weight="400" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">owns</text>
+<text x="250" y="782" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#526a81" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">1</text>
+<text x="929" y="785" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#526a81" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">0..N</text>
+<text x="510" y="1038" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#526a81" font-weight="400" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">owns</text>
+<text x="335" y="782" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#526a81" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">1</text>
+<text x="925" y="1040" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#526a81" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">0..N</text>
+<text x="450" y="1378" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#a66b23" font-weight="400" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">owns</text>
+<text x="105" y="782" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#a66b23" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">1</text>
+<text x="925" y="1380" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#a66b23" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">0..N</text>
+<text x="790" y="328" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#15847a" font-weight="400" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">categorizes</text>
+<text x="695" y="574" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#15847a" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">0..1</text>
+<text x="925" y="330" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#15847a" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">0..N</text>
+<text x="905" y="657" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#15847a" font-weight="400" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">categorizes</text>
+<text x="884" y="693" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#15847a" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">0..1</text>
+<text x="927" y="693" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#15847a" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">0..N</text>
+<text x="794" y="958" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#15847a" font-weight="400" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">categorizes</text>
+<text x="660" y="833" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#15847a" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">0..1</text>
+<text x="925" y="960" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#15847a" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">0..N</text>
+<text x="856" y="1308" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#a66b23" font-weight="400" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">categorizes</text>
+<text x="794" y="833" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#a66b23" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">0..1</text>
+<text x="925" y="1341" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#a66b23" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">0..N</text>
+<text x="1382" y="257" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#2866b2" font-weight="400" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">contains</text>
+<text x="1327" y="290" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#2866b2" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">1</text>
+<text x="1426" y="290" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#2866b2" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">0..N</text>
+<text x="1382" y="642" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#128176" font-weight="400" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">versions</text>
+<text x="1327" y="676" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#128176" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">1</text>
+<text x="1426" y="676" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#128176" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">1..N</text>
+<text x="1650" y="455" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#128176" font-weight="400" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">records</text>
+<text x="1326" y="540" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#128176" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">1</text>
+<text x="1901" y="530" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#128176" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">0..N</text>
+<text x="1860" y="650" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#128176" font-weight="400" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">originates</text>
+<text x="1811" y="711" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#128176" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">1</text>
+<text x="1903" y="688" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#128176" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">0..N</text>
+<text x="1383" y="880" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#128176" font-weight="400" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">records</text>
+<text x="1327" y="800" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#128176" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">1</text>
+<text x="1425" y="947" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#128176" font-weight="700" stroke="#f5f7fb" stroke-width="6" paint-order="stroke">0..N</text>
+<rect x="45" y="590" width="405" height="172" rx="10" fill="white" stroke="#465b73" stroke-width="1.6"/>
+<path d="M55 590H440Q450 590 450 600V647H45V600Q45 590 55 590Z" fill="#465b73"/>
+<text x="60" y="615" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" fill="white" font-weight="700">User</text>
+<text x="60" y="635" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="white" font-weight="400">Perfil y preferencias</text>
+<rect x="55" y="650" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="70" y="663" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#465b73" font-weight="700">PK</text>
+<text x="93" y="663" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">id</text>
+<text x="437" y="663" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<rect x="46" y="669" width="403" height="21" rx="0" fill="#f3f6fa"/>
+<text x="93" y="684" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">displayName</text>
+<text x="437" y="684" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<text x="93" y="705" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">showRecurringInCalendar</text>
+<text x="437" y="705" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">Boolean</text>
+<rect x="46" y="711" width="403" height="21" rx="0" fill="#f3f6fa"/>
+<text x="93" y="726" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">createdAt</text>
+<text x="437" y="726" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">DateTime</text>
+<text x="93" y="747" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">updatedAt</text>
+<text x="437" y="747" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">DateTime</text>
+<rect x="505" y="590" width="350" height="223" rx="10" fill="white" stroke="#465b73" stroke-width="1.6"/>
+<path d="M515 590H845Q855 590 855 600V647H505V600Q505 590 515 590Z" fill="#465b73"/>
+<text x="520" y="615" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" fill="white" font-weight="700">Tag</text>
+<text x="520" y="635" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="white" font-weight="400">Organización personal</text>
+<rect x="515" y="650" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="530" y="663" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#465b73" font-weight="700">PK</text>
+<text x="553" y="663" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">id</text>
+<text x="842" y="663" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<rect x="506" y="669" width="348" height="21" rx="0" fill="#f3f6fa"/>
+<rect x="515" y="671" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="530" y="684" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#465b73" font-weight="700">FK</text>
+<text x="553" y="684" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">userId</text>
+<text x="842" y="684" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<text x="553" y="705" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">name</text>
+<text x="842" y="705" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<rect x="506" y="711" width="348" height="21" rx="0" fill="#f3f6fa"/>
+<text x="553" y="726" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">normalizedName</text>
+<text x="842" y="726" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<text x="553" y="747" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">color</text>
+<text x="842" y="747" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String?</text>
+<rect x="506" y="753" width="348" height="21" rx="0" fill="#f3f6fa"/>
+<text x="553" y="768" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">createdAt</text>
+<text x="842" y="768" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">DateTime</text>
+<rect x="506" y="784" width="348" height="28" rx="0" fill="#edf3f7"/>
+<text x="516" y="802" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#465b73" font-weight="700">UQ (userId, normalizedName)</text>
+<rect x="955" y="150" width="355" height="319" rx="10" fill="white" stroke="#2866b2" stroke-width="1.6"/>
+<path d="M965 150H1300Q1310 150 1310 160V207H955V160Q955 150 965 150Z" fill="#2866b2"/>
+<text x="970" y="175" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" fill="white" font-weight="700">Task</text>
+<text x="970" y="195" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="white" font-weight="400">Tarea simple / checklist</text>
+<rect x="965" y="210" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="980" y="223" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#2866b2" font-weight="700">PK</text>
+<text x="1003" y="223" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">id</text>
+<text x="1297" y="223" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<rect x="956" y="229" width="353" height="21" rx="0" fill="#f3f6fa"/>
+<rect x="965" y="231" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="980" y="244" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#2866b2" font-weight="700">FK</text>
+<text x="1003" y="244" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">userId</text>
+<text x="1297" y="244" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<rect x="965" y="252" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="980" y="265" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#2866b2" font-weight="700">FK</text>
+<text x="1003" y="265" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">tagId</text>
+<text x="1297" y="265" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String?</text>
+<rect x="956" y="271" width="353" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1003" y="286" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">title</text>
+<text x="1297" y="286" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<text x="1003" y="307" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">notes</text>
+<text x="1297" y="307" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String?</text>
+<rect x="956" y="313" width="353" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1003" y="328" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">type</text>
+<text x="1297" y="328" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">TaskType</text>
+<text x="1003" y="349" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">dueDate</text>
+<text x="1297" y="349" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">Date?</text>
+<rect x="956" y="355" width="353" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1003" y="370" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">dueTime</text>
+<text x="1297" y="370" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String?</text>
+<text x="1003" y="391" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">completedAt</text>
+<text x="1297" y="391" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">DateTime?</text>
+<rect x="956" y="397" width="353" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1003" y="412" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">archivedAt</text>
+<text x="1297" y="412" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">DateTime?</text>
+<text x="1003" y="433" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">createdAt</text>
+<text x="1297" y="433" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">DateTime</text>
+<rect x="956" y="439" width="353" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1003" y="454" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">updatedAt</text>
+<text x="1297" y="454" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">DateTime</text>
+<rect x="1455" y="190" width="340" height="172" rx="10" fill="white" stroke="#2866b2" stroke-width="1.6"/>
+<path d="M1465 190H1785Q1795 190 1795 200V247H1455V200Q1455 190 1465 190Z" fill="#2866b2"/>
+<text x="1470" y="215" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" fill="white" font-weight="700">ChecklistItem</text>
+<text x="1470" y="235" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="white" font-weight="400">Elemento de lista</text>
+<rect x="1465" y="250" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="1480" y="263" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#2866b2" font-weight="700">PK</text>
+<text x="1503" y="263" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">id</text>
+<text x="1782" y="263" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<rect x="1456" y="269" width="338" height="21" rx="0" fill="#f3f6fa"/>
+<rect x="1465" y="271" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="1480" y="284" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#2866b2" font-weight="700">FK</text>
+<text x="1503" y="284" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">taskId</text>
+<text x="1782" y="284" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<text x="1503" y="305" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">title</text>
+<text x="1782" y="305" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<rect x="1456" y="311" width="338" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1503" y="326" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">isDone</text>
+<text x="1782" y="326" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">Boolean</text>
+<text x="1503" y="347" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">position</text>
+<text x="1782" y="347" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">Int</text>
+<rect x="955" y="505" width="355" height="361" rx="10" fill="white" stroke="#128176" stroke-width="1.6"/>
+<path d="M965 505H1300Q1310 505 1310 515V562H955V515Q955 505 965 505Z" fill="#128176"/>
+<text x="970" y="530" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" fill="white" font-weight="700">Routine</text>
+<text x="970" y="550" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="white" font-weight="400">Recurrente / acumulativa</text>
+<rect x="965" y="565" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="980" y="578" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#128176" font-weight="700">PK</text>
+<text x="1003" y="578" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">id</text>
+<text x="1297" y="578" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<rect x="956" y="584" width="353" height="21" rx="0" fill="#f3f6fa"/>
+<rect x="965" y="586" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="980" y="599" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#128176" font-weight="700">FK</text>
+<text x="1003" y="599" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">userId</text>
+<text x="1297" y="599" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<rect x="965" y="607" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="980" y="620" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#128176" font-weight="700">FK</text>
+<text x="1003" y="620" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">tagId</text>
+<text x="1297" y="620" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String?</text>
+<rect x="956" y="626" width="353" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1003" y="641" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">title</text>
+<text x="1297" y="641" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<text x="1003" y="662" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">icon</text>
+<text x="1297" y="662" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String?</text>
+<rect x="956" y="668" width="353" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1003" y="683" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">type</text>
+<text x="1297" y="683" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">RoutineType</text>
+<text x="1003" y="704" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">unit</text>
+<text x="1297" y="704" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">RoutineUnit?</text>
+<rect x="956" y="710" width="353" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1003" y="725" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">period</text>
+<text x="1297" y="725" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">RoutinePeriod?</text>
+<text x="1003" y="746" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">quickStep</text>
+<text x="1297" y="746" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">Int?</text>
+<rect x="956" y="752" width="353" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1003" y="767" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">startedOn</text>
+<text x="1297" y="767" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">Date</text>
+<text x="1003" y="788" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">archivedAt</text>
+<text x="1297" y="788" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">DateTime?</text>
+<rect x="956" y="794" width="353" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1003" y="809" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">archivedOn</text>
+<text x="1297" y="809" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">Date?</text>
+<text x="1003" y="830" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">createdAt</text>
+<text x="1297" y="830" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">DateTime</text>
+<rect x="956" y="836" width="353" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1003" y="851" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">updatedAt</text>
+<text x="1297" y="851" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">DateTime</text>
+<rect x="1455" y="575" width="340" height="223" rx="10" fill="white" stroke="#128176" stroke-width="1.6"/>
+<path d="M1465 575H1785Q1795 575 1795 585V632H1455V585Q1455 575 1465 575Z" fill="#128176"/>
+<text x="1470" y="600" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" fill="white" font-weight="700">RoutineRule</text>
+<text x="1470" y="620" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="white" font-weight="400">Configuración versionada</text>
+<rect x="1465" y="635" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="1480" y="648" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#128176" font-weight="700">PK</text>
+<text x="1503" y="648" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">id</text>
+<text x="1782" y="648" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<rect x="1456" y="654" width="338" height="21" rx="0" fill="#f3f6fa"/>
+<rect x="1465" y="656" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="1480" y="669" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#128176" font-weight="700">FK</text>
+<text x="1503" y="669" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">routineId</text>
+<text x="1782" y="669" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<text x="1503" y="690" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">validFrom</text>
+<text x="1782" y="690" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">Date</text>
+<rect x="1456" y="696" width="338" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1503" y="711" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">validUntil</text>
+<text x="1782" y="711" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">Date?</text>
+<text x="1503" y="732" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">weekdays</text>
+<text x="1782" y="732" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">Int[]</text>
+<rect x="1456" y="738" width="338" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1503" y="753" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">targetAmount</text>
+<text x="1782" y="753" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">Int?</text>
+<rect x="1456" y="769" width="338" height="28" rx="0" fill="#edf3f7"/>
+<text x="1466" y="787" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#128176" font-weight="700">UQ (routineId, validFrom)</text>
+<rect x="1930" y="475" width="345" height="244" rx="10" fill="white" stroke="#128176" stroke-width="1.6"/>
+<path d="M1940 475H2265Q2275 475 2275 485V532H1930V485Q1930 475 1940 475Z" fill="#128176"/>
+<text x="1945" y="500" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" fill="white" font-weight="700">RoutineOccurrence</text>
+<text x="1945" y="520" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="white" font-weight="400">Excepción o realización</text>
+<rect x="1940" y="535" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="1955" y="548" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#128176" font-weight="700">PK</text>
+<text x="1978" y="548" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">id</text>
+<text x="2262" y="548" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<rect x="1931" y="554" width="343" height="21" rx="0" fill="#f3f6fa"/>
+<rect x="1940" y="556" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="1955" y="569" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#128176" font-weight="700">FK</text>
+<text x="1978" y="569" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">routineId</text>
+<text x="2262" y="569" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<rect x="1940" y="577" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="1955" y="590" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#128176" font-weight="700">FK</text>
+<text x="1978" y="590" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">ruleId</text>
+<text x="2262" y="590" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<rect x="1931" y="596" width="343" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1978" y="611" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">originalDate</text>
+<text x="2262" y="611" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">Date</text>
+<text x="1978" y="632" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">plannedDate</text>
+<text x="2262" y="632" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">Date</text>
+<rect x="1931" y="638" width="343" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1978" y="653" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">state</text>
+<text x="2262" y="653" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">OccurrenceState</text>
+<text x="1978" y="674" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">completedAt</text>
+<text x="2262" y="674" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">DateTime?</text>
+<rect x="1931" y="690" width="343" height="28" rx="0" fill="#edf3f7"/>
+<text x="1941" y="708" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#128176" font-weight="700">UQ (routineId, originalDate)</text>
+<rect x="1455" y="865" width="340" height="244" rx="10" fill="white" stroke="#128176" stroke-width="1.6"/>
+<path d="M1465 865H1785Q1795 865 1795 875V922H1455V875Q1455 865 1465 865Z" fill="#128176"/>
+<text x="1470" y="890" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" fill="white" font-weight="700">RoutineLog</text>
+<text x="1470" y="910" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="white" font-weight="400">Registro de cantidad</text>
+<rect x="1465" y="925" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="1480" y="938" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#128176" font-weight="700">PK</text>
+<text x="1503" y="938" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">id</text>
+<text x="1782" y="938" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<rect x="1456" y="944" width="338" height="21" rx="0" fill="#f3f6fa"/>
+<rect x="1465" y="946" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="1480" y="959" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#128176" font-weight="700">FK</text>
+<text x="1503" y="959" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">routineId</text>
+<text x="1782" y="959" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<text x="1503" y="980" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">localDate</text>
+<text x="1782" y="980" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">Date</text>
+<rect x="1456" y="986" width="338" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1503" y="1001" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">amount</text>
+<text x="1782" y="1001" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">Int</text>
+<text x="1503" y="1022" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">requestId</text>
+<text x="1782" y="1022" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<rect x="1456" y="1028" width="338" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1503" y="1043" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">createdAt</text>
+<text x="1782" y="1043" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">DateTime</text>
+<text x="1503" y="1064" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">undoneAt</text>
+<text x="1782" y="1064" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">DateTime?</text>
+<rect x="1456" y="1080" width="338" height="28" rx="0" fill="#edf3f7"/>
+<text x="1466" y="1098" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#128176" font-weight="700">UQ (routineId, requestId)</text>
+<rect x="955" y="900" width="355" height="319" rx="10" fill="white" stroke="#7950b4" stroke-width="1.6"/>
+<path d="M965 900H1300Q1310 900 1310 910V957H955V910Q955 900 965 900Z" fill="#7950b4"/>
+<text x="970" y="925" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" fill="white" font-weight="700">Challenge</text>
+<text x="970" y="945" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="white" font-weight="400">Manual / IA</text>
+<rect x="965" y="960" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="980" y="973" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#7950b4" font-weight="700">PK</text>
+<text x="1003" y="973" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">id</text>
+<text x="1297" y="973" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<rect x="956" y="979" width="353" height="21" rx="0" fill="#f3f6fa"/>
+<rect x="965" y="981" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="980" y="994" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#7950b4" font-weight="700">FK</text>
+<text x="1003" y="994" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">userId</text>
+<text x="1297" y="994" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<rect x="965" y="1002" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="980" y="1015" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#7950b4" font-weight="700">FK</text>
+<text x="1003" y="1015" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">tagId</text>
+<text x="1297" y="1015" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String?</text>
+<rect x="956" y="1021" width="353" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1003" y="1036" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">title</text>
+<text x="1297" y="1036" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<text x="1003" y="1057" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">description</text>
+<text x="1297" y="1057" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String?</text>
+<rect x="956" y="1063" width="353" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1003" y="1078" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">source</text>
+<text x="1297" y="1078" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">ChallengeSource</text>
+<text x="1003" y="1099" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">durationMinutes</text>
+<text x="1297" y="1099" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">Int?</text>
+<rect x="956" y="1105" width="353" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1003" y="1120" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">dueDate</text>
+<text x="1297" y="1120" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">Date?</text>
+<text x="1003" y="1141" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">completedAt</text>
+<text x="1297" y="1141" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">DateTime?</text>
+<rect x="956" y="1147" width="353" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1003" y="1162" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">archivedAt</text>
+<text x="1297" y="1162" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">DateTime?</text>
+<text x="1003" y="1183" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">createdAt</text>
+<text x="1297" y="1183" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">DateTime</text>
+<rect x="956" y="1189" width="353" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1003" y="1204" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">updatedAt</text>
+<text x="1297" y="1204" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">DateTime</text>
+<rect x="955" y="1248" width="355" height="256" rx="10" fill="white" stroke="#a66b23" stroke-width="1.6" stroke-dasharray="8 5"/>
+<path d="M965 1248H1300Q1310 1248 1310 1258V1305H955V1258Q955 1248 965 1248Z" fill="#a66b23"/>
+<text x="970" y="1273" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" fill="white" font-weight="700">Event</text>
+<text x="970" y="1293" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="white" font-weight="400">Bonus · no migrar ahora</text>
+<rect x="965" y="1308" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="980" y="1321" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#a66b23" font-weight="700">PK</text>
+<text x="1003" y="1321" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">id</text>
+<text x="1297" y="1321" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<rect x="956" y="1327" width="353" height="21" rx="0" fill="#f3f6fa"/>
+<rect x="965" y="1329" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="980" y="1342" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#a66b23" font-weight="700">FK</text>
+<text x="1003" y="1342" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">userId</text>
+<text x="1297" y="1342" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<rect x="965" y="1350" width="30" height="17" rx="4" fill="#e5eaf1"/>
+<text x="980" y="1363" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#a66b23" font-weight="700">FK</text>
+<text x="1003" y="1363" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="600">tagId</text>
+<text x="1297" y="1363" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String?</text>
+<rect x="956" y="1369" width="353" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1003" y="1384" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">title</text>
+<text x="1297" y="1384" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String</text>
+<text x="1003" y="1405" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">description</text>
+<text x="1297" y="1405" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String?</text>
+<rect x="956" y="1411" width="353" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1003" y="1426" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">date</text>
+<text x="1297" y="1426" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">Date</text>
+<text x="1003" y="1447" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">time</text>
+<text x="1297" y="1447" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">String?</text>
+<rect x="956" y="1453" width="353" height="21" rx="0" fill="#f3f6fa"/>
+<text x="1003" y="1468" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">createdAt</text>
+<text x="1297" y="1468" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">DateTime</text>
+<text x="1003" y="1489" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15.5" fill="#203249" font-weight="400">updatedAt</text>
+<text x="1297" y="1489" text-anchor="end" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">DateTime</text>
+<rect x="1455" y="1208" width="820" height="265" rx="12" fill="white" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="1480" y="1244" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" fill="#203249" font-weight="700">Cómo leer el DER</text>
+<text x="1480" y="1280" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#203249" font-weight="700">1</text>
+<text x="1570" y="1280" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#607286" font-weight="400">Exactamente uno</text>
+<text x="1480" y="1311" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#203249" font-weight="700">0..1</text>
+<text x="1570" y="1311" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#607286" font-weight="400">Cero o uno (opcional)</text>
+<text x="1480" y="1342" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#203249" font-weight="700">0..N</text>
+<text x="1570" y="1342" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#607286" font-weight="400">Cero o varios</text>
+<text x="1480" y="1373" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#203249" font-weight="700">1..N</text>
+<text x="1570" y="1373" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#607286" font-weight="400">Uno o varios</text>
+<text x="1850" y="1280" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#203249" font-weight="700">PK</text>
+<text x="1920" y="1280" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#607286" font-weight="400">Clave primaria</text>
+<text x="1850" y="1311" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#203249" font-weight="700">FK</text>
+<text x="1920" y="1311" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#607286" font-weight="400">Clave foránea</text>
+<text x="1850" y="1342" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#203249" font-weight="700">UQ</text>
+<text x="1920" y="1342" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#607286" font-weight="400">Restricción única</text>
+<text x="1850" y="1373" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#203249" font-weight="700">?</text>
+<text x="1920" y="1373" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#607286" font-weight="400">Campo nullable</text>
+<text x="1480" y="1416" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#a66b23" font-weight="700">Línea discontinua: ampliación, fuera del MVP.</text>
+<text x="1480" y="1446" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" fill="#607286" font-weight="400">Tipos lógicos: Date = día civil · DateTime = instante UTC.</text>
+<text x="45" y="1549" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" fill="#203249" font-weight="700">Calendar, Home y Progress son vistas derivadas, no entidades persistentes.</text>
+<text x="45" y="1577" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" fill="#607286" font-weight="400">Las restricciones condicionadas (checklist, rutinas y fechas) se detallan en data-model.md.</text>
+</svg>

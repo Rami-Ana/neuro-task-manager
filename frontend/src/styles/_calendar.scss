@@ -1,0 +1,35 @@
+/* Compact Material calendar */
+
+.app-calendar--compact {
+  .mat-calendar-content {
+    padding: 0;
+  }
+
+  mat-month-view {
+    .mat-calendar-body > tr[aria-hidden='true'] {
+      display: none;
+    }
+
+    .mat-calendar-body-label {
+      visibility: hidden;
+    }
+
+    .mat-calendar-body-cell-container {
+      height: 2.25rem;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+    }
+
+    .mat-calendar-body-cell-content {
+      width: 1.75rem;
+      height: 1.75rem;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .mat-calendar-table-header th {
+      padding: var(--spacing-xs) 0;
+    }
+  }
+}

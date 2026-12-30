@@ -1,0 +1,49 @@
+:host {
+  display: block;
+}
+
+.calendar-header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--spacing-s);
+  padding-block: var(--spacing-s);
+}
+
+.calendar-month {
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: var(--font-size-s);
+  font-weight: 700;
+  color: var(--text-dark);
+  background: transparent;
+  border: none;
+  padding: var(--spacing-xs);
+  cursor: pointer;
+  border-radius: var(--radius-s);
+
+  &:hover {
+    background: var(--primary-light);
+  }
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+
+  svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    color: var(--primary-dark);
+  }
+}
+
+.btn-icon:disabled {
+  visibility: hidden;
+}
+
+.btn-icon {
+  svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}
