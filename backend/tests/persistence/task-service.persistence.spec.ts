@@ -8,6 +8,7 @@ import {
   getTasks,
   updateTask,
   setTaskArchived,
+  setTaskCompleted,
 } from "../../src/services/task-service.js";
 
 describe("Task persistence", () => {
@@ -367,5 +368,158 @@ describe("Task persistence", () => {
         archivedAt: expect.any(Date),
       },
     ]);
+  });
+
+  it("should complete and reopen a task idempotently", async () => {
+    const userId = await createTestUser();
+
+    const task = await createTask(userId, {
+      title: "Task to complete",
+      type: "SIMPLE",
+    });
+
+    const completed = await setTaskCompleted(userId, task.id, true);
+
+    expect(completed.status).toBe("SUCCESS");
+
+    const completedTask = await prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+    });
+
+    expect(completedTask.completedAt).toBeInstanceOf(Date);
+
+    // Repeated completion must preserve the original completion date.
+    const repeatedCompletion = await setTaskCompleted(userId, task.id, true);
+
+    expect(repeatedCompletion.status).toBe("SUCCESS");
+
+    const repeatedTask = await prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+    });
+
+    expect(repeatedTask).toEqual(completedTask);
+
+    const reopened = await setTaskCompleted(userId, task.id, false);
+
+    expect(reopened.status).toBe("SUCCESS");
+
+    const repeatedReopen = await setTaskCompleted(userId, task.id, false);
+
+    expect(repeatedReopen.status).toBe("SUCCESS");
+
+    const storedTask = await prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+    });
+
+    expect(storedTask.completedAt).toBeNull();
+    expect(storedTask.title).toBe(task.title);
+  });
+
+  it("should only complete a checklist when all items are done", async () => {
+    const userId = await createTestUser();
+
+    const task = await createTask(userId, {
+      title: "Test checklist",
+      type: "CHECKLIST",
+      checklistItems: [{ title: "First item" }, { title: "Second item" }],
+    });
+
+    const rejected = await setTaskCompleted(userId, task.id, true);
+
+    expect(rejected.status).toBe("CONFLICT");
+
+    const pendingTask = await prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+    });
+
+    expect(pendingTask.completedAt).toBeNull();
+
+    await prisma.checklistItem.updateMany({
+      where: { taskId: task.id },
+      data: { isDone: true },
+    });
+
+    const completed = await setTaskCompleted(userId, task.id, true);
+
+    expect(completed.status).toBe("SUCCESS");
+
+    const storedTask = await prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+      include: { checklistItems: true },
+    });
+
+    expect(storedTask.completedAt).toBeInstanceOf(Date);
+    expect(storedTask.checklistItems).toHaveLength(2);
+    expect(storedTask.checklistItems.every((item) => item.isDone)).toBe(true);
+  });
+
+  it("should prevent changing the completion state of paused tasks", async () => {
+    const userId = await createTestUser();
+
+    const task = await createTask(userId, {
+      title: "Paused task",
+      type: "SIMPLE",
+    });
+
+    await setTaskArchived(userId, task.id, true);
+
+    const completeResult = await setTaskCompleted(userId, task.id, true);
+    const reopenResult = await setTaskCompleted(userId, task.id, false);
+
+    expect(completeResult.status).toBe("CONFLICT");
+    expect(reopenResult.status).toBe("CONFLICT");
+
+    const storedTask = await prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+    });
+
+    expect(storedTask.completedAt).toBeNull();
+    expect(storedTask.archivedAt).toBeInstanceOf(Date);
+  });
+
+  it("should prevent users from completing or reopening another user's task", async () => {
+    const ownerId = await createTestUser();
+    const otherUserId = await createTestUser();
+
+    const task = await createTask(ownerId, {
+      title: "Private task",
+      type: "SIMPLE",
+    });
+
+    const unauthorizedComplete = await setTaskCompleted(
+      otherUserId,
+      task.id,
+      true,
+    );
+
+    expect(unauthorizedComplete.status).toBe("NOT_FOUND");
+
+    const activeTask = await prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+    });
+
+    expect(activeTask.completedAt).toBeNull();
+
+    await setTaskCompleted(ownerId, task.id, true);
+
+    const completedTask = await prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+    });
+
+    expect(completedTask.completedAt).toBeInstanceOf(Date);
+
+    const unauthorizedReopen = await setTaskCompleted(
+      otherUserId,
+      task.id,
+      false,
+    );
+
+    expect(unauthorizedReopen.status).toBe("NOT_FOUND");
+
+    const storedTask = await prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+    });
+
+    expect(storedTask).toEqual(completedTask);
   });
 });

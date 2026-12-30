@@ -188,3 +188,54 @@ export async function updateTask(
 
   return { status: "SUCCESS", task } as const;
 }
+
+export async function setTaskCompleted(
+  userId: string,
+  taskId: string,
+  completed: boolean,
+) {
+  await prisma.task.updateMany({
+    where: {
+      id: taskId,
+      userId,
+      archivedAt: null,
+      completedAt: completed ? null : { not: null },
+
+      ...(completed
+        ? {
+            OR: [
+              { type: "SIMPLE" as const },
+              {
+                type: "CHECKLIST" as const,
+                checklistItems: {
+                  some: {},
+                  none: { isDone: false },
+                },
+              },
+            ],
+          }
+        : {}),
+    },
+    data: {
+      completedAt: completed ? new Date() : null,
+    },
+  });
+
+  const task = await prisma.task.findFirst({
+    where: {
+      id: taskId,
+      userId,
+    },
+    include: taskInclude,
+  });
+
+  if (!task) {
+    return { status: "NOT_FOUND" } as const;
+  }
+
+  if (task.archivedAt || (completed && !task.completedAt)) {
+    return { status: "CONFLICT" } as const;
+  }
+
+  return { status: "SUCCESS", task } as const;
+}
