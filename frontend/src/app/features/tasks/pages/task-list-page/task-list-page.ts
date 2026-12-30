@@ -21,6 +21,13 @@ import {
 type TaskPlanningFilter = 'ALL' | 'SCHEDULED' | 'UNSCHEDULED';
 type TaskStatusFilter = 'ALL' | 'ACTIVE' | 'COMPLETED';
 
+const dateFormatter = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Europe/Madrid',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
 @Component({
   imports: [MatBottomSheetModule, MatSelectModule, MatDialogModule, TaskCard, SwitchButton],
   selector: 'app-task-list-page',
@@ -68,16 +75,10 @@ export class TaskListPage {
         return matchesPlanning && matchesStatus;
       })
       .sort((a, b) => {
-        const compareCreatedAt = Date.parse(b.createdAt) - Date.parse(a.createdAt);
+        const dateA = a.dueDate ?? dateFormatter.format(new Date(a.createdAt));
+        const dateB = b.dueDate ?? dateFormatter.format(new Date(b.createdAt));
 
-        if (!a.dueDate && !b.dueDate) {
-          return compareCreatedAt;
-        }
-
-        if (!a.dueDate) return 1;
-        if (!b.dueDate) return -1;
-
-        return a.dueDate.localeCompare(b.dueDate) || compareCreatedAt;
+        return dateA.localeCompare(dateB) || Date.parse(a.createdAt) - Date.parse(b.createdAt);
       });
   });
 

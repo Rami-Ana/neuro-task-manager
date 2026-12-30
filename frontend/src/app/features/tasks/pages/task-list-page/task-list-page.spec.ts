@@ -143,14 +143,14 @@ describe('TaskListPage', () => {
 
     expect(cards.length).toBe(2);
 
-    expect(cards[0].textContent).toContain('Scheduled checklist');
-    expect(cards[0].textContent).toContain('15/01/2027');
-    expect(cards[0].textContent).toContain('17:30h');
-    expect(cards[0].textContent).toContain('0 de 1 completados');
-    expect(cards[0].textContent).not.toContain('Test notes');
+    expect(cards[0].textContent).toContain('Test task');
+    expect(cards[0].querySelector('.task-card-checklist')).toBeNull();
 
-    expect(cards[1].textContent).toContain('Test task');
-    expect(cards[1].querySelector('.task-card-checklist')).toBeNull();
+    expect(cards[1].textContent).toContain('Scheduled checklist');
+    expect(cards[1].textContent).toContain('15/01/2027');
+    expect(cards[1].textContent).toContain('17:30h');
+    expect(cards[1].textContent).toContain('0 de 1 completados');
+    expect(cards[1].textContent).not.toContain('Test notes');
   });
 
   it('should display an empty state when no tasks exist', async () => {
@@ -322,7 +322,7 @@ describe('TaskListPage', () => {
 
     await respondWithTasks([mockTask, upcomingTask, newerTask, overdueTask]);
 
-    expect(component.filteredTasks()).toEqual([overdueTask, upcomingTask, newerTask, mockTask]);
+    expect(component.filteredTasks()).toEqual([overdueTask, mockTask, newerTask, upcomingTask]);
 
     component.planningFilter.set('SCHEDULED');
 
@@ -330,7 +330,7 @@ describe('TaskListPage', () => {
 
     component.planningFilter.set('UNSCHEDULED');
 
-    expect(component.filteredTasks()).toEqual([newerTask, mockTask]);
+    expect(component.filteredTasks()).toEqual([mockTask, newerTask]);
 
     httpTesting.expectNone(tasksUrl);
   });
