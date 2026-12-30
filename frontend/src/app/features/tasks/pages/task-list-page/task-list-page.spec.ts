@@ -120,6 +120,7 @@ describe('TaskListPage', () => {
     const scheduledTask: Task = {
       ...mockTask,
       id: 'test-task-002',
+      createdAt: '2026-12-27T10:00:00.000Z',
       title: 'Scheduled checklist',
       notes: 'Test notes',
       type: 'CHECKLIST',
@@ -272,7 +273,7 @@ describe('TaskListPage', () => {
 
     const element: HTMLElement = fixture.nativeElement;
 
-    expect(component.filteredTasks()).toEqual([overdueTask, mockTask]);
+    expect(component.filteredTasks()).toEqual([mockTask, overdueTask]);
     expect(element.textContent).toContain('Por replanificar');
 
     component.planningFilter.set('SCHEDULED');
@@ -300,11 +301,12 @@ describe('TaskListPage', () => {
     httpTesting.expectNone(tasksUrl);
   });
 
-  it('should sort tasks by scheduled date and unscheduled tasks by creation date', async () => {
+  it('should sort tasks according to the selected planning filter', async () => {
     const overdueTask: Task = {
       ...mockTask,
       id: 'overdue-task',
       dueDate: '2020-01-01',
+      createdAt: '2019-12-31T10:00:00.000Z',
       status: 'TO_RESCHEDULE',
     };
 
@@ -312,17 +314,20 @@ describe('TaskListPage', () => {
       ...mockTask,
       id: 'upcoming-task',
       dueDate: '2027-01-15',
+      createdAt: '2026-12-29T10:00:00.000Z',
+      updatedAt: '2026-12-29T10:00:00.000Z',
     };
 
     const newerTask: Task = {
       ...mockTask,
       id: 'newer-task',
       createdAt: '2026-12-30T10:00:00.000Z',
+      updatedAt: '2026-12-30T10:00:00.000Z',
     };
 
     await respondWithTasks([mockTask, upcomingTask, newerTask, overdueTask]);
 
-    expect(component.filteredTasks()).toEqual([overdueTask, mockTask, newerTask, upcomingTask]);
+    expect(component.filteredTasks()).toEqual([newerTask, upcomingTask, mockTask, overdueTask]);
 
     component.planningFilter.set('SCHEDULED');
 
@@ -330,7 +335,7 @@ describe('TaskListPage', () => {
 
     component.planningFilter.set('UNSCHEDULED');
 
-    expect(component.filteredTasks()).toEqual([mockTask, newerTask]);
+    expect(component.filteredTasks()).toEqual([newerTask, mockTask]);
 
     httpTesting.expectNone(tasksUrl);
   });

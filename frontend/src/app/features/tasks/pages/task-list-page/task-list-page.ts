@@ -75,10 +75,13 @@ export class TaskListPage {
         return matchesPlanning && matchesStatus;
       })
       .sort((a, b) => {
-        const dateA = a.dueDate ?? dateFormatter.format(new Date(a.createdAt));
-        const dateB = b.dueDate ?? dateFormatter.format(new Date(b.createdAt));
+        const compareCreatedAt = Date.parse(b.createdAt) - Date.parse(a.createdAt);
 
-        return dateA.localeCompare(dateB) || Date.parse(a.createdAt) - Date.parse(b.createdAt);
+        if (planning === 'SCHEDULED' && a.dueDate && b.dueDate) {
+          return a.dueDate.localeCompare(b.dueDate) || compareCreatedAt;
+        }
+
+        return compareCreatedAt;
       });
   });
 
