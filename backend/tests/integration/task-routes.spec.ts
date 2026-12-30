@@ -491,6 +491,13 @@ describe("Task endpoints", () => {
           id: mockTask.id,
           userId,
         },
+        include: {
+          checklistItems: {
+            orderBy: {
+              position: "asc",
+            },
+          },
+        },
       });
 
       expect(mocks.update).toHaveBeenCalledExactlyOnceWith({
@@ -548,6 +555,13 @@ describe("Task endpoints", () => {
         where: {
           id: "another-user-task",
           userId,
+        },
+        include: {
+          checklistItems: {
+            orderBy: {
+              position: "asc",
+            },
+          },
         },
       });
 
@@ -890,6 +904,291 @@ describe("Task endpoints", () => {
       expect(mocks.findFirst).not.toHaveBeenCalled();
       expect(mocks.update).not.toHaveBeenCalled();
       expect(mocks.updateMany).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("Checklist mutations", () => {
+    const checklistTask = {
+      ...mockTask,
+      type: "CHECKLIST",
+      checklistItems: [
+        {
+          id: "item-001",
+          taskId: mockTask.id,
+          title: "First item",
+          position: 0,
+          isDone: true,
+        },
+        {
+          id: "item-002",
+          taskId: mockTask.id,
+          title: "Second item",
+          position: 1,
+          isDone: false,
+        },
+      ],
+    };
+
+    const taskUrl = `/api/tasks/${mockTask.id}`;
+    const itemUrl = `${taskUrl}/checklist-items/item-001`;
+
+    it("should update, remove and create checklist items", async () => {
+      const updatedItems = [
+        {
+          ...checklistTask.checklistItems[0],
+          title: "Updated item",
+        },
+        {
+          id: "item-003",
+          taskId: mockTask.id,
+          title: "New item",
+          position: 1,
+          isDone: false,
+        },
+      ];
+
+      mocks.findFirst.mockResolvedValue(checklistTask);
+
+      mocks.update.mockResolvedValue({
+        ...checklistTask,
+        checklistItems: updatedItems,
+      });
+
+      const response = await request(app)
+        .patch(taskUrl)
+        .set("Authorization", "Bearer valid-test-token")
+        .send({
+          checklistItems: [
+            { id: " item-001 ", title: " Updated item " },
+            { title: " New item " },
+          ],
+        });
+
+      expect(response.status).toBe(200);
+      expect(response.body.checklistItems).toEqual(updatedItems);
+
+      expect(mocks.update).toHaveBeenCalledExactlyOnceWith({
+        where: {
+          id: mockTask.id,
+          userId,
+          archivedAt: null,
+        },
+        data: {
+          completedAt: null,
+          checklistItems: {
+            deleteMany: {
+              id: { in: ["item-002"] },
+            },
+            update: [
+              {
+                where: { id: "item-001" },
+                data: {
+                  title: "Updated item",
+                  position: 0,
+                },
+              },
+            ],
+            create: [
+              {
+                title: "New item",
+                position: 1,
+                isDone: false,
+              },
+            ],
+          },
+        },
+        include: {
+          checklistItems: {
+            orderBy: { position: "asc" },
+          },
+        },
+      });
+    });
+
+    it.each(
+      [
+        [],
+        [{ title: "   " }],
+        [{ title: "Unauthorized state", isDone: true }],
+        [
+          { id: "item-001", title: "First item" },
+          { id: " item-001 ", title: "Duplicated item" },
+        ],
+      ].map((checklistItems) => ({ checklistItems })),
+    )("should reject invalid checklist data: %j", async (body) => {
+      const response = await request(app)
+        .patch(taskUrl)
+        .set("Authorization", "Bearer valid-test-token")
+        .send(body);
+
+      expect(response.status).toBe(400);
+      expect(response.body.code).toBe("INVALID_INPUT");
+      expect(mocks.findFirst).not.toHaveBeenCalled();
+      expect(mocks.update).not.toHaveBeenCalled();
+    });
+
+    it("should reject checklist items on a simple task", async () => {
+      mocks.findFirst.mockResolvedValue(mockTask);
+
+      const response = await request(app)
+        .patch(taskUrl)
+        .set("Authorization", "Bearer valid-test-token")
+        .send({
+          checklistItems: [{ title: "Unexpected item" }],
+        });
+
+      expect(response.status).toBe(400);
+      expect(response.body.code).toBe("INVALID_INPUT");
+      expect(mocks.update).not.toHaveBeenCalled();
+    });
+
+    it("should reject checklist items that do not belong to the task", async () => {
+      mocks.findFirst.mockResolvedValue(checklistTask);
+
+      const response = await request(app)
+        .patch(taskUrl)
+        .set("Authorization", "Bearer valid-test-token")
+        .send({
+          checklistItems: [
+            { id: "another-task-item", title: "Unauthorized item" },
+          ],
+        });
+
+      expect(response.status).toBe(404);
+      expect(response.body.code).toBe("CHECKLIST_ITEM_NOT_FOUND");
+      expect(mocks.update).not.toHaveBeenCalled();
+    });
+
+    it.each([true, false])(
+      "should update a checklist item state to %s",
+      async (isDone) => {
+        mocks.update.mockResolvedValue({
+          ...checklistTask,
+          checklistItems: [
+            {
+              ...checklistTask.checklistItems[0],
+              isDone,
+            },
+            checklistTask.checklistItems[1],
+          ],
+        });
+
+        const response = await request(app)
+          .patch(itemUrl)
+          .set("Authorization", "Bearer valid-test-token")
+          .send({ isDone });
+
+        expect(response.status).toBe(200);
+        expect(response.body.checklistItems[0].isDone).toBe(isDone);
+
+        expect(mocks.findFirst).not.toHaveBeenCalled();
+
+        expect(mocks.update).toHaveBeenCalledExactlyOnceWith({
+          where: {
+            id: mockTask.id,
+            userId,
+            archivedAt: null,
+            type: "CHECKLIST",
+            checklistItems: {
+              some: { id: "item-001" },
+            },
+          },
+          data: {
+            ...(!isDone ? { completedAt: null } : {}),
+            checklistItems: {
+              update: {
+                where: { id: "item-001" },
+                data: { isDone },
+              },
+            },
+          },
+          include: {
+            checklistItems: {
+              orderBy: { position: "asc" },
+            },
+          },
+        });
+      },
+    );
+
+    it.each([{}, { isDone: "true" }, { isDone: true, userId: "another-user" }])(
+      "should reject invalid item state data: %j",
+      async (body) => {
+        const response = await request(app)
+          .patch(itemUrl)
+          .set("Authorization", "Bearer valid-test-token")
+          .send(body);
+
+        expect(response.status).toBe(400);
+        expect(response.body.code).toBe("INVALID_INPUT");
+        expect(mocks.update).not.toHaveBeenCalled();
+      },
+    );
+
+    it("should reject unauthenticated checklist item updates", async () => {
+      const response = await request(app).patch(itemUrl).send({ isDone: true });
+
+      expect(response.status).toBe(401);
+      expect(response.body.code).toBe("AUTH_REQUIRED");
+      expect(mocks.update).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      {
+        currentTask: null,
+        status: 404,
+        code: "CHECKLIST_ITEM_NOT_FOUND",
+      },
+      {
+        currentTask: {
+          ...checklistTask,
+          archivedAt: new Date(),
+        },
+        status: 409,
+        code: "TASK_STATE_CONFLICT",
+      },
+    ])(
+      "should handle an unsuccessful checklist update with status $status",
+      async ({ currentTask, status, code }) => {
+        mocks.update.mockRejectedValue(
+          new Prisma.PrismaClientKnownRequestError("Record not found", {
+            code: "P2025",
+            clientVersion: "7.10.1",
+          }),
+        );
+
+        mocks.findFirst.mockResolvedValue(currentTask);
+
+        const response = await request(app)
+          .patch(itemUrl)
+          .set("Authorization", "Bearer valid-test-token")
+          .send({ isDone: true });
+
+        expect(response.status).toBe(status);
+        expect(response.body.code).toBe(code);
+
+        expect(mocks.findFirst).toHaveBeenCalledExactlyOnceWith({
+          where: {
+            id: mockTask.id,
+            userId,
+            checklistItems: {
+              some: { id: "item-001" },
+            },
+          },
+        });
+      },
+    );
+
+    it("should return a controlled error when a checklist item update fails", async () => {
+      mocks.update.mockRejectedValue(new Error("Database unavailable"));
+
+      const response = await request(app)
+        .patch(itemUrl)
+        .set("Authorization", "Bearer valid-test-token")
+        .send({ isDone: true });
+
+      expect(response.status).toBe(500);
+      expect(response.body.code).toBe("CHECKLIST_ITEM_UPDATE_FAILED");
     });
   });
 });

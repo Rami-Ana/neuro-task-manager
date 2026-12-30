@@ -1,6 +1,5 @@
 import { prisma } from "../config/prisma.js";
-import type { TaskType } from "../generated/prisma/client.js";
-
+import { Prisma, type TaskType } from "../generated/prisma/client.js";
 interface CreateTaskData {
   title: string;
   type: TaskType;
@@ -24,6 +23,10 @@ export interface UpdateTaskData {
   tagId?: string | null;
   dueDate?: string | null;
   dueTime?: string | null;
+  checklistItems?: {
+    id?: string;
+    title: string;
+  }[];
 }
 
 export async function createTask(userId: string, data: CreateTaskData) {
@@ -125,6 +128,7 @@ export async function updateTask(
       id: taskId,
       userId,
     },
+    include: taskInclude,
   });
 
   if (!currentTask) {
@@ -134,6 +138,39 @@ export async function updateTask(
   if (currentTask.archivedAt) {
     return { status: "CONFLICT" } as const;
   }
+
+  // Validación del checklist
+
+  const checklistItems = data.checklistItems;
+
+  const existingIds =
+    checklistItems?.flatMap((item) =>
+      item.id !== undefined ? [item.id] : [],
+    ) ?? [];
+
+  if (checklistItems !== undefined) {
+    if (
+      currentTask.type !== "CHECKLIST" ||
+      checklistItems.length === 0 ||
+      new Set(existingIds).size !== existingIds.length
+    ) {
+      return { status: "INVALID_CHECKLIST" } as const;
+    }
+
+    if (
+      existingIds.some(
+        (id) => !currentTask.checklistItems.some((item) => item.id === id),
+      )
+    ) {
+      return { status: "CHECKLIST_ITEM_NOT_FOUND" } as const;
+    }
+  }
+
+  const removedIds = currentTask.checklistItems
+    .filter((item) => !existingIds.includes(item.id))
+    .map((item) => item.id);
+
+  // Validación de planificación existente
 
   const currentDate = currentTask.dueDate?.toISOString().slice(0, 10) ?? null;
 
@@ -156,6 +193,8 @@ export async function updateTask(
   if (scheduleChanged && nextTime && !nextDate) {
     return { status: "INVALID_SCHEDULE" } as const;
   }
+
+  // Actualización de la tarea
 
   const task = await prisma.task.update({
     where: {
@@ -180,6 +219,46 @@ export async function updateTask(
         ? {
             dueDate: nextDate ? new Date(`${nextDate}T00:00:00.000Z`) : null,
             dueTime: nextTime,
+          }
+        : {}),
+
+      ...(checklistItems !== undefined
+        ? {
+            ...(checklistItems.some((item) => item.id === undefined)
+              ? { completedAt: null }
+              : {}),
+
+            checklistItems: {
+              deleteMany: {
+                id: { in: removedIds },
+              },
+
+              update: checklistItems.flatMap((item, position) =>
+                item.id !== undefined
+                  ? [
+                      {
+                        where: { id: item.id },
+                        data: {
+                          title: item.title,
+                          position,
+                        },
+                      },
+                    ]
+                  : [],
+              ),
+
+              create: checklistItems.flatMap((item, position) =>
+                item.id === undefined
+                  ? [
+                      {
+                        title: item.title,
+                        position,
+                        isDone: false,
+                      },
+                    ]
+                  : [],
+              ),
+            },
           }
         : {}),
     },
@@ -238,4 +317,60 @@ export async function setTaskCompleted(
   }
 
   return { status: "SUCCESS", task } as const;
+}
+
+export async function setChecklistItemDone(
+  userId: string,
+  taskId: string,
+  itemId: string,
+  isDone: boolean,
+) {
+  try {
+    const task = await prisma.task.update({
+      where: {
+        id: taskId,
+        userId,
+        archivedAt: null,
+        type: "CHECKLIST",
+        checklistItems: {
+          some: { id: itemId },
+        },
+      },
+      data: {
+        ...(!isDone ? { completedAt: null } : {}),
+        checklistItems: {
+          update: {
+            where: { id: itemId },
+            data: { isDone },
+          },
+        },
+      },
+      include: taskInclude,
+    });
+
+    return { status: "SUCCESS", task } as const;
+  } catch (error) {
+    if (
+      !(error instanceof Prisma.PrismaClientKnownRequestError) ||
+      error.code !== "P2025"
+    ) {
+      throw error;
+    }
+
+    const currentTask = await prisma.task.findFirst({
+      where: {
+        id: taskId,
+        userId,
+        checklistItems: {
+          some: { id: itemId },
+        },
+      },
+    });
+
+    if (!currentTask) {
+      return { status: "NOT_FOUND" } as const;
+    }
+
+    return { status: "CONFLICT" } as const;
+  }
 }
