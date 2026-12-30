@@ -120,6 +120,7 @@ describe('TaskListPage', () => {
     const scheduledTask: Task = {
       ...mockTask,
       id: 'test-task-002',
+      createdAt: '2026-12-27T10:00:00.000Z',
       title: 'Scheduled checklist',
       notes: 'Test notes',
       type: 'CHECKLIST',
@@ -143,14 +144,14 @@ describe('TaskListPage', () => {
 
     expect(cards.length).toBe(2);
 
-    expect(cards[0].textContent).toContain('Scheduled checklist');
-    expect(cards[0].textContent).toContain('15/01/2027');
-    expect(cards[0].textContent).toContain('17:30h');
-    expect(cards[0].textContent).toContain('0 de 1 completados');
-    expect(cards[0].textContent).not.toContain('Test notes');
+    expect(cards[0].textContent).toContain('Test task');
+    expect(cards[0].querySelector('.task-card-checklist')).toBeNull();
 
-    expect(cards[1].textContent).toContain('Test task');
-    expect(cards[1].querySelector('.task-card-checklist')).toBeNull();
+    expect(cards[1].textContent).toContain('Scheduled checklist');
+    expect(cards[1].textContent).toContain('15/01/2027');
+    expect(cards[1].textContent).toContain('17:30h');
+    expect(cards[1].textContent).toContain('0 de 1 completados');
+    expect(cards[1].textContent).not.toContain('Test notes');
   });
 
   it('should display an empty state when no tasks exist', async () => {
@@ -296,6 +297,45 @@ describe('TaskListPage', () => {
     fixture.detectChanges();
 
     expect(component.filteredTasks()).toHaveLength(3);
+
+    httpTesting.expectNone(tasksUrl);
+  });
+
+  it('should sort tasks according to the selected planning filter', async () => {
+    const overdueTask: Task = {
+      ...mockTask,
+      id: 'overdue-task',
+      dueDate: '2020-01-01',
+      createdAt: '2019-12-31T10:00:00.000Z',
+      status: 'TO_RESCHEDULE',
+    };
+
+    const upcomingTask: Task = {
+      ...mockTask,
+      id: 'upcoming-task',
+      dueDate: '2027-01-15',
+      createdAt: '2026-12-29T10:00:00.000Z',
+      updatedAt: '2026-12-29T10:00:00.000Z',
+    };
+
+    const newerTask: Task = {
+      ...mockTask,
+      id: 'newer-task',
+      createdAt: '2026-12-30T10:00:00.000Z',
+      updatedAt: '2026-12-30T10:00:00.000Z',
+    };
+
+    await respondWithTasks([mockTask, upcomingTask, newerTask, overdueTask]);
+
+    expect(component.filteredTasks()).toEqual([newerTask, upcomingTask, mockTask, overdueTask]);
+
+    component.planningFilter.set('SCHEDULED');
+
+    expect(component.filteredTasks()).toEqual([overdueTask, upcomingTask]);
+
+    component.planningFilter.set('UNSCHEDULED');
+
+    expect(component.filteredTasks()).toEqual([newerTask, mockTask]);
 
     httpTesting.expectNone(tasksUrl);
   });

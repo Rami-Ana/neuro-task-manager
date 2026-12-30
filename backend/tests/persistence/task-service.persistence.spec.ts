@@ -277,6 +277,45 @@ describe("Task persistence", () => {
     ]);
   });
 
+  it("should reschedule an overdue task without losing its data", async () => {
+    const userId = await createTestUser();
+
+    const task = await createTask(userId, {
+      title: "Task to reschedule",
+      notes: "Keep these notes",
+      type: "SIMPLE",
+      dueDate: "2099-01-15",
+      dueTime: "17:30",
+    });
+
+    const result = await updateTask(
+      userId,
+      task.id,
+      {
+        dueDate: "2099-01-20",
+        dueTime: "09:00",
+      },
+      "2099-01-16",
+    );
+
+    expect(result.status).toBe("SUCCESS");
+
+    const storedTasks = await getTasks(userId);
+
+    expect(storedTasks).toMatchObject([
+      {
+        id: task.id,
+        title: task.title,
+        notes: task.notes,
+        type: "SIMPLE",
+        dueDate: new Date("2099-01-20"),
+        dueTime: "09:00",
+        completedAt: null,
+        archivedAt: null,
+      },
+    ]);
+  });
+
   it("should archive and resume a task without losing its data", async () => {
     const userId = await createTestUser();
 

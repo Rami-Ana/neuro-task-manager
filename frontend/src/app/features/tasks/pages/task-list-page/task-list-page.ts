@@ -21,6 +21,13 @@ import {
 type TaskPlanningFilter = 'ALL' | 'SCHEDULED' | 'UNSCHEDULED';
 type TaskStatusFilter = 'ALL' | 'ACTIVE' | 'COMPLETED';
 
+const dateFormatter = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Europe/Madrid',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
 @Component({
   imports: [MatBottomSheetModule, MatSelectModule, MatDialogModule, TaskCard, SwitchButton],
   selector: 'app-task-list-page',
@@ -51,20 +58,31 @@ export class TaskListPage {
       return [];
     }
 
-    return this.tasks.value().filter((task) => {
-      const matchesPlanning =
-        planning === 'ALL' ||
-        (planning === 'SCHEDULED' && task.dueDate !== null) ||
-        (planning === 'UNSCHEDULED' && task.dueDate === null);
+    return this.tasks
+      .value()
+      .filter((task) => {
+        const matchesPlanning =
+          planning === 'ALL' ||
+          (planning === 'SCHEDULED' && task.dueDate !== null) ||
+          (planning === 'UNSCHEDULED' && task.dueDate === null);
 
-      const matchesStatus =
-        this.showArchived() ||
-        status === 'ALL' ||
-        task.status === status ||
-        (status === 'ACTIVE' && task.status === 'TO_RESCHEDULE');
+        const matchesStatus =
+          this.showArchived() ||
+          status === 'ALL' ||
+          task.status === status ||
+          (status === 'ACTIVE' && task.status === 'TO_RESCHEDULE');
 
-      return matchesPlanning && matchesStatus;
-    });
+        return matchesPlanning && matchesStatus;
+      })
+      .sort((a, b) => {
+        const compareCreatedAt = Date.parse(b.createdAt) - Date.parse(a.createdAt);
+
+        if (planning === 'SCHEDULED' && a.dueDate && b.dueDate) {
+          return a.dueDate.localeCompare(b.dueDate) || compareCreatedAt;
+        }
+
+        return compareCreatedAt;
+      });
   });
 
   setStatusFilter(value: string): void {
