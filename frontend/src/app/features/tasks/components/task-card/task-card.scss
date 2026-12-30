@@ -24,7 +24,6 @@
 /* Title */
 
 .task-card-open {
-  grid-area: title;
   display: flex;
   align-items: center;
   min-width: 0;
@@ -42,6 +41,7 @@
   font-family: var(--font-display);
   font-size: var(--font-size-s);
   font-weight: 700;
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -54,7 +54,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  align-self: center;
+  align-self: start;
   gap: var(--spacing-s);
   min-width: 0;
 }
@@ -74,9 +74,9 @@
   padding: var(--spacing-xs) var(--spacing-s);
   border-radius: var(--radius-s);
   background: var(--primary-light);
-  color: var(--primary-dark);
   font-size: var(--font-size-xs);
-  font-weight: 600;
+  font-weight: 500;
+  color: var(--primary-dark);
   white-space: nowrap;
 
   svg {
@@ -88,27 +88,21 @@
 
 /* Status */
 
-.task-status {
-  padding: var(--spacing-xs) var(--spacing-s);
-  border-radius: var(--radius-s);
-  background: var(--primary-light);
-  color: var(--primary-dark);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-}
-
-.task-status--reschedule {
-  background: transparent;
-  border: 1px solid var(--warning);
-  color: var(--text-dark);
-}
-
 .task-card--completed {
   background: var(--surface-lilac);
 
   .task-card-title {
-    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-weight: 400;
+    color: var(--text-light);
     text-decoration: line-through;
+    text-decoration-thickness: 1px;
+  }
+
+  .task-card-date,
+  .task-card-time {
+    color: var(--text-light);
+    background: transparent;
   }
 }
 
@@ -186,4 +180,12 @@
   .item-completed {
     text-decoration: line-through;
   }
+}
+
+.task-card-main {
+  grid-area: title;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-s);
+  min-width: 0;
 }

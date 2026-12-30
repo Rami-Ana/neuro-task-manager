@@ -159,7 +159,7 @@ neuro-task-manager/
 │   │   │   │   │   │   ├── welcome-page/
 │   │   │   │   │   │   └── register-page/
 │   │   │   │   │   └── styles/
-│   │   │   │   │       └── _auth_.scss
+│   │   │   │   │       └── _auth.scss
 │   │   │   │   └── profile/
 │   │   │   │       └── pages/
 │   │   │   │           └── profile-page/
@@ -176,6 +176,7 @@ neuro-task-manager/
 │   │   ├── main.ts
 │   │   ├── styles.scss
 │   │   └── styles/
+│   │       ├── _status.scss
 │   │       ├── _select.scss
 │   │       ├── _calendar.scss
 │   │       ├── _forms.scss

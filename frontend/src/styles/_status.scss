@@ -1,0 +1,30 @@
+.status {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--spacing-xs) var(--spacing-s);
+  border-radius: var(--radius-s);
+  border: 1px solid currentColor;
+  background: transparent;
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+}
+
+.status--active {
+  color: var(--primary-dark);
+  //   background: var(--primary-light);
+}
+
+.status--paused {
+  color: var(--paused-ink);
+  //   background: var(--paused-bg);
+}
+
+.status--reschedule {
+  color: var(--warning-ink);
+  //   background: var(--warning-bg);
+}
+
+.status--completed {
+  color: var(--success-ink);
+  //   background: var(--success-bg);
+}

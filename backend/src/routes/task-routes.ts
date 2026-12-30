@@ -5,6 +5,7 @@ import {
   createTask,
   getTasks,
   setTaskArchived,
+  setTaskCompleted,
   updateTask,
   type UpdateTaskData,
 } from "../services/task-service.js";
@@ -84,6 +85,10 @@ router.post("/", authMiddleware, async (req, res) => {
 router.patch("/:id/archive", authMiddleware, changeArchiveState(true));
 
 router.patch("/:id/resume", authMiddleware, changeArchiveState(false));
+
+router.patch("/:id/complete", authMiddleware, changeCompletionState(true));
+
+router.patch("/:id/reopen", authMiddleware, changeCompletionState(false));
 
 router.patch<{ id: string }>("/:id", authMiddleware, async (req, res) => {
   const body: unknown = req.body;
@@ -189,6 +194,43 @@ function changeArchiveState(archived: boolean): RequestHandler<{ id: string }> {
       return res.status(500).json({
         code: "TASK_STATUS_UPDATE_FAILED",
         message: "Unable to update task archive state",
+      });
+    }
+  };
+}
+
+function changeCompletionState(
+  completed: boolean,
+): RequestHandler<{ id: string }> {
+  return async (req, res) => {
+    try {
+      const result = await setTaskCompleted(
+        res.locals.userId,
+        req.params.id,
+        completed,
+      );
+
+      if (result.status === "NOT_FOUND") {
+        return res.status(404).json({
+          code: "TASK_NOT_FOUND",
+          message: "Task not found",
+        });
+      }
+
+      if (result.status === "CONFLICT") {
+        return res.status(409).json({
+          code: "TASK_STATE_CONFLICT",
+          message: "Task completion state cannot be changed",
+        });
+      }
+
+      return res.status(200).json(toTaskResponse(result.task));
+    } catch (error) {
+      console.error("Task completion state update failed:", error);
+
+      return res.status(500).json({
+        code: "TASK_COMPLETION_UPDATE_FAILED",
+        message: "Unable to update task completion state",
       });
     }
   };

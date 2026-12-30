@@ -718,11 +718,170 @@ describe("Task endpoints", () => {
     );
   });
 
+  describe("Task completion state endpoints", () => {
+    it("should complete a simple task owned by the authenticated user", async () => {
+      const completedAt = new Date();
+
+      mocks.updateMany.mockResolvedValue({ count: 1 });
+      mocks.findFirst.mockResolvedValue({
+        ...mockTask,
+        completedAt,
+      });
+
+      const response = await request(app)
+        .patch(`/api/tasks/${mockTask.id}/complete`)
+        .set("Authorization", "Bearer valid-test-token");
+
+      expect(response.status).toBe(200);
+      expect(response.body.status).toBe("COMPLETED");
+      expect(response.body.completedAt).toBe(completedAt.toISOString());
+
+      expect(mocks.updateMany).toHaveBeenCalledExactlyOnceWith({
+        where: {
+          id: mockTask.id,
+          userId,
+          archivedAt: null,
+          completedAt: null,
+          OR: [
+            { type: "SIMPLE" },
+            {
+              type: "CHECKLIST",
+              checklistItems: {
+                some: {},
+                none: { isDone: false },
+              },
+            },
+          ],
+        },
+        data: {
+          completedAt: expect.any(Date),
+        },
+      });
+    });
+
+    it.each([
+      { dueDate: null, status: "ACTIVE" },
+      {
+        dueDate: new Date("2020-01-01T00:00:00.000Z"),
+        status: "TO_RESCHEDULE",
+      },
+    ])(
+      "should reopen a task with status $status",
+      async ({ dueDate, status }) => {
+        mocks.updateMany.mockResolvedValue({ count: 1 });
+        mocks.findFirst.mockResolvedValue({
+          ...mockTask,
+          dueDate,
+          completedAt: null,
+        });
+
+        const response = await request(app)
+          .patch(`/api/tasks/${mockTask.id}/reopen`)
+          .set("Authorization", "Bearer valid-test-token");
+
+        expect(response.status).toBe(200);
+        expect(response.body.status).toBe(status);
+        expect(response.body.completedAt).toBeNull();
+
+        expect(mocks.updateMany).toHaveBeenCalledExactlyOnceWith({
+          where: {
+            id: mockTask.id,
+            userId,
+            archivedAt: null,
+            completedAt: { not: null },
+          },
+          data: {
+            completedAt: null,
+          },
+        });
+      },
+    );
+
+    it("should reject completing a checklist with pending items", async () => {
+      mocks.updateMany.mockResolvedValue({ count: 0 });
+      mocks.findFirst.mockResolvedValue({
+        ...mockTask,
+        type: "CHECKLIST",
+        checklistItems: [
+          {
+            id: "item-001",
+            taskId: mockTask.id,
+            title: "Pending item",
+            position: 0,
+            isDone: false,
+          },
+        ],
+      });
+
+      const response = await request(app)
+        .patch(`/api/tasks/${mockTask.id}/complete`)
+        .set("Authorization", "Bearer valid-test-token");
+
+      expect(response.status).toBe(409);
+      expect(response.body.code).toBe("TASK_STATE_CONFLICT");
+    });
+
+    it.each(["complete", "reopen"])(
+      "should reject changing the completion state of a paused task: %s",
+      async (action) => {
+        mocks.updateMany.mockResolvedValue({ count: 0 });
+        mocks.findFirst.mockResolvedValue({
+          ...mockTask,
+          archivedAt: new Date(),
+        });
+
+        const response = await request(app)
+          .patch(`/api/tasks/${mockTask.id}/${action}`)
+          .set("Authorization", "Bearer valid-test-token");
+
+        expect(response.status).toBe(409);
+        expect(response.body.code).toBe("TASK_STATE_CONFLICT");
+      },
+    );
+
+    it.each(["complete", "reopen"])(
+      "should reject changing the completion state of an inaccessible task: %s",
+      async (action) => {
+        mocks.updateMany.mockResolvedValue({ count: 0 });
+        mocks.findFirst.mockResolvedValue(null);
+
+        const response = await request(app)
+          .patch(`/api/tasks/another-user-task/${action}`)
+          .set("Authorization", "Bearer valid-test-token");
+
+        expect(response.status).toBe(404);
+        expect(response.body.code).toBe("TASK_NOT_FOUND");
+
+        expect(mocks.updateMany).toHaveBeenCalledWith(
+          expect.objectContaining({
+            where: expect.objectContaining({
+              id: "another-user-task",
+              userId,
+            }),
+          }),
+        );
+      },
+    );
+
+    it("should return a controlled error when completion fails", async () => {
+      mocks.updateMany.mockRejectedValue(new Error("Database unavailable"));
+
+      const response = await request(app)
+        .patch(`/api/tasks/${mockTask.id}/complete`)
+        .set("Authorization", "Bearer valid-test-token");
+
+      expect(response.status).toBe(500);
+      expect(response.body.code).toBe("TASK_COMPLETION_UPDATE_FAILED");
+    });
+  });
+
   describe("Task mutation authentication", () => {
     it.each([
       "/api/tasks/test-task-001",
       "/api/tasks/test-task-001/archive",
       "/api/tasks/test-task-001/resume",
+      "/api/tasks/test-task-001/complete",
+      "/api/tasks/test-task-001/reopen",
     ])("should reject unauthenticated requests: %s", async (url) => {
       const response = await request(app).patch(url);
 
