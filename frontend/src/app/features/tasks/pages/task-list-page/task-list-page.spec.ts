@@ -519,7 +519,7 @@ describe('TaskListPage', () => {
     expect(component.actionPending()).toBe(false);
   });
 
-  it('should complete a task and reload the list', async () => {
+  it('should complete a task and update the list', async () => {
     await respondWithTasks([mockTask]);
 
     const completedTask: Task = {
@@ -550,7 +550,9 @@ describe('TaskListPage', () => {
 
     TestBed.tick();
 
-    await respondWithTasks([completedTask]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    httpTesting.expectNone(tasksUrl);
 
     expect(component.filteredTasks()).toEqual([]);
     expect(component.actionPending()).toBe(false);
@@ -562,7 +564,7 @@ describe('TaskListPage', () => {
     expect(element.querySelector('.task-card--completed')).not.toBeNull();
   });
 
-  it('should reopen a completed task and reload the list', async () => {
+  it('should reopen a completed task and update the list', async () => {
     const completedTask: Task = {
       ...mockTask,
       status: 'COMPLETED',
@@ -587,7 +589,9 @@ describe('TaskListPage', () => {
 
     TestBed.tick();
 
-    await respondWithTasks([mockTask]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    httpTesting.expectNone(tasksUrl);
 
     expect(component.filteredTasks()).toEqual([]);
 
@@ -632,5 +636,161 @@ describe('TaskListPage', () => {
     expect(checkbox.disabled).toBe(false);
 
     httpTesting.expectNone(tasksUrl);
+  });
+
+  describe('Checklist item updates', () => {
+    const checklistTask: Task = {
+      ...mockTask,
+      title: 'Test checklist',
+      type: 'CHECKLIST',
+      checklistItems: [
+        {
+          id: 'item-001',
+          taskId: mockTask.id,
+          title: 'First item',
+          position: 0,
+          isDone: false,
+        },
+      ],
+    };
+
+    const checkboxUrl = `${tasksUrl}/${checklistTask.id}/checklist-items/item-001`;
+
+    it('should update a checklist item without reloading or closing the checklist', async () => {
+      await respondWithTasks([checklistTask]);
+
+      const element: HTMLElement = fixture.nativeElement;
+
+      const details = element.querySelector<HTMLDetailsElement>('.task-card-checklist')!;
+
+      details.open = true;
+
+      const checkbox = details.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+
+      checkbox.click();
+
+      const req = httpTesting.expectOne(checkboxUrl);
+
+      expect(req.request.method).toBe('PATCH');
+      expect(req.request.body).toEqual({ isDone: true });
+      expect(component.actionPending()).toBe(true);
+
+      const updatedTask: Task = {
+        ...checklistTask,
+        checklistItems: [
+          {
+            ...checklistTask.checklistItems[0],
+            isDone: true,
+          },
+        ],
+      };
+
+      req.flush(updatedTask);
+
+      await Promise.resolve();
+      TestBed.tick();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      httpTesting.expectNone(tasksUrl);
+
+      expect(component.filteredTasks()).toEqual([updatedTask]);
+      expect(component.actionPending()).toBe(false);
+
+      expect(element.querySelector('.task-card-checklist')).toBe(details);
+      expect(details.open).toBe(true);
+      expect(checkbox.checked).toBe(true);
+      expect(checkbox.disabled).toBe(false);
+      expect(element.textContent).toContain('1 de 1 completados');
+    });
+
+    it('should move a reopened checklist to the active tasks filter', async () => {
+      const completedTask: Task = {
+        ...checklistTask,
+        status: 'COMPLETED',
+        completedAt: '2026-12-30T10:00:00Z',
+        checklistItems: [
+          {
+            ...checklistTask.checklistItems[0],
+            isDone: true,
+          },
+        ],
+      };
+
+      await respondWithTasks([completedTask]);
+
+      component.setStatusFilter('COMPLETED');
+      fixture.detectChanges();
+
+      const element: HTMLElement = fixture.nativeElement;
+
+      const details = element.querySelector<HTMLDetailsElement>('.task-card-checklist')!;
+
+      details.open = true;
+
+      const checkbox = details.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+
+      checkbox.click();
+
+      const req = httpTesting.expectOne(checkboxUrl);
+
+      expect(req.request.method).toBe('PATCH');
+      expect(req.request.body).toEqual({ isDone: false });
+
+      req.flush(checklistTask);
+
+      await Promise.resolve();
+      TestBed.tick();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(component.filteredTasks()).toEqual([]);
+
+      component.setStatusFilter('ACTIVE');
+      fixture.detectChanges();
+
+      expect(component.filteredTasks()).toEqual([checklistTask]);
+      expect(component.actionPending()).toBe(false);
+
+      httpTesting.expectNone(tasksUrl);
+    });
+
+    it('should preserve the checklist state when an item update fails', async () => {
+      await respondWithTasks([checklistTask]);
+
+      const element: HTMLElement = fixture.nativeElement;
+
+      const details = element.querySelector<HTMLDetailsElement>('.task-card-checklist')!;
+
+      details.open = true;
+
+      const checkbox = details.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+
+      checkbox.click();
+
+      const req = httpTesting.expectOne(checkboxUrl);
+
+      req.flush(
+        { code: 'CHECKLIST_ITEM_UPDATE_FAILED' },
+        {
+          status: 500,
+          statusText: 'Internal Server Error',
+        },
+      );
+
+      await Promise.resolve();
+      TestBed.tick();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(component.actionError()).toBeTruthy();
+      expect(component.actionPending()).toBe(false);
+      expect(component.filteredTasks()).toEqual([checklistTask]);
+      expect(checkbox.checked).toBe(false);
+      expect(checkbox.disabled).toBe(false);
+      expect(details.open).toBe(true);
+
+      httpTesting.expectNone(tasksUrl);
+    });
   });
 });

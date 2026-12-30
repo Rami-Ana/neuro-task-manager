@@ -133,4 +133,45 @@ describe('TaskCard', () => {
 
     expect(element.querySelector('input[type="checkbox"]')).toBeNull();
   });
+
+  it.each([
+    { index: 0, itemId: 'item-001', isDone: false },
+    { index: 1, itemId: 'item-002', isDone: true },
+  ])('should emit the requested checklist item state: $isDone', ({ index, itemId, isDone }) => {
+    const onChecklistChange = vi.fn();
+
+    fixture.componentInstance.checklistItemCompletionRequested.subscribe(onChecklistChange);
+
+    const element: HTMLElement = fixture.nativeElement;
+
+    const checkboxes = element.querySelectorAll<HTMLInputElement>(
+      '.task-checklist input[type="checkbox"]',
+    );
+
+    expect(checkboxes.length).toBe(2);
+
+    checkboxes[index].click();
+
+    expect(onChecklistChange).toHaveBeenCalledExactlyOnceWith({
+      itemId,
+      isDone,
+    });
+  });
+
+  it('should disable checklist items while an action is pending', () => {
+    fixture.componentRef.setInput('actionPending', true);
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+
+    const checkboxes = element.querySelectorAll<HTMLInputElement>(
+      '.task-checklist input[type="checkbox"]',
+    );
+
+    expect(checkboxes.length).toBe(2);
+
+    checkboxes.forEach((checkbox) => {
+      expect(checkbox.disabled).toBe(true);
+    });
+  });
 });

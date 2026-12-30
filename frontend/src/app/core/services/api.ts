@@ -55,6 +55,13 @@ export class Api {
     return this.http.patch<Task>(`${environment.apiUrl}/tasks/${taskId}/reopen`, {});
   }
 
+  setChecklistItemDone(taskId: string, itemId: string, isDone: boolean) {
+    return this.http.patch<Task>(
+      `${environment.apiUrl}/tasks/${taskId}/checklist-items/${itemId}`,
+      { isDone },
+    );
+  }
+
   syncUser(displayName?: string) {
     return this.http.post<UserProfile>(`${environment.apiUrl}/auth/sync`, { displayName });
   }
