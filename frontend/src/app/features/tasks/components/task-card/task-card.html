@@ -1,20 +1,18 @@
 <article class="card task-card" [class.task-card--completed]="task().status === 'COMPLETED'">
   <div
     class="task-card-header"
-    [class.task-card-header--compact]="!dueDate() && task().status === 'ACTIVE'"
+    [class.task-card-header--compact]="
+      !dueDate() && (task().status === 'ACTIVE' || task().status === 'COMPLETED')
+    "
   >
-    @if (dueDate() || task().status !== 'ACTIVE') {
+    @if (dueDate() || task().status === 'TO_RESCHEDULE' || task().status === 'ARCHIVED') {
       <div class="task-card-meta">
         @if (task().status === 'TO_RESCHEDULE') {
-          <span class="task-status task-status--reschedule">Por replanificar</span>
-        }
-
-        @if (task().status === 'COMPLETED') {
-          <span class="task-status">Hecha</span>
+          <span class="status status--reschedule">Por replanificar</span>
         }
 
         @if (task().status === 'ARCHIVED') {
-          <span class="task-status">En pausa</span>
+          <span class="status status--paused">En pausa</span>
         }
 
         @if (dueDate(); as date) {
@@ -57,24 +55,51 @@
       </div>
     }
 
-    <button
-      type="button"
-      class="task-card-open"
-      aria-haspopup="dialog"
-      (click)="detailsRequested.emit()"
-    >
-      <span class="task-card-title">{{ task().title }}</span>
-    </button>
+    <div class="task-card-main">
+      @if (task().status !== 'ARCHIVED') {
+        <label class="checkbox-control">
+          <input
+            type="checkbox"
+            [checked]="task().status === 'COMPLETED'"
+            [disabled]="actionPending() || !canChangeCompletion()"
+            [attr.aria-label]="
+              (task().status === 'COMPLETED' ? 'Deshacer ' : 'Completar ') + task().title
+            "
+            (click)="$event.preventDefault(); completionRequested.emit()"
+          />
+        </label>
+      }
+
+      <button
+        type="button"
+        class="task-card-open"
+        aria-haspopup="dialog"
+        (click)="detailsRequested.emit()"
+      >
+        <span class="task-card-title">{{ task().title }}</span>
+      </button>
+    </div>
 
     <div class="task-card-actions">
       @if (task().status === 'ARCHIVED') {
         <button
           type="button"
-          class="btn-secondary"
+          class="btn-icon"
+          [attr.aria-label]="'Retomar ' + task().title"
+          title="Retomar tarea"
           [disabled]="actionPending()"
           (click)="resumeRequested.emit()"
         >
-          Retomar tarea
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m8 5 12 7-12 7z" />
+          </svg>
         </button>
       } @else {
         <button

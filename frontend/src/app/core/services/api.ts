@@ -41,6 +41,14 @@ export class Api {
     return this.http.patch<Task>(`${environment.apiUrl}/tasks/${taskId}/resume`, {});
   }
 
+  completeTask(taskId: string) {
+    return this.http.patch<Task>(`${environment.apiUrl}/tasks/${taskId}/complete`, {});
+  }
+
+  reopenTask(taskId: string) {
+    return this.http.patch<Task>(`${environment.apiUrl}/tasks/${taskId}/reopen`, {});
+  }
+
   syncUser(displayName?: string) {
     return this.http.post<UserProfile>(`${environment.apiUrl}/auth/sync`, { displayName });
   }

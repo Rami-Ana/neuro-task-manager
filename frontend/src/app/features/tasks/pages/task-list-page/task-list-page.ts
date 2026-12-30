@@ -8,7 +8,7 @@ import { TaskCard } from '../../components/task-card/task-card';
 import { TaskDetail } from '../../components/task-detail/task-detail';
 import { SwitchButton } from '../../../../shared/components/switch-button/switch-button';
 import { MatSelectModule } from '@angular/material/select';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, type Observable } from 'rxjs';
 import { Api } from '../../../../core/services/api';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 
@@ -141,19 +141,40 @@ export class TaskListPage {
       }
     }
 
+    await this.runTaskAction(
+      () => (archived ? this.api.archiveTask(task.id) : this.api.resumeTask(task.id)),
+      archived
+        ? 'No hemos podido poner la tarea en pausa. Inténtalo de nuevo.'
+        : 'No hemos podido retomar la tarea. Inténtalo de nuevo.',
+    );
+  }
+  changeCompletionState(task: Task): Promise<void> {
+    const completed = task.status === 'COMPLETED';
+
+    return this.runTaskAction(
+      () => (completed ? this.api.reopenTask(task.id) : this.api.completeTask(task.id)),
+      completed
+        ? 'No hemos podido deshacer la tarea. Inténtalo de nuevo.'
+        : 'No hemos podido completar la tarea. Inténtalo de nuevo.',
+    );
+  }
+
+  private async runTaskAction(
+    request: () => Observable<Task>,
+    errorMessage: string,
+  ): Promise<void> {
+    if (this.actionPending()) {
+      return;
+    }
+
     this.actionError.set('');
     this.actionPending.set(true);
 
     try {
-      await firstValueFrom(archived ? this.api.archiveTask(task.id) : this.api.resumeTask(task.id));
-
+      await firstValueFrom(request());
       this.tasks.reload();
     } catch {
-      this.actionError.set(
-        archived
-          ? 'No hemos podido poner la tarea en pausa. Inténtalo de nuevo.'
-          : 'No hemos podido retomar la tarea. Inténtalo de nuevo.',
-      );
+      this.actionError.set(errorMessage);
     } finally {
       this.actionPending.set(false);
     }

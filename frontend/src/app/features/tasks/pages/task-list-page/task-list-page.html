@@ -91,6 +91,7 @@
         (editRequested)="openEditTask(task)"
         (archiveRequested)="changeArchiveState(task, true)"
         (resumeRequested)="changeArchiveState(task, false)"
+        (completionRequested)="changeCompletionState(task)"
       />
     } @empty {
       <div class="card">

@@ -478,4 +478,119 @@ describe('TaskListPage', () => {
     expect(component.filteredTasks()).toEqual([]);
     expect(component.actionPending()).toBe(false);
   });
+
+  it('should complete a task and reload the list', async () => {
+    await respondWithTasks([mockTask]);
+
+    const completedTask: Task = {
+      ...mockTask,
+      status: 'COMPLETED',
+      completedAt: '2026-12-30T10:00:00Z',
+    };
+
+    const element: HTMLElement = fixture.nativeElement;
+    const checkbox = element.querySelector<HTMLInputElement>(
+      'app-task-card input[type="checkbox"]',
+    )!;
+
+    checkbox.click();
+
+    const req = httpTesting.expectOne(`${tasksUrl}/${mockTask.id}/complete`);
+
+    expect(req.request.method).toBe('PATCH');
+    expect(component.actionPending()).toBe(true);
+
+    fixture.detectChanges();
+
+    expect(checkbox.disabled).toBe(true);
+
+    req.flush(completedTask);
+
+    await Promise.resolve();
+
+    TestBed.tick();
+
+    await respondWithTasks([completedTask]);
+
+    expect(component.filteredTasks()).toEqual([]);
+    expect(component.actionPending()).toBe(false);
+
+    component.setStatusFilter('COMPLETED');
+    fixture.detectChanges();
+
+    expect(component.filteredTasks()).toEqual([completedTask]);
+    expect(element.querySelector('.task-card--completed')).not.toBeNull();
+  });
+
+  it('should reopen a completed task and reload the list', async () => {
+    const completedTask: Task = {
+      ...mockTask,
+      status: 'COMPLETED',
+      completedAt: '2026-12-30T10:00:00Z',
+    };
+
+    await respondWithTasks([completedTask]);
+
+    component.setStatusFilter('COMPLETED');
+    fixture.detectChanges();
+
+    const action = component.changeCompletionState(completedTask);
+
+    const req = httpTesting.expectOne(`${tasksUrl}/${mockTask.id}/reopen`);
+
+    expect(req.request.method).toBe('PATCH');
+    expect(component.actionPending()).toBe(true);
+
+    req.flush(mockTask);
+
+    await action;
+
+    TestBed.tick();
+
+    await respondWithTasks([mockTask]);
+
+    expect(component.filteredTasks()).toEqual([]);
+
+    component.setStatusFilter('ACTIVE');
+    fixture.detectChanges();
+
+    expect(component.filteredTasks()).toEqual([mockTask]);
+    expect(component.actionPending()).toBe(false);
+  });
+
+  it('should preserve the task state when completion fails', async () => {
+    await respondWithTasks([mockTask]);
+
+    const action = component.changeCompletionState(mockTask);
+
+    const req = httpTesting.expectOne(`${tasksUrl}/${mockTask.id}/complete`);
+
+    req.flush(
+      { code: 'TASK_COMPLETION_UPDATE_FAILED' },
+      {
+        status: 500,
+        statusText: 'Internal Server Error',
+      },
+    );
+
+    await action;
+
+    TestBed.tick();
+    fixture.detectChanges();
+
+    expect(component.actionError()).toBe('No hemos podido completar la tarea. Inténtalo de nuevo.');
+
+    expect(component.actionPending()).toBe(false);
+    expect(component.filteredTasks()).toEqual([mockTask]);
+
+    const element: HTMLElement = fixture.nativeElement;
+    const checkbox = element.querySelector<HTMLInputElement>(
+      'app-task-card input[type="checkbox"]',
+    )!;
+
+    expect(checkbox.checked).toBe(false);
+    expect(checkbox.disabled).toBe(false);
+
+    httpTesting.expectNone(tasksUrl);
+  });
 });

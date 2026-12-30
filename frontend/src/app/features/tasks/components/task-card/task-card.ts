@@ -12,13 +12,14 @@ import { parseDate } from '../../../../shared/utils/date-utils';
 })
 export class TaskCard {
   readonly task = input.required<Task>();
-  readonly detailsRequested = output<void>();
 
   readonly actionPending = input(false);
 
   readonly editRequested = output<void>();
   readonly archiveRequested = output<void>();
   readonly resumeRequested = output<void>();
+  readonly detailsRequested = output<void>();
+  readonly completionRequested = output<void>();
 
   readonly dueDate = computed(() => {
     const date = this.task().dueDate;
@@ -28,4 +29,18 @@ export class TaskCard {
   readonly completedItems = computed(
     () => this.task().checklistItems.filter((item) => item.isDone).length,
   );
+
+  readonly canChangeCompletion = computed(() => {
+    const task = this.task();
+
+    if (task.status === 'ARCHIVED') {
+      return false;
+    }
+
+    if (task.status === 'COMPLETED' || task.type === 'SIMPLE') {
+      return true;
+    }
+
+    return task.checklistItems.length > 0 && this.completedItems() === task.checklistItems.length;
+  });
 }
