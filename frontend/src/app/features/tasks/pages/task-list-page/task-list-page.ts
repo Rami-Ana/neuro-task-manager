@@ -51,20 +51,34 @@ export class TaskListPage {
       return [];
     }
 
-    return this.tasks.value().filter((task) => {
-      const matchesPlanning =
-        planning === 'ALL' ||
-        (planning === 'SCHEDULED' && task.dueDate !== null) ||
-        (planning === 'UNSCHEDULED' && task.dueDate === null);
+    return this.tasks
+      .value()
+      .filter((task) => {
+        const matchesPlanning =
+          planning === 'ALL' ||
+          (planning === 'SCHEDULED' && task.dueDate !== null) ||
+          (planning === 'UNSCHEDULED' && task.dueDate === null);
 
-      const matchesStatus =
-        this.showArchived() ||
-        status === 'ALL' ||
-        task.status === status ||
-        (status === 'ACTIVE' && task.status === 'TO_RESCHEDULE');
+        const matchesStatus =
+          this.showArchived() ||
+          status === 'ALL' ||
+          task.status === status ||
+          (status === 'ACTIVE' && task.status === 'TO_RESCHEDULE');
 
-      return matchesPlanning && matchesStatus;
-    });
+        return matchesPlanning && matchesStatus;
+      })
+      .sort((a, b) => {
+        const compareCreatedAt = Date.parse(b.createdAt) - Date.parse(a.createdAt);
+
+        if (!a.dueDate && !b.dueDate) {
+          return compareCreatedAt;
+        }
+
+        if (!a.dueDate) return 1;
+        if (!b.dueDate) return -1;
+
+        return a.dueDate.localeCompare(b.dueDate) || compareCreatedAt;
+      });
   });
 
   setStatusFilter(value: string): void {

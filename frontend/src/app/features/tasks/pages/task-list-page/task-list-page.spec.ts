@@ -272,7 +272,7 @@ describe('TaskListPage', () => {
 
     const element: HTMLElement = fixture.nativeElement;
 
-    expect(component.filteredTasks()).toEqual([mockTask, overdueTask]);
+    expect(component.filteredTasks()).toEqual([overdueTask, mockTask]);
     expect(element.textContent).toContain('Por replanificar');
 
     component.planningFilter.set('SCHEDULED');
@@ -296,6 +296,41 @@ describe('TaskListPage', () => {
     fixture.detectChanges();
 
     expect(component.filteredTasks()).toHaveLength(3);
+
+    httpTesting.expectNone(tasksUrl);
+  });
+
+  it('should sort tasks by scheduled date and unscheduled tasks by creation date', async () => {
+    const overdueTask: Task = {
+      ...mockTask,
+      id: 'overdue-task',
+      dueDate: '2020-01-01',
+      status: 'TO_RESCHEDULE',
+    };
+
+    const upcomingTask: Task = {
+      ...mockTask,
+      id: 'upcoming-task',
+      dueDate: '2027-01-15',
+    };
+
+    const newerTask: Task = {
+      ...mockTask,
+      id: 'newer-task',
+      createdAt: '2026-12-30T10:00:00.000Z',
+    };
+
+    await respondWithTasks([mockTask, upcomingTask, newerTask, overdueTask]);
+
+    expect(component.filteredTasks()).toEqual([overdueTask, upcomingTask, newerTask, mockTask]);
+
+    component.planningFilter.set('SCHEDULED');
+
+    expect(component.filteredTasks()).toEqual([overdueTask, upcomingTask]);
+
+    component.planningFilter.set('UNSCHEDULED');
+
+    expect(component.filteredTasks()).toEqual([newerTask, mockTask]);
 
     httpTesting.expectNone(tasksUrl);
   });
