@@ -140,7 +140,10 @@ neuro-task-manager/
 │   │   │   ├── features/
 │   │   │   │   ├── calendar/
 │   │   │   │   ├── challenges/
+│   │   │   │   ├── not-found/pages/
+│   │   │   │   │   └── pages/
 │   │   │   │   ├── home/
+│   │   │   │   ├── profile/
 │   │   │   │   ├── routines/
 │   │   │   │   ├── tasks/
 │   │   │   │   │   ├── components/
