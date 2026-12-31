@@ -86,3 +86,28 @@
     line-height: 1.5;
   }
 }
+
+.tag-filters {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-s);
+  overflow-x: auto;
+  padding-block: var(--spacing-xs);
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tag-chip {
+    flex-shrink: 0;
+    min-height: 2.5rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      border-color: currentColor;
+      font-weight: 700;
+    }
+  }
+}

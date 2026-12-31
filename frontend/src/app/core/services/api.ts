@@ -4,6 +4,7 @@ import { environment } from '../../../environments/environment';
 import { UserProfile } from '../models/user-model';
 import { CreateTaskDto, UpdateTaskDto } from '../../features/tasks/models/task-dto';
 import { Task } from '../../features/tasks/models/task-model';
+import { Tag } from '../models/tag-model';
 
 @Service()
 export class Api {
@@ -19,6 +20,10 @@ export class Api {
 
   getUserProfile() {
     return this.http.get<UserProfile>(`${environment.apiUrl}/auth/profile`);
+  }
+
+  getTagsResource() {
+    return httpResource<Tag[]>(() => `${environment.apiUrl}/tags`);
   }
 
   updateUserProfile(displayName: string) {

@@ -108,6 +108,7 @@ neuro-task-manager/
 │   │   │   │   │   ├── auth-guard.ts
 │   │   │   │   │   └── guest-guard.spec.ts
 │   │   │   │   ├── config/
+│   │   │   │   │   ├── tag-model.ts
 │   │   │   │   │   └── firebase.ts
 │   │   │   │   ├── models/
 │   │   │   │   │   └── user-model.ts
@@ -130,7 +131,6 @@ neuro-task-manager/
 │   │   │   │   │   ├── time-picker/
 │   │   │   │   │   ├── date-picker/
 │   │   │   │   │   ├── calendar-header/
-│   │   │   │   │   ├── time-picker/
 │   │   │   │   │   ├── switch-button/
 │   │   │   │   │   ├── confirm-dialog/
 │   │   │   │   │   └── close-button/
@@ -176,6 +176,7 @@ neuro-task-manager/
 │   │   ├── main.ts
 │   │   ├── styles.scss
 │   │   └── styles/
+│   │       ├── _tags.scss
 │   │       ├── _status.scss
 │   │       ├── _select.scss
 │   │       ├── _calendar.scss
@@ -199,10 +200,12 @@ neuro-task-manager/
 │   │   ├── middlewares/
 │   │   │   └── auth-middleware.ts
 │   │   ├── routes/
+│   │   │   ├── tag-routes.ts
 │   │   │   ├── task-routes.ts
 │   │   │   ├── auth-routes.ts
 │   │   │   └── health-routes.ts
 │   │   ├── services/
+│   │   │   ├── tag-service.ts
 │   │   │   ├── task-service.ts
 │   │   │   └── user-service.ts
 │   │   ├── app.ts
@@ -210,9 +213,13 @@ neuro-task-manager/
 │   ├── tests/
 │   │   ├── tsconfig.json
 │   │   ├── integration/
+│   │   │   ├── tag-routes.spec.ts
+│   │   │   ├── task-routes.spec.ts
 │   │   │   ├── auth-routes.spec.ts
 │   │   │   └── health-routes.spec.ts
 │   │   ├── persistence/
+│   │   │   ├── tag-service.persistence.spec.ts
+│   │   │   ├── task-routes.spec.ts
 │   │   │   └── user-service.persistence.spec.ts
 │   │   ├── setup/
 │   │   │   ├── migrate-test-database.ts

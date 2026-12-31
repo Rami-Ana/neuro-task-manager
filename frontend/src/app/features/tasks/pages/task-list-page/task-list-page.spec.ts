@@ -16,6 +16,7 @@ import {
   ConfirmDialog,
   CONFIRM_DIALOG_CONFIG,
 } from '../../../../shared/components/confirm-dialog/confirm-dialog';
+import { Tag } from '../../../../core/models/tag-model';
 
 describe('TaskListPage', () => {
   let fixture: ComponentFixture<TaskListPage>;
@@ -34,6 +35,27 @@ describe('TaskListPage', () => {
 
   const tasksUrl = `${environment.apiUrl}/tasks`;
   const archivedTasksUrl = `${tasksUrl}?archived=true`;
+
+  const tagsUrl = `${environment.apiUrl}/tags`;
+
+  const mockTags: Tag[] = [
+    {
+      id: 'tag-001',
+      userId: 'test-user-001',
+      name: 'Compras',
+      normalizedName: 'compras',
+      color: '#D4AD55',
+      createdAt: '2026-12-31T10:00:00Z',
+    },
+    {
+      id: 'tag-002',
+      userId: 'test-user-001',
+      name: 'Social',
+      normalizedName: 'social',
+      color: '#63B5B0',
+      createdAt: '2026-12-31T10:00:00Z',
+    },
+  ];
 
   const mockTask: Task = {
     id: 'test-task-001',
@@ -85,6 +107,11 @@ describe('TaskListPage', () => {
 
     fixture.detectChanges();
     TestBed.tick();
+    const tagsRequest = httpTesting.expectOne(tagsUrl);
+
+    expect(tagsRequest.request.method).toBe('GET');
+
+    tagsRequest.flush(mockTags);
   });
 
   afterEach(() => {
@@ -206,6 +233,10 @@ describe('TaskListPage', () => {
     createButton.click();
 
     expect(bottomSheetMock.open).toHaveBeenCalledExactlyOnceWith(TaskForm, {
+      data: {
+        task: null,
+        tags: mockTags,
+      },
       ariaLabel: 'Crear tarea',
       panelClass: 'app-bottom-sheet',
       autoFocus: 'dialog',
@@ -403,13 +434,17 @@ describe('TaskListPage', () => {
       autoFocus: 'dialog',
     });
   });
+
   it('should open the edit form and reload tasks after saving', async () => {
     await respondWithTasks([mockTask]);
 
     component.openEditTask(mockTask);
 
     expect(bottomSheetMock.open).toHaveBeenCalledExactlyOnceWith(TaskForm, {
-      data: mockTask,
+      data: {
+        task: mockTask,
+        tags: mockTags,
+      },
       ariaLabel: 'Editar tarea',
       panelClass: 'app-bottom-sheet',
       autoFocus: 'dialog',
@@ -636,6 +671,127 @@ describe('TaskListPage', () => {
     expect(checkbox.disabled).toBe(false);
 
     httpTesting.expectNone(tasksUrl);
+  });
+
+  describe('Tag filters', () => {
+    const shoppingTask: Task = {
+      ...mockTask,
+      id: 'shopping-task',
+      title: 'Shopping task',
+      tagId: 'tag-001',
+    };
+
+    const socialTask: Task = {
+      ...mockTask,
+      id: 'social-task',
+      title: 'Social task',
+      tagId: 'tag-002',
+      dueDate: '2027-01-15',
+    };
+
+    const completedTask: Task = {
+      ...shoppingTask,
+      id: 'completed-task',
+      status: 'COMPLETED',
+      completedAt: '2026-12-31T10:00:00Z',
+    };
+
+    it('should display available tag filters and task tags', async () => {
+      await respondWithTasks([shoppingTask, mockTask]);
+
+      const element: HTMLElement = fixture.nativeElement;
+
+      const filters = element.querySelectorAll<HTMLButtonElement>('.tag-filters .tag-chip');
+
+      expect(filters.length).toBe(2);
+
+      expect(Array.from(filters).map((filter) => filter.textContent?.trim())).toEqual([
+        'Compras',
+        'Social',
+      ]);
+
+      const cards = element.querySelectorAll('app-task-card');
+
+      const tag = cards[0].querySelector<HTMLElement>('.tag-chip');
+
+      expect(tag?.textContent).toContain('Compras');
+
+      expect(tag?.style.getPropertyValue('--tag-color')).toBe('#D4AD55');
+
+      expect(cards[1].querySelector('.tag-chip')).toBeNull();
+    });
+
+    it('should filter tasks by multiple selected tags without additional requests', async () => {
+      await respondWithTasks([shoppingTask, socialTask, mockTask]);
+
+      const element: HTMLElement = fixture.nativeElement;
+
+      const filters = element.querySelectorAll<HTMLButtonElement>('.tag-filters .tag-chip');
+
+      filters[0].click();
+      fixture.detectChanges();
+
+      expect(component.selectedTagIds()).toEqual(['tag-001']);
+      expect(component.filteredTasks()).toEqual([shoppingTask]);
+      expect(filters[0].getAttribute('aria-pressed')).toBe('true');
+
+      filters[1].click();
+      fixture.detectChanges();
+
+      expect(component.selectedTagIds()).toEqual(['tag-001', 'tag-002']);
+      expect(component.filteredTasks()).toEqual([shoppingTask, socialTask]);
+
+      filters[0].click();
+      fixture.detectChanges();
+
+      expect(component.selectedTagIds()).toEqual(['tag-002']);
+      expect(component.filteredTasks()).toEqual([socialTask]);
+      expect(filters[0].getAttribute('aria-pressed')).toBe('false');
+
+      httpTesting.expectNone(tasksUrl);
+      httpTesting.expectNone(tagsUrl);
+    });
+
+    it('should combine tag filters with planning and status filters', async () => {
+      await respondWithTasks([shoppingTask, socialTask, completedTask, mockTask]);
+
+      component.toggleTagFilter('tag-001');
+      component.toggleTagFilter('tag-002');
+
+      expect(component.filteredTasks()).toEqual([shoppingTask, socialTask]);
+
+      component.planningFilter.set('SCHEDULED');
+
+      expect(component.filteredTasks()).toEqual([socialTask]);
+
+      component.planningFilter.set('UNSCHEDULED');
+      component.setStatusFilter('COMPLETED');
+
+      expect(component.filteredTasks()).toEqual([completedTask]);
+
+      httpTesting.expectNone(tasksUrl);
+      httpTesting.expectNone(tagsUrl);
+    });
+
+    it('should reset selected tags when clearing filters', async () => {
+      await respondWithTasks([shoppingTask, socialTask, mockTask]);
+
+      component.toggleTagFilter('tag-001');
+
+      expect(component.filteredTasks()).toEqual([shoppingTask]);
+
+      component.clearFilters();
+      fixture.detectChanges();
+
+      expect(component.selectedTagIds()).toEqual([]);
+      expect(component.planningFilter()).toBe('ALL');
+      expect(component.statusFilter()).toBe('ALL');
+      expect(component.filteredTasks()).toHaveLength(3);
+
+      const element: HTMLElement = fixture.nativeElement;
+
+      expect(element.querySelectorAll('.tag-filters [aria-pressed="true"]').length).toBe(0);
+    });
   });
 
   describe('Checklist item updates', () => {

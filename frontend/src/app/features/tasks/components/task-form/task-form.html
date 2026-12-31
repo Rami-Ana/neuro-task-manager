@@ -232,15 +232,27 @@
         }
 
         <!-- Etiqueta -->
-        @if (!isEditMode) {
-          <div class="form-field">
-            <label for="task-tag">5. Etiqueta</label>
+        <div class="form-field">
+          <label for="task-tag">
+            {{
+              isEditMode && taskForm.controls.type.value === 'SIMPLE'
+                ? '4. Etiqueta'
+                : '5. Etiqueta'
+            }}
+          </label>
 
+          @if (tags; as availableTags) {
             <select id="task-tag" formControlName="tagId">
               <option value="">Sin etiqueta</option>
+
+              @for (tag of availableTags; track tag.id) {
+                <option [value]="tag.id">{{ tag.name }}</option>
+              }
             </select>
-          </div>
-        }
+          } @else {
+            <p class="form-hint">Las etiquetas no están disponibles en este momento.</p>
+          }
+        </div>
       </fieldset>
 
       @if (taskForm.invalid) {

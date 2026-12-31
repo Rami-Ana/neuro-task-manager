@@ -11,6 +11,7 @@ import {
   setTaskArchived,
   setTaskCompleted,
 } from "../../src/services/task-service.js";
+import { getTags } from "../../src/services/tag-service.js";
 
 describe("Task persistence", () => {
   const userIds: string[] = [];
@@ -955,4 +956,101 @@ describe("Task persistence", () => {
     expect(storedTask.checklistItems).toEqual(task.checklistItems);
     expect(storedOtherTask).toEqual(otherTask);
   }, 30_000);
+
+  it("should assign, change and remove a task tag", async () => {
+    const userId = await createTestUser();
+
+    const [firstTag, secondTag] = await getTags(userId);
+
+    if (!firstTag || !secondTag) {
+      throw new Error("Expected at least two tags");
+    }
+
+    const task = await createTask(userId, {
+      title: "Test task",
+      type: "SIMPLE",
+    });
+
+    expect(task.tagId).toBeNull();
+
+    const assigned = await updateTask(
+      userId,
+      task.id,
+      { tagId: firstTag.id },
+      "2026-12-31",
+    );
+
+    expect(assigned.status).toBe("SUCCESS");
+
+    const assignedTask = await prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+    });
+
+    expect(assignedTask.tagId).toBe(firstTag.id);
+
+    const changed = await updateTask(
+      userId,
+      task.id,
+      { tagId: secondTag.id },
+      "2026-12-31",
+    );
+
+    expect(changed.status).toBe("SUCCESS");
+
+    const changedTask = await prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+    });
+
+    expect(changedTask.tagId).toBe(secondTag.id);
+
+    const removed = await updateTask(
+      userId,
+      task.id,
+      { tagId: null },
+      "2026-12-31",
+    );
+
+    expect(removed.status).toBe("SUCCESS");
+
+    const storedTask = await prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+    });
+
+    expect(storedTask.tagId).toBeNull();
+    expect(storedTask.title).toBe(task.title);
+    expect(storedTask.type).toBe(task.type);
+
+    expect(await prisma.tag.count({ where: { userId } })).toBe(10);
+  });
+
+  it("should reject assigning another user's tag to an existing task", async () => {
+    const ownerId = await createTestUser();
+    const otherUserId = await createTestUser();
+
+    const [ownTag] = await getTags(ownerId);
+    const [foreignTag] = await getTags(otherUserId);
+
+    if (!ownTag || !foreignTag) {
+      throw new Error("Expected tags for both users");
+    }
+
+    const task = await createTask(ownerId, {
+      title: "Private task",
+      type: "SIMPLE",
+      tagId: ownTag.id,
+    });
+
+    await expect(
+      updateTask(ownerId, task.id, { tagId: foreignTag.id }, "2026-12-31"),
+    ).rejects.toMatchObject({
+      code: "P2025",
+    });
+
+    const storedTask = await prisma.task.findUniqueOrThrow({
+      where: { id: task.id },
+    });
+
+    expect(storedTask.tagId).toBe(ownTag.id);
+    expect(storedTask.title).toBe(task.title);
+  });
 });

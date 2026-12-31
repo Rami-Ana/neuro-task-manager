@@ -6,6 +6,7 @@ import { of, throwError, Subject } from 'rxjs';
 import { TaskForm } from './task-form';
 import { Api } from '../../../../core/services/api';
 import { Task } from '../../models/task-model';
+import { Tag } from '../../../../core/models/tag-model';
 
 describe('TaskForm', () => {
   let component: TaskForm;
@@ -38,7 +39,29 @@ describe('TaskForm', () => {
     checklistItems: [],
   };
 
-  async function createForm(task: Task | null = null): Promise<void> {
+  const mockTags: Tag[] = [
+    {
+      id: 'tag-001',
+      userId: 'test-user-001',
+      name: 'Compras',
+      normalizedName: 'compras',
+      color: '#D4AD55',
+      createdAt: '2026-12-31T10:00:00Z',
+    },
+    {
+      id: 'tag-002',
+      userId: 'test-user-001',
+      name: 'Social',
+      normalizedName: 'social',
+      color: '#63B5B0',
+      createdAt: '2026-12-31T10:00:00Z',
+    },
+  ];
+
+  async function createForm(
+    task: Task | null = null,
+    tags: Tag[] | null = mockTags,
+  ): Promise<void> {
     vi.resetAllMocks();
     bottomSheetMock.disableClose = false;
 
@@ -47,7 +70,10 @@ describe('TaskForm', () => {
       providers: [
         { provide: Api, useValue: apiMock },
         { provide: MatBottomSheetRef, useValue: bottomSheetMock },
-        { provide: MAT_BOTTOM_SHEET_DATA, useValue: task },
+        {
+          provide: MAT_BOTTOM_SHEET_DATA,
+          useValue: { task, tags },
+        },
       ],
     }).compileComponents();
 
@@ -561,7 +587,7 @@ describe('TaskForm', () => {
 
       expect(element.querySelector('h2')?.textContent).toContain('Editar tarea');
       expect(element.querySelector('.task-type-selector')).toBeNull();
-      expect(element.querySelector('#task-tag')).toBeNull();
+      expect(element.querySelector('#task-tag')).not.toBeNull();
     });
 
     it('should update a task without changing its original past date', async () => {
@@ -628,6 +654,133 @@ describe('TaskForm', () => {
       expect(apiMock.updateTask).not.toHaveBeenCalled();
       expect(apiMock.createTask).not.toHaveBeenCalled();
       expect(bottomSheetMock.dismiss).toHaveBeenCalledExactlyOnceWith();
+    });
+  });
+
+  describe('Task tags', () => {
+    it('should display available tags and create a tagged task', async () => {
+      await createForm();
+
+      component.taskForm.controls.title.setValue('Tagged task');
+
+      fixture.detectChanges();
+
+      const element: HTMLElement = fixture.nativeElement;
+      const select = element.querySelector<HTMLSelectElement>('#task-tag')!;
+
+      expect(Array.from(select.options).map((option) => option.textContent?.trim())).toEqual([
+        'Sin etiqueta',
+        'Compras',
+        'Social',
+      ]);
+
+      select.value = 'tag-001';
+      select.dispatchEvent(new Event('change'));
+
+      expect(component.taskForm.controls.tagId.value).toBe('tag-001');
+
+      const savedTask: Task = {
+        ...mockTask,
+        title: 'Tagged task',
+        tagId: 'tag-001',
+      };
+
+      apiMock.createTask.mockReturnValue(of(savedTask));
+
+      await component.onSubmit();
+
+      expect(apiMock.createTask).toHaveBeenCalledExactlyOnceWith({
+        title: 'Tagged task',
+        type: 'SIMPLE',
+        notes: null,
+        dueDate: null,
+        dueTime: null,
+        tagId: 'tag-001',
+        checklistItems: [],
+      });
+
+      expect(bottomSheetMock.dismiss).toHaveBeenCalledExactlyOnceWith(savedTask);
+    });
+
+    it.each([
+      { originalTagId: null, newTagId: 'tag-001' },
+      { originalTagId: 'tag-001', newTagId: 'tag-002' },
+      { originalTagId: 'tag-001', newTagId: null },
+    ])(
+      'should update a task tag from $originalTagId to $newTagId',
+      async ({ originalTagId, newTagId }) => {
+        const editableTask: Task = {
+          ...mockTask,
+          tagId: originalTagId,
+        };
+
+        await createForm(editableTask);
+
+        fixture.detectChanges();
+
+        const element: HTMLElement = fixture.nativeElement;
+        const select = element.querySelector<HTMLSelectElement>('#task-tag')!;
+
+        expect(select.value).toBe(originalTagId ?? '');
+
+        select.value = newTagId ?? '';
+        select.dispatchEvent(new Event('change'));
+
+        const updatedTask: Task = {
+          ...editableTask,
+          tagId: newTagId,
+        };
+
+        apiMock.updateTask.mockReturnValue(of(updatedTask));
+
+        await component.onSubmit();
+
+        expect(apiMock.updateTask).toHaveBeenCalledExactlyOnceWith(editableTask.id, {
+          title: editableTask.title,
+          notes: null,
+          dueDate: null,
+          dueTime: null,
+          tagId: newTagId,
+        });
+
+        expect(bottomSheetMock.dismiss).toHaveBeenCalledExactlyOnceWith(updatedTask);
+      },
+    );
+
+    it('should preserve an existing tag when available tags cannot be loaded', async () => {
+      const editableTask: Task = {
+        ...mockTask,
+        tagId: 'tag-001',
+      };
+
+      await createForm(editableTask, null);
+
+      fixture.detectChanges();
+
+      const element: HTMLElement = fixture.nativeElement;
+
+      expect(element.querySelector('#task-tag')).toBeNull();
+      expect(element.textContent).toContain('Las etiquetas no están disponibles en este momento.');
+
+      component.taskForm.controls.title.setValue('Updated task');
+
+      const updatedTask: Task = {
+        ...editableTask,
+        title: 'Updated task',
+      };
+
+      apiMock.updateTask.mockReturnValue(of(updatedTask));
+
+      await component.onSubmit();
+
+      expect(apiMock.updateTask).toHaveBeenCalledExactlyOnceWith(editableTask.id, {
+        title: 'Updated task',
+        notes: null,
+        dueDate: null,
+        dueTime: null,
+      });
+
+      expect(bottomSheetMock.dismiss).toHaveBeenCalledExactlyOnceWith(updatedTask);
     });
   });
 

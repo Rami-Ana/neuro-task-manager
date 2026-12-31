@@ -17,6 +17,7 @@ import { CreateTaskDto, UpdateTaskDto } from '../../models/task-dto';
 import { getTodayDate } from '../../../../shared/utils/date-utils';
 import { DatePicker } from '../../../../shared/components/date-picker/date-picker';
 import { TimePicker } from '../../../../shared/components/time-picker/time-picker';
+import { Tag } from '../../../../core/models/tag-model';
 
 const atLeastOneChecklistItem: ValidatorFn = (control) => {
   const items = control.value as { id: string; title: string }[];
@@ -36,6 +37,11 @@ function noPastDate(originalDate: string | null = null): ValidatorFn {
   };
 }
 
+export interface TaskFormData {
+  task: Task | null;
+  tags: Tag[] | null;
+}
+
 @Component({
   imports: [CloseButton, ReactiveFormsModule, SwitchButton, DatePicker, TimePicker],
   selector: 'app-task-form',
@@ -47,8 +53,12 @@ export class TaskForm {
   private readonly bottomSheetRef = inject(MatBottomSheetRef);
   private readonly api = inject(Api);
 
-  private readonly taskToEdit =
-    inject<Task | null>(MAT_BOTTOM_SHEET_DATA, { optional: true }) ?? null;
+  private readonly formData =
+    inject<TaskFormData | null>(MAT_BOTTOM_SHEET_DATA, { optional: true }) ?? null;
+
+  private readonly taskToEdit = this.formData?.task ?? null;
+
+  readonly tags = this.formData?.tags ?? null;
 
   readonly isEditMode = this.taskToEdit !== null;
 
@@ -155,6 +165,9 @@ export class TaskForm {
 
         const data: UpdateTaskDto = {
           ...commonData,
+          ...(values.tagId !== (this.taskToEdit.tagId ?? '')
+            ? { tagId: values.tagId || null }
+            : {}),
           ...(checklistChanged
             ? {
                 checklistItems: checklistItems.map((item) =>

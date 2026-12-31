@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
-import { TaskForm } from '../../components/task-form/task-form';
+import { TaskForm, type TaskFormData } from '../../components/task-form/task-form';
 import { Task } from '../../models/task-model';
 import { TaskCard } from '../../components/task-card/task-card';
 import { TaskDetail } from '../../components/task-detail/task-detail';
@@ -43,12 +43,19 @@ export class TaskListPage {
   readonly showArchived = signal(false);
   readonly planningFilter = signal<TaskPlanningFilter>('ALL');
   readonly statusFilter = signal<TaskStatusFilter>('ACTIVE');
+  readonly selectedTagIds = signal<string[]>([]);
 
   readonly tasks = this.api.getTasksResource(this.showArchived);
+  readonly tags = this.api.getTagsResource();
+
+  readonly tagsById = computed(
+    () => new Map((this.tags.hasValue() ? this.tags.value() : []).map((tag) => [tag.id, tag])),
+  );
 
   readonly filteredTasks = computed(() => {
     const planning = this.planningFilter();
     const status = this.statusFilter();
+    const selectedTags = this.selectedTagIds();
 
     if (!this.tasks.hasValue()) {
       return [];
@@ -68,7 +75,10 @@ export class TaskListPage {
           task.status === status ||
           (status === 'ACTIVE' && task.status === 'TO_RESCHEDULE');
 
-        return matchesPlanning && matchesStatus;
+        const matchesTags =
+          selectedTags.length === 0 || (task.tagId !== null && selectedTags.includes(task.tagId));
+
+        return matchesPlanning && matchesStatus && matchesTags;
       })
       .sort((a, b) => {
         const compareCreatedAt = Date.parse(b.createdAt) - Date.parse(a.createdAt);
@@ -81,6 +91,12 @@ export class TaskListPage {
       });
   });
 
+  toggleTagFilter(tagId: string): void {
+    this.selectedTagIds.update((ids) =>
+      ids.includes(tagId) ? ids.filter((id) => id !== tagId) : [...ids, tagId],
+    );
+  }
+
   setStatusFilter(value: string): void {
     if (value === 'ALL' || value === 'ACTIVE' || value === 'COMPLETED') {
       this.statusFilter.set(value);
@@ -89,6 +105,7 @@ export class TaskListPage {
 
   clearFilters(): void {
     this.planningFilter.set('ALL');
+    this.selectedTagIds.set([]);
 
     if (!this.showArchived()) {
       this.statusFilter.set('ALL');
@@ -96,7 +113,11 @@ export class TaskListPage {
   }
 
   openCreateTask(): void {
-    const sheetRef = this.bottomSheet.open<TaskForm, void, Task>(TaskForm, {
+    const sheetRef = this.bottomSheet.open<TaskForm, TaskFormData, Task>(TaskForm, {
+      data: {
+        task: null,
+        tags: this.tags.hasValue() ? this.tags.value() : null,
+      },
       ariaLabel: 'Crear tarea',
       panelClass: 'app-bottom-sheet',
       autoFocus: 'dialog',
@@ -119,8 +140,11 @@ export class TaskListPage {
   }
 
   openEditTask(task: Task): void {
-    const sheetRef = this.bottomSheet.open<TaskForm, Task, Task>(TaskForm, {
-      data: task,
+    const sheetRef = this.bottomSheet.open<TaskForm, TaskFormData, Task>(TaskForm, {
+      data: {
+        task,
+        tags: this.tags.hasValue() ? this.tags.value() : null,
+      },
       ariaLabel: 'Editar tarea',
       panelClass: 'app-bottom-sheet',
       autoFocus: 'dialog',
