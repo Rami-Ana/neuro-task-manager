@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 
 import { Task } from '../../models/task-model';
 import { parseDate } from '../../../../shared/utils/date-utils';
+import { Tag } from '../../../../core/models/tag-model';
 
 @Component({
   selector: 'app-task-card',
@@ -12,6 +13,7 @@ import { parseDate } from '../../../../shared/utils/date-utils';
 })
 export class TaskCard {
   readonly task = input.required<Task>();
+  readonly tag = input<Tag | null>(null);
 
   readonly actionPending = input(false);
 

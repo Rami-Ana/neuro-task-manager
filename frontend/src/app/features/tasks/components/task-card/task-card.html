@@ -2,10 +2,10 @@
   <div
     class="task-card-header"
     [class.task-card-header--compact]="
-      !dueDate() && (task().status === 'ACTIVE' || task().status === 'COMPLETED')
+      !dueDate() && !tag() && (task().status === 'ACTIVE' || task().status === 'COMPLETED')
     "
   >
-    @if (dueDate() || task().status === 'TO_RESCHEDULE' || task().status === 'ARCHIVED') {
+    @if (tag() || dueDate() || task().status === 'TO_RESCHEDULE' || task().status === 'ARCHIVED') {
       <div class="task-card-meta">
         @if (task().status === 'TO_RESCHEDULE') {
           <span class="status status--reschedule">Por replanificar</span>
@@ -13,6 +13,11 @@
 
         @if (task().status === 'ARCHIVED') {
           <span class="status status--paused">En pausa</span>
+        }
+        @if (tag(); as taskTag) {
+          <span class="tag-chip" [style.--tag-color]="taskTag.color">
+            {{ taskTag.name }}
+          </span>
         }
 
         @if (dueDate(); as date) {

@@ -48,6 +48,33 @@
 
       <button type="button" class="clear-filters" (click)="clearFilters()">Limpiar filtros</button>
     </div>
+
+    @if (tags.hasValue()) {
+      <div class="tag-filters" role="group" aria-label="Filtrar por etiquetas">
+        @for (tag of tags.value(); track tag.id) {
+          <button
+            type="button"
+            class="tag-chip"
+            [style.--tag-color]="tag.color"
+            [attr.aria-pressed]="selectedTagIds().includes(tag.id)"
+            (click)="toggleTagFilter(tag.id)"
+          >
+            @if (selectedTagIds().includes(tag.id)) {
+              <span aria-hidden="true">✓</span>
+            }
+
+            {{ tag.name }}
+          </button>
+        }
+      </div>
+    } @else if (tags.isLoading()) {
+      <p class="form-hint">Cargando etiquetas...</p>
+    } @else if (tags.error()) {
+      <p class="form-hint">
+        No hemos podido cargar las etiquetas.
+        <button type="button" class="btn-secondary" (click)="tags.reload()">Reintentar</button>
+      </p>
+    }
   </div>
 
   <div class="task-list-header">
@@ -86,6 +113,7 @@
     @for (task of filteredTasks(); track task.id) {
       <app-task-card
         [task]="task"
+        [tag]="task.tagId ? (tagsById().get(task.tagId) ?? null) : null"
         [actionPending]="actionPending()"
         (detailsRequested)="openTaskDetail(task)"
         (editRequested)="openEditTask(task)"
