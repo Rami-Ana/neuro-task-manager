@@ -71,6 +71,7 @@ jobs:
         run: npx prisma generate --config prisma7.config.ts
         env:
           DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/ci
+          DIRECT_URL: postgresql://ci:ci@127.0.0.1:5432/ci
 
       - name: Run tests
         run: npm test
