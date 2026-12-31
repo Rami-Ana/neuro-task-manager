@@ -241,6 +241,9 @@ neuro-task-manager/
 │   ├── vitest.config.ts
 │   └── vitest.persistence.config.ts
 │
+├── .github
+│    └── workflows
+│        └──ci.yml
 ├── firebase.json
 ├── .gitignore
 ├── .nvmrc
