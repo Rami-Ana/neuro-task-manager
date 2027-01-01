@@ -27,15 +27,17 @@ describe('TaskDetail', () => {
     checklistItems: [],
   };
 
-  beforeEach(async () => {
+  beforeEach(() => {
     dismiss.mockReset();
+  });
 
+  async function createDetail(task: Task = mockTask): Promise<void> {
     await TestBed.configureTestingModule({
       imports: [TaskDetail],
       providers: [
         {
           provide: MAT_BOTTOM_SHEET_DATA,
-          useValue: mockTask,
+          useValue: task,
         },
         {
           provide: MatBottomSheetRef,
@@ -46,9 +48,11 @@ describe('TaskDetail', () => {
 
     fixture = TestBed.createComponent(TaskDetail);
     fixture.detectChanges();
-  });
+  }
 
-  it('should display task details and close the bottom sheet', () => {
+  it('should display task details and close the bottom sheet', async () => {
+    await createDetail();
+
     const element: HTMLElement = fixture.nativeElement;
 
     expect(element.textContent).toContain('Full task title');
@@ -59,5 +63,56 @@ describe('TaskDetail', () => {
     fixture.componentInstance.close();
 
     expect(dismiss).toHaveBeenCalledOnce();
+  });
+
+  it('should display the task creation date', async () => {
+    await createDetail();
+
+    const element: HTMLElement = fixture.nativeElement;
+    const creationDate = element.querySelector('.detail-created');
+
+    expect(creationDate?.textContent).toContain('Creada el');
+    expect(creationDate?.textContent).toContain('29/12/2026');
+  });
+
+  it('should display checklist items as an ordered read-only list', async () => {
+    const checklistTask: Task = {
+      ...mockTask,
+      type: 'CHECKLIST',
+      notes: null,
+      checklistItems: [
+        {
+          id: 'item-001',
+          taskId: mockTask.id,
+          title: 'First item',
+          position: 0,
+          isDone: true,
+        },
+        {
+          id: 'item-002',
+          taskId: mockTask.id,
+          title: 'Second item',
+          position: 1,
+          isDone: false,
+        },
+      ],
+    };
+
+    await createDetail(checklistTask);
+
+    const element: HTMLElement = fixture.nativeElement;
+    const items = element.querySelectorAll('ol.detail-checklist li');
+
+    expect(items.length).toBe(2);
+
+    expect(items[0].textContent).toContain('First item');
+    expect(items[1].textContent).toContain('Second item');
+
+    expect(items[0].classList.contains('item-completed')).toBe(true);
+    expect(items[1].classList.contains('item-completed')).toBe(false);
+
+    expect(element.querySelector('input[type="checkbox"]')).toBeNull();
+    expect(element.textContent).toContain('1 de 2 completados');
+    expect(element.textContent).not.toContain('Sin descripción.');
   });
 });

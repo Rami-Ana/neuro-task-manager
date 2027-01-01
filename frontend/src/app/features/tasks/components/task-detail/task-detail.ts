@@ -17,6 +17,7 @@ export class TaskDetail {
 
   readonly task = inject<Task>(MAT_BOTTOM_SHEET_DATA);
   readonly dueDate = this.task.dueDate ? parseDate(this.task.dueDate) : null;
+  readonly completedItems = this.task.checklistItems.filter((item) => item.isDone).length;
 
   close(): void {
     this.bottomSheetRef.dismiss();

@@ -21,15 +21,36 @@
         </div>
       }
 
-      <div class="form-field">
+      <div class="form-field detail-description">
         <span class="form-label">Descripción</span>
 
         @if (task.notes) {
           <p class="detail-notes">{{ task.notes }}</p>
-        } @else {
+        } @else if (task.type !== 'CHECKLIST' || !task.checklistItems.length) {
           <p class="form-hint">Sin descripción.</p>
         }
+
+        @if (task.type === 'CHECKLIST') {
+          <ol class="detail-checklist">
+            @for (item of task.checklistItems; track item.id) {
+              <li [class.item-completed]="item.isDone">
+                {{ item.title }}
+              </li>
+            }
+          </ol>
+
+          <p class="form-hint">
+            {{ completedItems }} de {{ task.checklistItems.length }} completados
+          </p>
+        }
       </div>
+
+      <footer class="detail-created">
+        Creada el
+        <time [attr.datetime]="task.createdAt">
+          {{ task.createdAt | date: 'dd/MM/yyyy' }}
+        </time>
+      </footer>
     </div>
   </div>
 </section>
