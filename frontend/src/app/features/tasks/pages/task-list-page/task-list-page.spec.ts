@@ -131,6 +131,43 @@ describe('TaskListPage', () => {
     fixture.detectChanges();
   }
 
+  it('should show and hide completed tasks without additional requests', async () => {
+    const completedTask: Task = {
+      ...mockTask,
+      id: 'completed-task',
+      status: 'COMPLETED',
+      completedAt: '2026-12-31T10:00:00Z',
+    };
+
+    await respondWithTasks([mockTask, completedTask]);
+
+    const element: HTMLElement = fixture.nativeElement;
+
+    const button = element.querySelector<HTMLButtonElement>('.completed-tasks-button')!;
+
+    expect(button.textContent).toContain('Mostrar hechas');
+    expect(component.filteredTasks()).toEqual([mockTask]);
+    expect(element.querySelectorAll('app-task-card').length).toBe(1);
+
+    button.click();
+    fixture.detectChanges();
+
+    expect(component.statusFilter()).toBe('ALL');
+    expect(button.textContent).toContain('Ocultar hechas');
+    expect(element.querySelectorAll('app-task-card').length).toBe(2);
+
+    button.click();
+    fixture.detectChanges();
+
+    expect(component.statusFilter()).toBe('ACTIVE');
+    expect(button.textContent).toContain('Mostrar hechas');
+    expect(component.filteredTasks()).toEqual([mockTask]);
+    expect(element.querySelectorAll('app-task-card').length).toBe(1);
+
+    httpTesting.expectNone(tasksUrl);
+    httpTesting.expectNone(tagsUrl);
+  });
+
   it('should display a loading state while retrieving tasks', async () => {
     const element: HTMLElement = fixture.nativeElement;
 
@@ -395,7 +432,7 @@ describe('TaskListPage', () => {
     expect(component.filteredTasks()).toEqual([archivedTask]);
     expect(element.textContent).toContain('En pausa');
     expect(element.querySelector('.fab')).toBeNull();
-    expect(element.querySelector('mat-select')).toBeNull();
+    expect(element.querySelector('.completed-tasks-button')).toBeNull();
 
     component.planningFilter.set('SCHEDULED');
     fixture.detectChanges();

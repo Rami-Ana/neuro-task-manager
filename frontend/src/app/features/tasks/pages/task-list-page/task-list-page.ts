@@ -5,7 +5,6 @@ import { Task } from '../../models/task-model';
 import { TaskCard } from '../../components/task-card/task-card';
 import { TaskDetail } from '../../components/task-detail/task-detail';
 import { SwitchButton } from '../../../../shared/components/switch-button/switch-button';
-import { MatSelectModule } from '@angular/material/select';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { Api } from '../../../../core/services/api';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -27,7 +26,7 @@ const dateFormatter = new Intl.DateTimeFormat('sv-SE', {
 });
 
 @Component({
-  imports: [MatBottomSheetModule, MatSelectModule, MatDialogModule, TaskCard, SwitchButton],
+  imports: [MatBottomSheetModule, MatDialogModule, TaskCard, SwitchButton],
   selector: 'app-task-list-page',
   styleUrl: './task-list-page.scss',
   templateUrl: './task-list-page.html',

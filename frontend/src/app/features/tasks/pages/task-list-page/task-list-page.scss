@@ -53,10 +53,15 @@
 
 .task-list-header {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
   gap: var(--spacing-s);
   margin-bottom: var(--spacing-m);
+}
+
+.completed-tasks-button {
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
 }
 
 .task-list-title {

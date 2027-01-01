@@ -30,22 +30,6 @@
     </div>
 
     <div class="secondary-filters">
-      @if (!showArchived()) {
-        <mat-select
-          class="btn-secondary app-filter-select"
-          aria-label="Filtrar por estado de las tareas"
-          panelClass="app-filter-select-panel"
-          panelWidth="auto"
-          [disableOptionCentering]="true"
-          [value]="statusFilter()"
-          (selectionChange)="setStatusFilter($event.value)"
-        >
-          <mat-option value="ALL">Todas</mat-option>
-          <mat-option value="ACTIVE">Activas</mat-option>
-          <mat-option value="COMPLETED">Hechas</mat-option>
-        </mat-select>
-      }
-
       <button type="button" class="clear-filters" (click)="clearFilters()">Limpiar filtros</button>
     </div>
 
@@ -78,21 +62,37 @@
   </div>
 
   <div class="task-list-header">
+    <app-switch-button
+      label=""
+      [disabled]="actionPending()"
+      accessibleLabel="Tareas activas / En pausa"
+      [checked]="!showArchived()"
+      (checkedChange)="showArchived.set(!$event)"
+    />
+
     <h2 class="task-list-title">
-      {{ showArchived() ? 'Hacer en otro momento' : 'Tareas activas' }}
+      {{
+        showArchived()
+          ? 'Mis tareas en pausa'
+          : statusFilter() === 'ACTIVE'
+            ? 'Mis tareas'
+            : 'Mis tareas'
+      }}
 
       @if (tasks.hasValue() && !tasks.isLoading()) {
         <span>({{ filteredTasks().length }})</span>
       }
     </h2>
 
-    <app-switch-button
-      [label]="showArchived() ? 'En pausa' : 'Tareas activas'"
-      [disabled]="actionPending()"
-      accessibleLabel="Tareas activas / En pausa"
-      [checked]="!showArchived()"
-      (checkedChange)="showArchived.set(!$event)"
-    />
+    @if (!showArchived()) {
+      <button
+        type="button"
+        class="btn-secondary completed-tasks-button"
+        (click)="setStatusFilter(statusFilter() === 'ACTIVE' ? 'ALL' : 'ACTIVE')"
+      >
+        {{ statusFilter() === 'ACTIVE' ? 'Mostrar hechas' : 'Ocultar hechas' }}
+      </button>
+    }
   </div>
 
   @if (actionError()) {

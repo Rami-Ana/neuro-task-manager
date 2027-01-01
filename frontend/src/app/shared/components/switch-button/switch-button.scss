@@ -37,6 +37,10 @@
   }
 }
 
+.switch-label:empty {
+  display: none;
+}
+
 .switch-track {
   position: relative;
   flex-shrink: 0;
